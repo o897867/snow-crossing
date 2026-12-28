@@ -76,12 +76,12 @@ function shopHouse(q,i){
  for(let d of [1.14,3.56])b(-.147,1.51,j*d,.094,2.94,.16,trim);
  b(-.12,.718,j*2.45,.46,.087,2.92,paper);
  let door=separate(()=>{
- b(.055,1.29,j*.456,.081,2.5,.899,'#9f6b47');
- b(.006,1.6,j*.456,.054,1.28,.88,town.kyo?i===0?'#efb774':i===2?'#eaac7a':'#9e7857':i===1?'#a3b6a9':'#f7b367');
+ leafHardware(q,j,!town.kyo&&[1,3,4,5].includes(i));
  for(let k=0;k<=4;k++)b(-.025,1.42,j*(.043+k*.21),.076,1.91,.043,inkWood);
  for(let h of [.33,.935,1.84,2.26])b(-.008,h,j*.456,.12,.072,.904,inkWood);
- b(-.066,1.27,j*.158,.073,.39,.044,gold)
+
  });door.userData.dynamic=true;
+ glazedEntry(q,i,j,door);
  let open=0,latch=0;updates.push((t,dt)=>{
  let delta=(player.x-x)*s;
  let near=abs(delta)<(open>.04?1.44:town.self?.speed>2.82?1.42:.983)&&abs(player.z-z)<1.15;
@@ -111,7 +111,7 @@ function shopHouse(q,i){
  // Upper storey and gabled roof.
  let H=town.kyo?[5.07,5.918,5.373,5.184,5.27][i]:[5.34,5.811,5.562,6.681,6.133,5.837][i];
  if(town.kyo)machiyaTop(q,i,H);
- shopEdge(q,i,H);
+ shopEdge(q,i,H);sillGoods(q,i);
  // Service bar and featured objects
  wall(4.73,.507,0,.9,1,5.81,trim);block(X(5.83),z,2,7.71);
  for(let k=-14;k<=14;k++)b(4.273,.504,k*.199,.056,.96,.154,inkWood);

@@ -1,10 +1,10 @@
 // A street room has an inside, a moving glass sash and two distinct acoustic states.
-function glassPane(node,x,y,z,w,h){
+function glassPane(node,x,y,z,w,h,warm=0){
  const geo=new T.PlaneGeometry(w,h);
  let m=shader(`varying vec2 st;varying vec3 point;
  void main(){st=uv;vec4 p=modelMatrix*vec4(position,1.);point=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,`
  varying vec2 st; varying vec3 point;
- uniform sampler2D paneScene;uniform mat4 paneClip;uniform vec2 paneLocation;
+ uniform float paperLight;uniform sampler2D paneScene;uniform mat4 paneClip;uniform vec2 paneLocation;
  void main(){
   float d=length(cameraPosition-point);
   if(d>17.||flip>.1)discard;
@@ -29,9 +29,13 @@ function glassPane(node,x,y,z,w,h){
   float frozen=harbor>.5?1.:.33;
   float fleck=smoothstep(.741,.838,texture2D(weave,q*2.07).b);
   ${glassSheen}
-  gl_FragColor=vec4(ref+g*.19,sheen+mist*(.14+frozen*.229)+.061*fleck+g*drizzle*.8);
+  float fibre=texture2D(weave,vec2(st.x*1.1,st.y*.7)).b;
+  float paper=paperLight*(.75+.25*rag+.23*fibre);
+  vec3 backing=vec3(.99,.696,.349)*(.79+.29*fibre+.06*rag);
+  float opacity=sheen+mist*(.14+frozen*.229)+.061*fleck+g*drizzle*.8;
+  gl_FragColor=vec4(mix(ref+g*.19,backing,paper/(paper+opacity+.001)),min(.934,opacity+paper));
  }`,{transparent:true,depthWrite:false,side:T.DoubleSide});
- m.uniforms={...uniforms,...glazing()};
+ m.uniforms={...uniforms,...glazing(),paperLight:{value:warm}};
  let o=new T.Mesh(geo,m);(town.glassMeshes??=[]).push(o);o.rotation.y=PI/2;o.position.copy(v(x,y,z));node.add(o);
 }
 function streetWindow(q,i,j){
