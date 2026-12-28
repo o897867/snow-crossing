@@ -99,6 +99,7 @@ if(stepAside)spd=lerp(spd,1,expEase(19,dt));
 
  let away=.086*sin(t*1.73+id)+(.384-.225*spd)*sin(.624*t+id*8.17)*sm(sin(.515*t+id*3.1)*1.7);
  away-=clamp(turning,-.51,.51)*spd;
+ away-=.241*(rig.attention?.side||0);
  let toGuest=wrap(atan2(player.x-x,player.z-z)-yaw);
  let glance=root.visible?glanceAt(rig,head,root,t,dt,dist,toGuest,engagement,hello,indoor):0;
  if(glance>.001)away=lerp(away,-clamp(toGuest*.78,-.593,.593),glance);

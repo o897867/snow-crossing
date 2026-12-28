@@ -143,7 +143,7 @@ function performWalker(t,dt,id,r,torso,head,limbs,phase,spd,hello,dist,indoor,um
  let gait=spd*(r.old?.85:1),s=sin(phase),c=cos(phase),idle=sin(t*1.42+id),step=.022*s*gait;
  torso.position.set(step+.008*idle*(1-gait),.835-(.009+(r.robe?.022:.052)*abs(c)**2.9)*spd+.0023*sin(t*2+id)-.009*bow,0);
  torso.rotation.set(-.039*gait-.097*bow-.026*idle*(1-gait),-.081*c*gait+.027*idle,.031*s*gait-.016*idle);
- head.rotation.x=.016*sin(t*1.78+id)+.013*gait*cos(phase*2+.72)-(r.old?.067:0)-.027*bow+(r.attention?.tilt||0)+(talking?.05*cos(t*4.81):0);
+ head.rotation.x=.016*sin(t*1.78+id)+.013*gait*cos(phase*2+.72)-(r.old?.067:0)-.027*bow+(r.attention?.tilt||0)+(r.attention?.nod||0)+(talking?.016*cos(t*4.81):0);
  head.rotation.z=.018*cos(t*1.28+id)+.016*gait*s;
  head.rotation.y+=.009*sin(t*1.39+id)*min(1,dt*65);
  r.skirt.rotation.set(.047*gait*abs(c),.082*c*gait,.026*s*gait);

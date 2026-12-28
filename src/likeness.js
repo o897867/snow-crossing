@@ -57,7 +57,7 @@ function sculptPortrait(r,head){
  head.position.set(0,(f?.628:.634)+(old?-.01:0),-.018);
  head.scale.set(slim*width,(old?.86:.91)*length,.934);
  const faceObject=r.portrait=nodeAt(head);
- tailoring(faceObject,({patch,lathe,egg,cord})=>{
+ const visage=tailoring(faceObject,({patch,lathe,egg,cord})=>{
   patch(88,74,(u,h,j)=>{
    let y=h<.68?-.124+h*.216:lerp(.02288,.142,(h-.68)/.32);
    let [w,d,c]=section(y),a=tau*u-.72*sin(tau*u),x=w*sin(a);
@@ -93,6 +93,7 @@ function sculptPortrait(r,head){
   }
   if(lens)cord([[-.012,.004,.132],[0,.009,.134],[.012,.004,.132]],.00186,'#78533a',3);
   });
+ muscleWeights(r,visage);
  let lips=tailoring(faceObject,({patch})=>{
   let smile=(old?.00046:f?.00189:.00113)+.00093*cos(key);
   for(let s of [-1,1]){
