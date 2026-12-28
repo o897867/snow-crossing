@@ -14,7 +14,7 @@ const shops=[
  {name:'六花菓子屋',jp:'六花甘味処',kind:'甘',x:20,z:30,s:-1,col:'#a54e60',lantern:'#ff7895',host:'小春',greet:'今天最后一盘刚刚出炉。窗外的三花猫也闻到香味了。',menu:[
  ['草莓大福',320,'berry','薄薄的糯米皮，包着一整颗酸甜的草莓。'],['三色团子',280,'dango','一串三颗，最后留下淡淡的艾草香。'],['抹茶',380,'matcha','碗里的泡沫很细，入口微苦，回味清甜。']]}
 ];
-const bridges=[0,20,40],inkWood='#4f2b28',darkWood='#382333',ironBlue='#233049';
+const bridges=[-16,0,20,40],inkWood='#4f2b28',darkWood='#382333',ironBlue='#233049';
 function block(x,z,w,d){town.blocks.push([x-w*.5,x+w*.5,z-d*.5,z+d*.5])}
 function spot(x,z,name,act,range=2.4,y=1.28,room=-1){let a={x,z,name,act,range,y,room};town.spots.push(a);return a}
 function atShop(x,z){return shops.findIndex(q=>(q.x-x)*q.s>0&&(q.x-x)*q.s<7&&abs(z-q.z)<4)}
@@ -43,7 +43,7 @@ function snowFriend(x,z){
  beam([x,.93,z-.33],[x,.9,z-.54],.05,'#f8802c');cyl(x,1.23,z,.31,.196,.32,'#ab323b');block(x,z,.84,.74);
  spot(x,z,'给雪人补一捧雪',()=>{addStamp('雪人');ting(0);notifyUser('拍了拍雪人的帽檐，手套上都是雪。');town.flurry(x,1.47,z)},2.35,1)
 }
-function tower(x,z){
+function otaruTower(x,z){
  block(x,z,4.8,4.5);
  let brick='#803b34',trim='#ebba87';
  box(x,4,z,4.6,8,4.3,brick);
@@ -89,28 +89,28 @@ function letterPost(x,z){
 function canal(){
  for(let [l,r] of [[-42,3.2],[13.2,45]]){
  let x=(l+r)/2;
- box(x,-1.03,18,r-l,2.04,132,'#657086');box(x,-.104,18,r-l,.203,132,'#c2cce5');
+ box(x,-1.03,22.5,r-l,2.04,91,'#657086');box(x,-.104,22.5,r-l,.203,91,'#c2cce5');
  }
  for(let j of [0,1]){
  let x=j?13.29:3.11,h=j?1:-1;
- for(let z=-17;z<=58;z++){
+ for(let z=-22;z<=58;z++){
  box(x,-.56,z,.38,1.123,.984,pick(['#556177','#4b4760','#62617a']));
  if(!bridges.some(b=>abs(b-z)<2.51)){box(x,.05,z,.4,.128,.99,P[4]);if(z%2===0)drift(x,.085,z,.33,.32,.49)}
  }
- for(let [l,r] of [[-9,-2.2],[2.2,17.8],[22.2,37.8],[42.2,49]]){
+ for(let [l,r] of [[-23,-18.2],[-13.8,-2.2],[2.2,17.8],[22.2,37.8],[42.2,49]]){
  block(x,l+(r-l)/2,.23,r-l);
  let n=Math.ceil((r-l)/2.4),d=(r-l)/n;
  for(let i=0;i<=n;i++){
  let z=l+i*d;box(x,.42,z,.16,.84,.16,ironBlue);box(x,.86,z,.24,.17,.24,ironBlue);drift(x,1,z,.15,.105,.16);
  if(i)wire([x,.75,z-d],[x,.75,z],.16,.026,ironBlue)
  }}
- for(let z of [-3,3.1,10,16.9,23.1,30,36.9,43])lamp(x+h*.48,0,z);
- for(let z=-7;z<46;z+=1.11){
+ for(let z of [-21.5,-18.94,-13.08,-7,-3,3.1,10,16.9,23.1,30,36.9,43])lamp(x+h*.48,0,z);
+ for(let z=-22;z<46;z+=1.11){
  for(let i=0;i<4;i++){let X=x+h*(i*.92+2.21);box(X,-.036,z,.907,.079,1.098,pick(['#a99eab','#a69eae','#b5a9b1','#b4a8ae']))}
  }
  }
  for(let z of bridges)townBridge(z);
- for(let [z,x] of [[6,15],[13,18],[25,15],[34,18],[-5,2],[27,1.55],[38,-14],[32,-18]]){pine(x,0,z,range(3,5.4));block(x,z,.76,.76);drift(x,.09,z,.86,.48,.93)}
+ for(let [z,x] of [[6,15],[13,18],[25,15],[34,18],[-5.24,2.35],[27,1.55],[38,-14],[32,-18]]){pine(x,0,z,range(3,5.4));block(x,z,.76,.76);drift(x,.09,z,.86,.48,.93)}
  for(let [x,z,h] of [[2,13.6,1],[15,16.1,-1],[14.7,27,-1],[1.93,33.1,1],[-14,28,1]])sittingBench(x,z,h);
  for(let z of [4.8,15.72,25.8,35.72]){
  chainLight([-4,4.67,z],[2.65,3.49,z<10?3.1:z<20?16.9:z<30?23.1:36.9],.49,14)}
@@ -140,8 +140,8 @@ function townEdges(){
  for(let [x,z] of [[-12,3],[-12,16],[-12,24],[-12,37],[-17,20],[-18,40],[-8,41],[-2,41],[17.8,-3],[17.8,42]]){
  lamp(x,0,z);drift(x,.01,z,.51,.3,.52)}
  for(let z of [2,18,22,38]){chainLight([-10,4.7,z],[-19.9,4.3,z],1.03,21)}
- for(let k of [-1,1]){
- let z=k<0?-6.7:45.85;
+ for(let k of [1]){
+ let z=45.85;
  for(let [a,b]of [[-20,3.2],[13.2,20]]){
  let w=b-a;
  for(let y of [.27,.85,.95])box((a+b)/2,y,z,w,.09,.146,y===.95?P[4]:ironBlue);
@@ -149,14 +149,14 @@ function townEdges(){
  box(x,.53,z,.112,1.06,.126,ironBlue);
  if(rand()<.38)pine(x,0,z+2.1*k,range(2.8,7));drift(x,.03,z,.96,.53,.43)}
  }}
- for(let x=-26;x<30;x+=5.8)if(x<3||x>13){box(x,1,-15,5.7,range(5,9),5,lit('#965c54'));for(let j of [-1,1])box(x+j*1.46,2.4,-12.48,1.09,1,.07,'#ffc781')}
+ 
  skyLineSnow();
  for(let z of [-1.8,20,40.4])for(let x of [-6,-14]){
  box(x,.99,z,.12,1.98,.12,inkWood);
  for(let j=0;j<2;j++)sign(x,1.84-j*.4,z,1.68,.372,j?'← 小樽駅':'運 河 →',j?'#3d4a55':'#743e32','#ffeabe',0,false);
  block(x,z,.2,.24)
  }
- tower(-1.5,44.7);snowFriend(-4,39.5);snowFriend(17.72,22.36);snowFriend(-13,9.15);
+ otaruTower(-1.5,44.7);snowFriend(-4,39.5);snowFriend(17.72,22.36);snowFriend(-13,9.15);
  train(0,3.77,52,true);
  let x=-18.82,z=16.5;
  box(x,1.83,z,.4,3.66,4.66,ironBlue);
@@ -180,21 +180,21 @@ function townEdges(){
 }
 function skyLineSnow(){
  for(let j=0;j<72;j++){
- let a=j*tau/72,d=range(47,68),x=d*sin(a),z=18+d*cos(a),h=range(3,13);
+ let a=j*tau/72,d=range(47,68),x=d*sin(a),z=18+d*cos(a),h=range(3,13);if(z<-18&&abs(x)<36)continue;
  box(x,h*.5-.12,z,6,h,6,lit('#7e778d'));box(x,h,z,6,.23,6,P[4]);
  for(let y=1.5;y<h-.2;y+=1.68)for(let i=-1;i<=1;i++)if(rand()>.33)box(x+i*1.52,y,z-(z>18?3.02:-3.02),.69,.57,.05,'#ffbe73')
  }}
 function townWeather(){
- let n=3100,p=new Float32Array(n*3),g=new T.BufferGeometry(),a=new T.BufferAttribute(p,3);
- g.setAttribute('position',a);for(let i=0;i<n;i++){p[3*i]=range(-24,27);p[3*i+1]=range(0,15);p[3*i+2]=range(-50,10)}
+ let n=4700,p=new Float32Array(n*3),g=new T.BufferGeometry(),a=new T.BufferAttribute(p,3);
+ g.setAttribute('position',a);for(let i=0;i<n;i++){p[3*i]=range(-24,27);p[3*i+1]=range(0,15);p[3*i+2]=range(-50,38)}
  let m=new T.Points(g,new T.PointsMaterial({map:unit,size:.128,opacity:.92,transparent:true,depthWrite:false,color:0xfdf9ff}));m.frustumCulled=false;scene.add(m);
  updates.push((t,dt)=>{
  for(let i=0;i<n;i++){
  let j=i*3;
  p[j]+=dt*(.17+.26*sin(i+t*.73));p[j+2]+=dt*.17*cos(t+i);
  p[j+1]-=dt*(.51+.17*(i%5));if(p[j]>27)p[j]=-24;
- if(p[j+1]<.035||p[j+1]<3.75&&atShop(p[j],-p[j+2])>=0){p[j+1]=15;p[j]=range(-24,27);p[j+2]=range(-50,10)}
- }a.needsUpdate=true
+ if(p[j+1]<.035||p[j+1]<3.75&&atShop(p[j],-p[j+2])>=0){p[j+1]=15;p[j]=range(-24,27);p[j+2]=range(-50,38)}
+ }a.needsUpdate=true;m.material.opacity=.94*town.snowfall
  });
  let snowBits=Array.from({length:20},()=>separate(()=>rock(0,0,0,.027,.038,.029,'#fff4ca',5)));
  let pop=0,source;

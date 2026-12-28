@@ -25,7 +25,7 @@ function init3D(){
  renderer.outputColorSpace=T.LinearSRGBColorSpace;
  camera=new T.PerspectiveCamera(62,1,.045,280);mirror=camera.clone();
  rt=new T.WebGLRenderTarget(400,200);out=new T.WebGLRenderTarget(800,400,{samples:2});
- uniforms={held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
+ uniforms={nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
  post=new T.Scene();flatCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  paint=shader(`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,`
  varying vec2 uv0;
@@ -89,7 +89,7 @@ function size3D(){
 }
 function shader(vert,frag,opts={}){
  return new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:`
- uniform float tm,day,harbor,held,brush,lake,flip,fogD,iris,entering,cut,roof;uniform vec3 playerEye;
+ uniform vec3 lampPos,lampTint;uniform float nightMix,tm,day,harbor,held,brush,lake,flip,fogD,iris,entering,cut,roof;uniform vec3 playerEye;
  uniform vec2 res;uniform vec3 zen,hor,sun,haze,ocean,eye,dir;uniform sampler2D ref,tex;
  float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
@@ -114,6 +114,14 @@ function environment(){
   vec2 stars=ray.xz/(.6+y)*570.;
   c+=step(.997,hash(floor(stars)))*smoothstep(.48,.0,length(fract(stars)-.5))*.9*smoothstep(.10,.33,y)*(1.-day);
   float r=day<.65?.085:.061;
+  if(harbor>.5){
+   float az=atan(ray.x,ray.z),l=noise(vec2(az*2.4,tm*.044));
+   float ribbon=.33+.077*sin(az*4.+tm*.15)+.135*l;
+   float light=exp(-abs(y-ribbon)*(y<ribbon?34.:9.))*(.25+noise(vec2(az*132.+tm,y*2.3)));
+   c+=nightMix*light*vec3(.037,.331,.251);
+   c+=nightMix*pow(max(0.,1.-abs(y-ribbon-.058)*4.5),3.)*vec3(.098,.023,.109);
+   r=mix(.075,.048,nightMix);
+  }
   c+=sun*(.32*exp(-s*5.)+.31*exp(-s*16.));
   c=mix(c,sun*(1.07-.085*noise(ray.xy*105.)),1.-smoothstep(r-.002,r,s));
   c=mix(haze,c,smoothstep(-.13,.04,ray.y));
@@ -185,12 +193,41 @@ function environment(){
      c+=vec3(.23,.105,.021)*exp(-d*.92);
      c*=1.-.06*noise(wp.xz*3.);
    }
- }else if(wp.z>-16.&&abs(wp.x)<3.18&&abs(wp.y)<.095){
+ }else if(harbor>.1){
+   float glow=smoothstep(.67,.96,shade.r-shade.b*.187);
+   c*=mix(vec3(1.05,1.01,.95),vec3(.51,.54,.76),nightMix*(1.-glow));
+   float w=abs(wp.x-7.);
+   float bounce=exp(-length(vec3(w-3.26,wp.y-1.5,mod(-wp.z+2.,4.)-2.))*.82);
+   c+=vec3(.39,.154,.03)*bounce;
+   if(wp.y<.12&&wp.x<-12.)c*=.83+.32*noise(wp.xz*1.32);
+   c+=(noise(vec2(wp.x*.67+wp.z*.88,wp.y*46.+wp.z*2.41))-.5)*vec3(.043,.03,.013);
+  }else if(wp.z>-16.&&abs(wp.x)<3.18&&abs(wp.y)<.095){
    c*=1.-.27*pow(abs(wp.x)/3.18,2.);
    float distLamp=length(vec2(wp.x-2.64,mod(wp.z+4.,6.)-3.));
    c+=vec3(.74,.29,.022)*exp(-distLamp*.73)*max(0.,1.-day);
  }
- float fog=1.-exp(-pow(max(0.,dist-3.)*fogD,1.6));
+ if(harbor>.5){
+   bool indoor=(wp.y<3.04&&((wp.x<-3.61&&wp.x>-10.6&&min(min(abs(wp.z+6.),abs(wp.z+14.4)),min(abs(wp.z+25.6),abs(wp.z+34.)))<4.)||(wp.x>20.&&wp.x<27.&&min(abs(wp.z+10.),abs(wp.z+30.))<4.)||(wp.x<-12.42&&wp.x>-19.46&&abs(wp.z-15.65)<4.)));
+   float lit=max(smoothstep(.73,1.0,shade.r-.42*shade.b),smoothstep(.87,1.28,shade.r));
+   if(!indoor){
+    float f=nightMix*(1.-lit);
+    c*=mix(vec3(1.),vec3(.38,.51,.77),f);
+    if(wp.y<3.62){
+     float z=-wp.z;
+     float dz=wp.x>7.?min(min(abs(z-10.),abs(z-30.)),min(abs(z+11.45),min(abs(z+16.05),abs(z+20.65)))):min(min(abs(z-6.),abs(z-14.4)),min(abs(z-25.6),abs(z-34.)));
+     float dx=wp.x>7.?wp.x-(z<0.?18.2:20.):wp.x+3.6;
+     float sh=exp(-length(vec3(dx,wp.y-1.25,dz*.62))*.86);
+     c+=sh*vec3(.73,.32,.075)*(.13+f);
+     if(abs(wp.y)<.2)c+=vec3(.056,.058,.063)*pow(noise(wp.xz*9.),3.);
+    }
+   }else{
+    float grain=noise(vec2(wp.x*.99+wp.z*3.5,wp.y*39.+wp.z*.97));
+    c+=vec3(.082,.052,.027)*(grain-.5);
+    if(wp.x<-12.)c*=vec3(1.36,1.22,1.03);
+   }
+   c+=lampTint*max(0.,1.-length(wp-lampPos)/3.65)*.57;
+  }
+  float fog=1.-exp(-pow(max(0.,dist-3.)*fogD,1.6));
  gl_FragColor=vec4(mix(c,haze,fog*.96),1.);
  }`,{side:T.DoubleSide});
 }

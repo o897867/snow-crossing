@@ -1,21 +1,22 @@
 // States: walk, seated, sampling a dish, or talking with the cursor released.
 function leaveTown(){
- if(town?.hands)town.hands.traverse(m=>{if(m.geometry&&!m.isSprite)m.geometry.dispose();if(m.isSprite)m.material.dispose()});if(uniforms)uniforms.harbor.value=0;if(camera)camera.clearViewOffset();town=null;manualCursor=false;document.body.classList.remove('town','talking');$('#navPoint').hidden=true;$('#reticle').hidden=false;$('#reticle').classList.remove('hit');
+ $('#journalTitle').textContent='雪灯祭';document.body.classList.remove('miyako');
+ stopFestival();if(town?.hands)town.hands.traverse(m=>{if(m.geometry&&!m.isSprite)m.geometry.dispose();if(m.isSprite)m.material.dispose()});if(uniforms)uniforms.harbor.value=0;if(camera)camera.clearViewOffset();town=null;manualCursor=false;document.body.classList.remove('town','talking');$('#navPoint').hidden=true;$('#reticle').hidden=false;$('#reticle').classList.remove('hit');
  $('#book').onclick=book;$('#book').title='旅行手记 · M';$('#info').textContent='';$('#interaction').innerHTML=''
 }
 function launchTown(resume){
  destroy();locks=[];index=0;D={...days[0],name:'小樽漫游',puzzle:'free'};
  town={hands:new T.Scene(),blocks:[],spots:[],walkers:[],trail:[],target:null,room:-1,travel:0,zoom:0,sit:0,vx:0,vz:0,bob:0,page:'',aim:null,food:null,follow:false};
  let h=save.harbor={coins:16000,stamps:[],items:[],dishes:[],friends:[],seen:[],quest:0,...save.harbor};
- player=resume&&h.pose?{...h.pose}:{x:1,z:-1.82,yaw:-.021,pitch:.035};
+ prepareFestival(h);player=resume&&h.pose?{...h.pose}:{x:1,z:-1.82,yaw:-.021,pitch:.035};
  flow={mode:'walk'};body=hero=effects=collect=experience=null;styleMode=save.style||0;
  elapsed=running=0;focusUntil=0;zone='';solved=true;steps=[];folds=[];crane=null;lookUntil=0;
  lens={state:0,cancel(){},look(dx,dy){let k=opt.sensitivity*(holdingFocus?.45:1);player.yaw=wrap(player.yaw+dx*k);player.pitch=clamp(player.pitch+dy*k,-1.529,1.529)}};
  scene=new T.Scene();P=skies[0];light=P[5];night=snow=true;waterY=-1.08;
  G=startBatch();objects={};texes=[];updates=[];seed=20270213;
  makeGlow();environment();uniforms.harbor.value=1;uniforms.cut.value=uniforms.roof.value=0;iris(0);
- mountains();canal();townEdges();shops.forEach(shopHouse);mesh(G);G=null;
- for(let [x,z] of locks)block(x,z,.245,.245);people();townWeather();skyFlock();bake();
+ mountains();canal();townEdges();shops.forEach((q,i)=>i===6?ryokan(q):shopHouse(q,i));bay();festivalStreet();town.staticTown=mesh(G);G=null;
+ for(let [x,z] of locks)block(x,z,.245,.245);people();townWeather();skyFlock();bayCast();bake();eveningFX();recoverHarborPose();
  document.body.classList.add('town');$('#meta').textContent='OTARU　 /　 02.13　 ·　18:42';
  $('#desktopHint').textContent='WASD 行走　Shift 快走　E 互动';$('#book').onclick=townMap;$('#book').title='小樽地图 · M';
  musTime=clock+1.12;melody=0;
@@ -37,7 +38,7 @@ function walkAxis(axis,amount){
  if(abs(d)>.526)continue;let m=sqrt(.526**2-d*d);
  if(v>center-m&&v<center+m&&abs(v-center)<abs(old-center))v=amount>0?max(old,center-m):min(old,center+m)
  }
- p[axis]=axisX?clamp(v,-19.62,26.5):clamp(v,-6.31,45.49)
+ p[axis]=town.kyo?(axisX?clamp(v,-29.26,24.43):clamp(v,-11.41,47.28)):axisX?clamp(v,-19.62,26.5):clamp(v,-30.63,45.49)
 }
 function moveTown(dt){
  let t=town,p=player;
@@ -47,22 +48,23 @@ function moveTown(dt){
  side=(keys.KeyD?1:0)-(keys.KeyA?1:0)+touch.x;
  if(t.seat&&(abs(f)+abs(side)>.05))stand();
  let speed=(holdingFocus?1.52:keys.ShiftLeft||keys.ShiftRight?5.24:2.84)/max(1,hypot(f,side));
- if(t.seat||t.food)speed=0;
+ if(t.seat||t.food||t.event)speed=0;
  let ease=expEase(21,dt);
  t.vx=lerp(t.vx,(sin(p.yaw)*f+cos(p.yaw)*side)*speed,ease);
  t.vz=lerp(t.vz,(cos(p.yaw)*f-sin(p.yaw)*side)*speed,ease);
  let x=p.x,z=p.z,steps=max(1,Math.ceil(dt*90));
  for(let i=0;i<steps;i++){walkAxis('x',t.vx*dt/steps);walkAxis('z',t.vz*dt/steps)}
  let dist=hypot(x-p.x,z-p.z),before=floor(t.travel/.863);
- t.travel+=dist;t.bob=lerp(t.bob,clamp(dist/max(.0001,dt*2.67)),expEase(14,dt));
+ if(dist>.0001&&!t.kyo)snowPrint(dist);t.travel+=dist;t.bob=lerp(t.bob,clamp(dist/max(.0001,dt*2.67)),expEase(14,dt));
  if(before<floor(t.travel/.863)){
- let wood=t.room>=0||p.x>3.23&&p.x<13.2,pan=before%2?.18:-.18;
+ let wood=t.room>=0||(t.kyo?p.x<-3&&p.x>-10:p.x>3.23&&p.x<13.2),pan=before%2?.18:-.18;
  filteredNoise(.15,wood?.18:.13,wood?319:447,pan);
  if(wood)note(41,0,.036,.148);else filteredNoise(.31,.078,1769,pan,.019,'bandpass',.23);
  }
  if(t.follow){let v=t.trail.at(-1);if(!v||hypot(v[0]-p.x,v[1]-p.z)>.36)t.trail.push([p.x,p.z]);if(t.trail.length>300)t.trail.shift()}
 }
 function townFrame(dt,speaking=false){
+ if(town.kyo)return kyotoFrame(dt,speaking);
  elapsed+=dt;let p=player,t=town,h=save.harbor;
  if(!speaking)moveTown(dt);
  let room=atShop(p.x,p.z);
@@ -73,7 +75,7 @@ function townFrame(dt,speaking=false){
  if(!h.seen.includes(room)){h.seen.push(room);h.coins+=300;notifyUser('初访 · '+shops[room].name+'　＋300 円')}
  }
  }
- for(let fn of updates)fn(elapsed,dt);
+ advanceSky(dt);for(let fn of updates)fn(elapsed,dt);
  
  t.zoom=lerp(t.zoom,+holdingFocus,expEase(14,dt));t.sit=lerp(t.sit,+!!t.seat,expEase(8,dt));
  let bob=opt.steady?0:.018*t.bob*sin(t.travel*7.28)*(1-t.zoom),eye=1.601+bob-.526*t.sit;
@@ -81,7 +83,7 @@ function townFrame(dt,speaking=false){
  if(t.seat){camera.position.x=lerp(p.x,t.seat.x,t.sit);camera.position.z=-lerp(p.z,t.seat.z,t.sit)}
  camera.rotation.set(p.pitch,-p.yaw,0,'YXZ');
  camera.fov=max(innerWidth<innerHeight?75:49,opt.fov)-t.zoom*23;
- dialogFraming(dt,speaking);camera.updateProjectionMatrix();
+ actionFrame(dt,speaking);dialogFraming(dt,speaking);camera.updateProjectionMatrix();
  if(t.food)mealMotion();
  uniforms.brush.value=lerp(uniforms.brush.value,[t.room<0?.18:.035,.963,0][styleMode],expEase(4,dt));
  if(floor(elapsed/48)>floor((elapsed-dt)/48))breeze(4.3,.144,223);
@@ -89,13 +91,14 @@ function townFrame(dt,speaking=false){
 }
 function townHUD(){
  let p=player,t=town,h=save.harbor,best=null,score=-1;
- let place=t.room>=0?shops[t.room].name:p.x>3.2&&p.x<13.2?(p.z>30?'雪灯桥':p.z>10?'朱桥':'浅草桥'):p.x>13?'仓库街':p.z>=38?'钟楼广场':p.x<-10.62?p.z>27?'雪灯小径':'车站后街':p.z>18?'堺町通':'小樽运河';
+ let place=t.room>=0?shops[t.room].name:bayName()|| (p.x>3.2&&p.x<13.2?(p.z>30?'雪灯桥':p.z>10?'朱桥':'浅草桥'):p.x>13?'仓库街':p.z>=38?'钟楼广场':p.x<-10.62?p.z>27?'雪灯小径':'车站后街':p.z>18?'堺町通':'小樽运河');
  if($('#place').textContent!==place)$('#place').textContent=place;
- let str=(t.room>=0?shops[t.room].jp+'　·　':'')+h.coins.toLocaleString('en-US')+' 円　 /　探店 '+h.seen.length+'⁄6';
+ let str=(t.room>=0?shops[t.room].jp+'　·　':'')+h.coins.toLocaleString('en-US')+' 円　 /　探店 '+h.seen.length+'⁄7';
  if($('#local').textContent!==str)$('#local').textContent=str;
- if(t.seat&&!t.food){best={name:t.room>=0?'点餐或起身':'起身',act:t.room>=0?()=>tableMenu(t.room):stand}}
+ if(activityHud())return;
+ if(t.seat&&!t.food){best={name:t.room>=0&&t.room!==6?'点餐或起身':'起身',act:t.room>=0&&t.room!==6?()=>tableMenu(t.room):stand}}
  else if(!t.food)for(let a of t.spots){
- if(a.room!==t.room&&!a.cat)continue;
+ if(a.room!==t.room&&!a.cat||a.available&&!a.available())continue;
  let dx=a.x-p.x,dz=a.z-p.z,d=hypot(dx,dz),yaw=abs(wrap(atan2(dx,dz)-p.yaw)),dy=abs(atan2(a.y-1.6,d)-p.pitch);
  if(d>a.range||yaw>(d<.93?1.23:.84)||dy>(a.cat?1.51:1.23))continue;
  let s=3-yaw*1.86-dy*(a.cat?.13:1.15)-d*.292;
@@ -103,7 +106,7 @@ function townHUD(){
  }
  t.target=best;
  let guide=shops.find(q=>abs(p.x-q.x)<3.52&&abs(p.z-q.z)<2.78&&t.room<0);
- let msg=best?'':t.food?'':guide?'靠近暖帘，走进'+guide.name:t.room>=0?'走近柜台或沿墙的陈列架':elapsed<11?(matchMedia('(pointer:coarse)').matches?'左侧摇杆行走 · 右侧滑动环顾':'移动鼠标环顾　·　向左看，第一家是拉面店'):'';
+ let msg=best?'':t.food?'':guide?'靠近暖帘，走进'+guide.name:t.room===6?'看看矮桌上的茶，也可以在窗边休息':t.room>=0?'走近柜台或沿墙的陈列架':elapsed<13?(matchMedia('(pointer:coarse)').matches?'左侧摇杆行走 · 轻触雪灯祭查看活动':'身后是热闹的南港　·　按 J 翻开雪灯祭札记'):'';
  let label=best?.name||'';$('#reticle').hidden=!!t.food;$('#reticle').classList.toggle('hit',!!best);
  hint('otaru'+label,msg,best?[[label+'　 E',interact]]:[]);
  let pin=$('#navPoint');pin.hidden=!t.aim;
@@ -113,19 +116,20 @@ function townHUD(){
  else{let html='<b style="transform:rotate('+delta.toFixed(2)+'rad)">↑</b> '+name+'　'+Math.ceil(meters)+' m';if(pin.dataset.htm!==html){pin.innerHTML=html;pin.dataset.htm=html}}
  }
 }
-function interact(){if(!busy&&!modal&&!town.food)town.target?.act()}
+function interact(){if(!busy&&!modal&&!town.food){if(town.event){if(town.kyo)teaStroke();else eventTap()}else town.target?.act()}}
 function sitHere(x,z,side){
  town.seat={x,z};player.yaw=side*PI/2;player.pitch=-.064;town.vx=town.vz=0;addStamp('临窗歇脚');note(71,0,.035)
 }
 function stand(){town.seat=null;town.target=null}
 function townKey(e,k){
+ if(!modal&&town.event&&k==='KeyQ'){finishEvent();return true}
  if(k==='Escape'||k==='KeyB'||k==='KeyF')return false;
  if(modal){
  if(modal!=='townPage')return false;
- if(['KeyM','KeyI','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','KeyE','Enter','Space','ArrowUp','ArrowDown'].includes(k))e.preventDefault();else return true;
+ if(['KeyJ','KeyM','KeyI','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','KeyE','Enter','Space','ArrowUp','ArrowDown'].includes(k))e.preventDefault();else return true;
  if(e.repeat)return true;
- if(k==='KeyM'||k==='KeyI'){closeModal();return true}
- let list=$$('#townPage button:not(:disabled)');
+ if(k==='KeyJ'||k==='KeyM'||k==='KeyI'){closeModal();return true}
+ let list=$$('#answers button:not(:disabled)');
  if(k.startsWith('Digit'))list[+k.at(-1)-1]?.click();
  else if(k.startsWith('Arrow')){
  let m=list.indexOf(document.activeElement);list[(m+(k==='ArrowUp'?-1:1)+list.length)%list.length]?.focus()
@@ -134,7 +138,8 @@ function townKey(e,k){
  }
  if(['KeyA','KeyD','KeyW','KeyS','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyR','KeyX'].includes(k)){e.preventDefault();if(town.seat&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].includes(k))stand();keys[k]=true;return true}
  e.preventDefault();if(e.repeat)return true;
- if(k==='KeyM')townMap();if(k==='KeyI'||k==='Tab')townBag();if(k==='KeyH')show('instructions');
+ if(town.event&&['KeyJ','KeyT','KeyI','KeyM','Tab','KeyG'].includes(k)){notifyUser('按 Q 结束活动后再打开',1200);return true}
+ if(k==='KeyJ')passbook();if(k==='KeyT')skyMenu();if(k==='KeyG'&&!town.kyo)carryLight();if(k==='KeyM')townMap();if(k==='KeyI'||k==='Tab')townBag();if(k==='KeyH')show('instructions');
  if(k==='KeyE'||k==='Enter'||k==='Space')interact();
  if(k==='KeyL')cameraMouse();if(k==='KeyP')takePhoto();if(k==='KeyV')$('#mode').click();
  return true
@@ -152,9 +157,11 @@ function panel(mode,title,tag,text,actions,extra=''){
 function talk(title,tag,s,opts){panel('speech',title,tag,s,opts)}
 function addStamp(a){let h=save.harbor;if(!h.stamps.includes(a)){h.stamps.push(a);persist()}}
 function shopPage(i){
+ if(town.kyo)return kStore(i);
  let q=shops[i],h=save.harbor;
  let opts=q.menu.map(([name,money,id],j)=>[name+'<em>'+(money?money+' 円':'招待')+'</em>',()=>itemPage(i,j)]);
- if(i===3&&h.quest===1)opts.unshift(['领取凛的信',()=>{h.quest=2;ting(2);talk('弦','寄往明天的信','是凛让你来的吧？这封信里夹着哥哥在海上写的曲谱。帮我把它投进钟楼前的红邮筒吧。',[['收好信，标记邮筒',()=>guideTo(-1.5,41.75,'钟楼邮筒')],['收到',closeModal]])},'strong']);
+ if(i===3&&h.quest===1)opts.unshift(['领取凛的信',()=>{h.quest=2;ting(2);talk('弦','寄往明天的信','是凛让你来的吧？这封信里夹着哥哥在海上写的曲谱。帮我把它投进钟楼前的红邮筒吧。',[['收好信，标记邮筒',()=>guideTo(-1.5,40.78,'钟楼邮筒')],['收到',closeModal]])},'strong']);
+ if(i===1)opts.push(['亲手吹一盏玻璃灯',lampWorkshop,'strong']);if(i===3)opts.push(['试试音阶机关',musicGame,'strong']);
  opts.push(['跟'+q.host+'聊聊',()=>hostTalk(i)],['再逛逛',closeModal]);
  talk(q.name,q.host+'　 /　 '+h.coins+' 円',q.greet,opts);town.focus={x:q.x-5.63*q.s,z:q.z,y:1.502}
 }
@@ -165,6 +172,7 @@ function hostTalk(i){
  town.focus={x:q.x-5.63*q.s,z:q.z,y:1.495};talk(q.host,q.jp,lines[i],[['看看菜单和商品',()=>shopPage(i)],['谢谢你',closeModal]])
 }
 function itemPage(i,j){
+ if(town.kyo)return kItem(i,j);
  let q=shops[i],[name,price,id,desc]=q.menu[j],h=save.harbor,keepsake=i===1||i===3,got=h.items.includes(id);
  let opts=[];
  if(i===3)opts.push(['拧动发条试听',()=>playBox(id)]);
@@ -211,9 +219,14 @@ function guideTo(x,z,name){
  town.aim={x,z,name};closeModal();notifyUser('已标记 · '+name+'　跟着上方箭头走')
 }
 function chat(i){
+ if(town.kyo)return kChat(i);
  let [name,role,,,,line,second]=locals[i],h=save.harbor,newFriend=!h.friends.includes(name);
  if(newFriend){h.friends.push(name);h.coins+=150;note(83,0,.041)}
  let opts=[['再聊两句',()=>talk(name,role,second,[['谢谢，回见',closeModal]])],['问路',townMap],['回头见',closeModal]];
+ if(i===8&&town.f.photos[1]){
+ line='你拍到那盏灯了！我父亲守了它三十年。这枚纪念章送你，从前是他保管的。';
+ if(!town.f.flags.includes('守塔人'))opts.unshift(['收下灯塔纪念章',()=>{h.coins+=880;stamp('守塔人');closeModal();notifyUser('守塔人的谢礼　＋880 円');chime(2)},'strong']);
+ }
  if(i===0){
  switch(h.quest){
  case 0:line='你会经过星钟八音盒堂吗？弦给明年的我写了一封信。我还得送完这一袋，能替我取信，再投到钟楼前的红邮筒里吗？';
@@ -243,41 +256,17 @@ function petCat(){
 }
 function ticketOffice(){
  talk('小樽站','车票　 /　十六日旅程','搭车能进入《风铃篇》的十六日旅程。你在小镇的位置和旅行袋会单独保存。',[
- ['搭车出发',()=>enter(save.last,false,true)],['留在小樽',closeModal]])
+ ['十六日旅程',()=>enter(save.last,false,true)],['去京都漫游',()=>enter(-2,false,true)],['留在小樽',closeModal]])
 }
 function townBag(){
+ if(town.kyo)return kyotoBook(true);
  let h=save.harbor,lines=['在西岸找到戴黄帽、穿红衣的邮差凛。','去星钟八音盒堂，找弦取信。','去钟楼前的红邮筒投信。','凛的信已寄出。'];
- let inventory=shops.flatMap(q=>q.menu),list=ids=>inventory.filter(a=>ids.includes(a[2])).map(a=>a[0]).filter((n,j,l)=>l.indexOf(n)===j).join('　·　')||'尚未收藏';
- let m=[['继续散步',closeModal],['打开地图',townMap]];
+ let inventory=shops.flatMap(q=>q.menu).concat(market.map(m=>m.slice(2,5))),list=ids=>inventory.filter(a=>ids.includes(a[2])).map(a=>a[0]).filter((n,j,l)=>l.indexOf(n)===j).join('　·　')||'尚未收藏';
+ let m=[['继续散步',closeModal],['雪灯祭札记',passbook],['打开地图',townMap]];
  for(let id of h.items)if(['train','moon','music'].includes(id))m.push(['播放 · '+list([id]),()=>playBox(id)]);
  panel('bag','旅行袋','OTARU　 /　 '+h.coins.toLocaleString('en-US')+' 円','寄往明天的信　·　'+lines[h.quest],m,
  '<dl>'+[['伴手礼',list(h.items)],['尝过的味道',list(h.dishes)],['脚印',h.stamps.join('　·　')||'去雪人、鸟居和窗边看看'],['遇见的人',h.friends.join('　·　')||'跟路人聊聊吧']].map(([title,line])=>'<dt>'+title+'</dt><dd>'+line+'</dd>').join('')+'</dl>')
 }
-function townMap(){
- let h=save.harbor;
- let points=shops.map((q,i)=>[q.x+q.s*.57,q.z,q.name,h.seen.includes(i)]).concat([[-18.2,16.5,'小樽站'],[-1.5,41.75,'钟楼邮筒'],[-15,32,'雪灯小径']]);
- let ux=x=>29+8*(x+20),uy=z=>445-8*(z+6);
- let svg='<svg viewBox="0 0 440 469" role="img" aria-label="小樽地图和当前位置"><rect width="440" height="469" fill="#eee3cd"/><path d="M215 0h80v469h-80z" fill="#91b9c0"/>';
- for(let z of bridges)svg+='<rect x="210" y="'+(uy(z)-15)+'" width="91" height="30" fill="'+(z===20?'#bd654f':'#bc966c')+'"/><text x="255" y="'+(uy(z)+5)+'" fill="white">'+(z===20?'朱桥':z===0?'浅草桥':'雪灯桥')+'</text>';
- for(let [x,z,name,seen] of points){
- let X=ux(x)+(x<-2&&x>-10?-32:x>10?31:x===-15?-11:0),Y=uy(z);
- svg+='<g data-place="'+name+'"><rect x="'+(X-35)+'" y="'+(Y-25)+'" width="70" height="50" rx="3" fill="'+(seen?'#427471':'#774b39')+'"/><text x="'+X+'" y="'+(Y+5)+'" font-size="'+(name.length>5?11:13)+'" fill="#fff5d7">'+name+'</text></g>'
- }
- svg+='<text x="374" y="27" fill="#314967">↑ 北</text><text x="255" y="158" fill="#32576e">运 河</text>';
- if(town.aim){
- let route=[[player.x,player.z],...walkingRoute(town.aim.x,town.aim.z)];
- svg+='<polyline points="'+route.map(([x,z])=>ux(x)+','+uy(z)).join(' ')+'" fill="none" stroke="#184e89" stroke-width="3" stroke-dasharray="4 3" stroke-linejoin="round"/>';
- }
- let cat=town.cat;
- svg+='<circle cx="'+ux(cat.x)+'" cy="'+uy(cat.z)+'" r="4" fill="#e59126"/>';
- for(let a of town.walkers)svg+='<circle cx="'+ux(a.x)+'" cy="'+uy(a.z)+'" r="'+(a.id===0?5:3)+'" fill="'+(a.id===0?'#b93830':'#9f8064')+'"/>';
- svg+='<g transform="translate('+ux(player.x)+' '+uy(player.z)+') rotate('+player.yaw*180/PI+')"><circle r="14" fill="white" opacity=".9"/><path d="M0 -12L8 8L0 4L-8 8Z" fill="#2252bc"/></g></svg>';
- let buttons=points.map(([x,z,name,seen])=>[name+(seen?'　✓':''),()=>guideTo(x,z,name)]);
- buttons.push([town.aim?'清除标记':'继续漫游',()=>{town.aim=null;closeModal()}]);
- panel('atlas','小樽散步图','OTARU　 /　 两岸六店','蓝箭头是你，红点是凛，橙点是三花。选一处查看路线。',buttons,'<div class="atlasArt">'+svg+'</div>');
- $$('#townPage [data-place]').forEach((g,i)=>g.onclick=()=>buttons[i][1]())
-}
-$('#atlas').onclick=townMap;$('#bag').onclick=townBag;
 function tableMenu(i){
  let q=shops[i];
  talk('窗边的位子',q.name+'　 /　 '+save.harbor.coins+' 円','想在这里吃点什么？',q.menu.map(([name,money],j)=>[name+'<em>'+(money?money+' 円':'招待')+'</em>',()=>itemPage(i,j)]).concat([['起身离开',()=>{stand();closeModal()}],['再坐一会儿',closeModal]]));
@@ -307,6 +296,7 @@ function dialogFraming(dt,speaking){
  let f=t.focusT,dx=landscape?.235:0,dy=landscape?0:.276;
  if(a&&!t.seat&&Number.isFinite(a.x)){
  let targetY=a.human?1.437:a.cat?.37:a.y||1.26;
+ if(t.kyo)targetY+=kHeight(a.x,a.z)-kHeight(p.x,p.z);
  let yaw=atan2(a.x-p.x,a.z-p.z),pitch=atan2(targetY-1.601,hypot(a.x-p.x,a.z-p.z));
  camera.rotation.set(lerp(p.pitch,pitch,f),-p.yaw-f*wrap(yaw-p.yaw),0,'YXZ')
  }
@@ -352,13 +342,13 @@ function townSound(dt){
 // Generate a walking route over the same rectangular obstacles used for collision.
 // Only the guidance arrow uses it. Free walking and camera aim remain manual.
 function walkingRoute(x,z){
- const t=town,w=121,h=132,step=.4,cap=w*h;
- const X=i=>i%w*step-20,Z=i=>floor(i/w)*step-6.4;
+ const t=town,w=t.kyo?141:121,h=t.kyo?152:194,step=.4,cap=w*h;
+ const X=i=>i%w*step-(t.kyo?30:20),Z=i=>floor(i/w)*step-(t.kyo?12:31.2);
  if(!t.grid){
  let grid=t.grid=new Uint8Array(cap);
  for(let j=0;j<cap;j++){
  let px=X(j),pz=Z(j);
- grid[j]=px<-19.6||px>26.48||pz<-6.22||pz>45.36||px>3.1&&px<13.3&&bridges.every(b=>abs(b-pz)>1.78)||t.blocks.some(([a,b,c,d])=>px>a-.33&&px<b+.33&&pz>c-.33&&pz<d+.33)?1:0
+ grid[j]=(t.kyo?(px<-29.21||px>24.33||pz<-11.34||pz>47.13):(px<-19.6||px>26.48||pz<-30.54||pz<-22.63&&(px<-6.66||px>-1.32)||pz>45.36||px>3.1&&px<13.3&&bridges.every(b=>abs(b-pz)>1.78)))||t.blocks.some(([a,b,c,d])=>px>a-.33&&px<b+.33&&pz>c-.33&&pz<d+.33)?1:0
  }}
  const closest=(px,pz)=>{
  let dist=Infinity,out=-1;
@@ -404,4 +394,17 @@ function routeStep(a){
  let pt=a.path[0],total=0,from=[p.x,p.z];
  for(let next of a.path){total+=hypot(next[0]-from[0],next[1]-from[1]);from=next}
  return [pt[0],pt[1],total]
+}
+// A save from an earlier build can be standing where a new prop was added.
+function recoverHarborPose(){
+ const {x,z}=player,room=atShop(x,z);
+ const free=(px,pz)=>px>-19.61&&px<26.49&&pz>=-30.62&&pz<45.47&&atShop(px,pz)===room&&
+ !(px>3.04&&px<13.26&&bridges.every(b=>abs(b-pz)>1.81))&&
+ !town.blocks.some(([a,b,c,d])=>hypot(max(a-px,px-b,0),max(c-pz,pz-d,0))<.265);
+ if(free(x,z))return;
+ for(let r=.11;r<3.6;r+=.11)for(let k=0;k<32;k++){
+ let px=x+r*sin(k*PI/16),pz=z+r*cos(k*PI/16);
+ if(free(px,pz)){player.x=px;player.z=pz;return}
+ }
+ player.x=1;player.z=-1.82
 }

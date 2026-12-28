@@ -17,7 +17,7 @@ let save={last:0,visited:[],bells:{},started:false,options:{}},playing=false,mod
 try{save={...save,...JSON.parse(localStorage.getItem(storage))}}catch{}
 opt={view:0,sensitivity:1,fov:62,volume:.53,steady:matchMedia('(prefers-reduced-motion: reduce)').matches,low:false,...save.options};
 function persist(){save.options=opt;try{localStorage.setItem(storage,JSON.stringify(save))}catch{}}
-function coverText(){$('#journey span').textContent=save.started?'继续旅程':'十六日旅程';$('#start span').textContent=save.harbor?.pose?'回到小樽':'漫游小樽'}
+function coverText(){$('#kyoto span').textContent=save.kyoto?.pose?'回到京都':'漫游京都';$('#journey span').textContent=save.started?'继续旅程':'十六日旅程';$('#start span').textContent=save.harbor?.pose?'回到小樽':'漫游小樽'}
 coverText();
 function notifyUser(s,d=2100){let x=$('#toast');x.textContent=s;x.style.opacity=1;clearTimeout(msgHandle);msgHandle=setTimeout(()=>x.style.opacity=0,d)}
 function openingSnow(){
@@ -87,7 +87,7 @@ function enter(i,travel=false,resume=false){
  if(!renderer)init3D();
  playing=true;$('#cover').hidden=true;$('#game').hidden=false;
  for(let el of ['home','book','mode','photo'])$('#'+el).hidden=false;
- if(i===-1)launchTown(resume);else if(travel&&!opt.steady&&[2,5,7,10,11,12,13,14,15].includes(i)){journey(i);frameRide(0)}
+ if(i===-2)launchKyoto(resume);else if(i===-1)launchTown(resume);else if(travel&&!opt.steady&&[2,5,7,10,11,12,13,14,15].includes(i)){journey(i);frameRide(0)}
  else loadDestination(i,resume);
  }catch(e){console.error(e);cover();notifyUser('场景加载失败。请用开启硬件加速的 Chrome 或 Edge 打开游戏。',6400)}
  requestAnimationFrame(()=>{$('#veil').classList.remove('up');busy=false});
@@ -114,7 +114,7 @@ function arrive(){
  if(!modal&&playing&&flow?.mode==='walk')flow.leave()
 }
 function checkpoint(){
- if(town){if(playing&&!busy){save.harbor.pose={...player};persist()}return}
+ if(town){if(playing&&!busy){(town.kyo?save.kyoto:save.harbor).pose={...player};persist()}return}
  if(!playing||busy||flow?.mode!=='walk'||modal==='card'||modal==='ending'||!D||save.last!==index)return;
  save.check={i:index,player:{...player},solved,turns:[...turns],progress};persist()
 }

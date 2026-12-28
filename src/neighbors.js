@@ -15,14 +15,20 @@ function people(){
  townCat()
 }
 function person(id,path,coat,scarf,angle){
+ let personal=town.kyo?kyotoLocals:locals;
  let indoor=id>=10,skin=['#ffc09a','#ec996b','#f5b57e','#ffcca5'][id%4],
  hair=['#44292b','#392634','#6a3933','#3d2920','#cfc2b6','#492422'][id%6],
  root=nodeAt(scene),torso=nodeAt(root,0,.808),head=nodeAt(torso,0,.58),limbs=[],phase=id*4.7,skirt=[2,4,5,11,14,15].includes(id);
- root.userData.dynamic=true;root.scale.setScalar(indoor?1.04:[1.01,1.065,.974,1.05,.965,1.02,1.089,.96][id]);
+ root.userData.dynamic=true;root.scale.setScalar(indoor?1.04:[1.01,1.065,.974,1.05,.965,1.02,1.089,.96,1.097,.987][id]);
  softDisc(root,1.24,.88,.74).position.y=indoor?.046:.032;
  separate(()=>{
  cyl(0,skirt?-.337:-.14,0,.309,.199,skirt?.785:.59,coat,12);cyl(0,.436,0,.192,.138,.071,coat);
- if(indoor){box(0,.074,.234,.349,.632,.082,scarf);box(0,.142,.285,.125,.077,.026,'#f6dba2');cyl(0,.076,0,.266,.269,.069,scarf,12)}
+ if(town.kyo&&[0,2,5].includes(id)){
+ cyl(0,-.622,0,.239,.291,.65,coat,14);cyl(0,-.558,0,.247,.257,.053,scarf,13);
+ cyl(0,.049,0,.254,.266,.152,scarf,15);box(0,.129,-.26,.381,.169,.191,mul(scarf,.8));
+ for(let k of [-1,1])beam([k*.183,.41,.102],[-k*.081,.18,.246],.026,'#ffe9cd');
+ for(let k=-2;k<=2;k++)rock(k*.071,-.42+.059*cos(k*2),.205,.037,.076,.046,scarf,6);
+ }else if(indoor){box(0,.074,.234,.349,.632,.082,scarf);box(0,.142,.285,.125,.077,.026,'#f6dba2');cyl(0,.076,0,.266,.269,.069,scarf,12)}
  else{
  for(let j=0;j<4;j++)box(0,.32-.109*j,.253-j*-.012,.041,.034,.036,'#fbc979');
  cyl(0,.414,0,.261,.217,.107,scarf,14);cyl(0,.48,0,.242,.251,.052,mul(scarf,1.12),13);box(-.149,.339,.202,.128,.31,.077,scarf);
@@ -39,7 +45,9 @@ function person(id,path,coat,scarf,angle){
  if(id===4||id===3||id===13){ring(d*.074,.054,.205,.057,.01,inkWood,13);box(0,.054,.206,.044,.01,.01,inkWood)}
  }
  box(0,-.002,.182,.046,.009,.012,'#ab5749');
- if(indoor){cyl(0,.155,0,.216,.222,.054,scarf,13);if(!(id%2))cyl(0,.209,0,.201,.169,.099,'#fff4da')}
+ if(town.kyo&&[0,2,5].includes(id)){
+ rock(.02,.135,-.172,.154,.191,.127,hair,11);for(let i=0;i<5;i++)rock(-.177+.038*cos(i*tau/5),.13+.048*sin(i*tau/5),.061,.041,.066,.038,scarf,6)
+ }else if(indoor){cyl(0,.155,0,.216,.222,.054,scarf,13);if(!(id%2))cyl(0,.209,0,.201,.169,.099,'#fff4da')}
  else if(id%3===1){cyl(0,.133,0,.293,.289,.035,scarf);cyl(0,.156,0,.206,.177,.111,scarf)}
  else{cyl(0,.148,0,.218,.219,.088,scarf,14);cyl(0,.226,0,.215,.104,.135,mul(scarf,.87),14);rock(0,.337,0,.086,.125,.084,'#fff2d0')}
  },head);
@@ -55,7 +63,7 @@ function person(id,path,coat,scarf,angle){
  },leg);limbs.push({d,arm,leg})
  }
  let [x,z]=path[0],u=1,yaw=angle,wait=0,spd=0,last=0,hello=0;
- let a=indoor?null:spot(x,z,'交谈 · '+locals[id][0],()=>chat(id),2.87,1.45);
+ let a=indoor?null:spot(x,z,'交谈 · '+personal[id][0],()=>chat(id),2.87,1.45);
  if(a){town.walkers.push(a);a.human=true;a.id=id}
  updates.push((t,dt)=>{
  let dist=hypot(player.x-x,player.z-z);
@@ -75,7 +83,7 @@ function person(id,path,coat,scarf,angle){
  a.x=x;a.z=z;a.walking=!pause
  }
  spd=lerp(spd,(!pause&&!indoor)?1:0,expEase(10,dt));
- yaw+=wrap(target-yaw)*expEase(7,dt);root.rotation.y=-yaw;root.position.copy(v(x,indoor?.035:.014,z));torso.position.y=.808+.032*abs(sin(phase))*spd+.006*sin(t*2+id);
+ yaw+=wrap(target-yaw)*expEase(7,dt);root.rotation.y=-yaw;root.position.copy(v(x,(indoor?.035:.014)+(town.kyo?kHeight(x,z):0),z));torso.position.y=.808+.032*abs(sin(phase))*spd+.006*sin(t*2+id);
  head.rotation.y=lerp(head.rotation.y,dist<3.5?-clamp(wrap(atan2(player.x-x,player.z-z)-yaw),-.74,.74):.051*sin(t),expEase(7,dt));
  head.rotation.x=sin(t*2.4+id)*.062+(hello>1.49?.24*sin(PI*(hello-1.49)):0);
  for(let {arm,leg,d} of limbs){

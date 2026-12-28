@@ -1,5 +1,7 @@
 // Miniatures share the same geometry in the window, on the counter and in hand.
 function miniature(id,x,y,z,k=1){
+ if(id.startsWith('print')||id.startsWith('chime'))return kSouvenir(id,x,y,z,k)
+ if(['tako','tai','grill'].includes(id))return streetFood(id,x,y,z,k)
  const c=(h,w,r,a,t,n=16)=>cyl(x,y+h*k,z,w*k,r*k,a*k,t,n),
  b=(u,h,w,l,a,d,t)=>box(x+u*k,y+h*k,z+w*k,l*k,a*k,d*k,t),
  r=(u,h,w,l,a,d,t)=>rock(x+u*k,y+h*k,z+w*k,l*k,a*k,d*k,t,10),

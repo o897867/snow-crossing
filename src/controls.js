@@ -7,7 +7,7 @@ function takePhoto(){
  ctx.fillStyle='#2b3850';ctx.font='500 '+round(viewW*.028)+'px "Noto Serif SC",serif';ctx.fillText('雪渡　 /　'+D.name,viewW*.029,viewH+viewW*.052);
  ctx.textAlign='right';ctx.font=round(viewW*.022)+'px Georgia,serif';ctx.fillText('2027.'+D.date+'　'+D.time,viewW*.965,viewH+viewW*.049);
  let a=document.createElement('a');a.download='雪渡-'+D.date+'-'+D.name+'.png';a.href=c.toDataURL('image/png');a.click();note(83,0,.11,.37);
- $('#flash').style.transition='none';$('#flash').style.opacity=.9;setTimeout(()=>{$('#flash').style.transition='opacity .45s';$('#flash').style.opacity=0},48);notifyUser('已拍下眼前的风景',1400)
+ $('#flash').style.transition='none';$('#flash').style.opacity=.9;setTimeout(()=>{$('#flash').style.transition='opacity .45s';$('#flash').style.opacity=0},48);if(!town||town.kyo||!photoStamp(c))notifyUser('已拍下眼前的风景',1400)
 }
 function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>notifyUser('可按 F11 进入全屏'))}
 let lookUntil=0,lastSave=0,lockRequested=false;
@@ -24,7 +24,7 @@ function tick(ms){
 }
 function options(){
  $('#pauseTitle').textContent=playing?'旅途暂停':'游戏设置';
- $('#restart').textContent=town?'回到运河桥头':'从本站起点出发';$('#goBack').textContent=town?'继续漫游':playing?'继续旅程':'回到标题';
+ $('#restart').textContent=town?.kyo?'回到东山入口':town?'回到运河桥头':'从本站起点出发';$('#goBack').textContent=town?'继续漫游':playing?'继续旅程':'回到标题';
  for(let k of ['quit','restart'])$('#'+k).hidden=!playing;
  $('#camChoice').selectedIndex=opt.view;
  for(let key of ['volume','sensitivity','fov']){$('#'+key).value=opt[key];$('#'+key).oninput=()=>{
@@ -70,9 +70,9 @@ function pauseForFocus(){
 }
 $('#camChoice').onchange=()=>{let n=$('#camChoice').selectedIndex;if(playing)lens.toggle(n);else {opt.view=n;persist()}};
 $('#skip').onclick=skipShot;
-$('#start').onclick=()=>enter(-1,false,true);$('#journey').onclick=()=>enter(save.last,false,true);$('#book').onclick=$('#openbook').onclick=book;
+$('#start').onclick=()=>enter(-1,false,true);$('#kyoto').onclick=()=>enter(-2,false,true);$('#journey').onclick=()=>enter(save.last,false,true);$('#book').onclick=$('#openbook').onclick=book;
 $('#how').onclick=$('#help').onclick=()=>show('instructions');$('#home').onclick=cover;$('#pauseGame').onclick=$('#settings').onclick=options;
-$('#quit').onclick=cover;$('#goBack').onclick=closeModal;$('#restart').onclick=()=>enter(town?-1:index);
+$('#quit').onclick=cover;$('#goBack').onclick=closeModal;$('#restart').onclick=()=>enter(town?.kyo?-2:town?-1:index);
 $('#bells').onclick=()=>collect.focus();
 $('#view').onclick=()=>lens.toggle();
 $('.close').onclick=$('#understood').onclick=closeModal;
