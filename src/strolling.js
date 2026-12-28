@@ -8,7 +8,11 @@ function beginPromenade(ky,kind='stroll'){
  if(kind==='promenade')path=ky?
   [[9.782,51.48],[9.342,55.26],[9.432,61.914],[10.547,66.7],[10.301,73.61],[9.42,76.498]]:
   [[.722,53.392],[.672,58.833],[.752,64.21],[1.08,71.174],[.941,79.96],[.191,84.217]];
- town.promenade={path,kind,index:0,blocked:0,last:player.z,x:player.x};
+ let length=0,x=player.x,z=player.z;
+ let lengths=path.map(([X,Z])=>{length+=hypot(X-x,Z-z);x=X;z=Z;return length});
+ town.promenade={path,kind,index:0,blocked:0,last:player.z,x:player.x,lengths,length,
+  gaze:!opt.steady,previousYaw:player.yaw,previousPitch:player.pitch,
+  cues:[[0,player.yaw,player.pitch,town.frameWidth],...strollCues[+ky][kind]]};
  $('#scenicTitle span').textContent='移动鼠标看两侧　·　按 WASD 接手行走';
 }
 function promenadeInput(t,p,dt){
@@ -23,6 +27,7 @@ function promenadeInput(t,p,dt){
   ;[x,z]=a.path[a.index];d=hypot(x-p.x,z-p.z)
  }
  if(a.blocked>1.49){t.promenade=null;return}
+ guidePromenade(a,p,d,dt);
  let shift=0,dx=(x-p.x)/max(.01,d),dz=(z-p.z)/max(.01,d);
  for(let human of t.walkers)if(!human.away){
   let u=human.x-p.x,v=human.z-p.z;
@@ -32,4 +37,34 @@ function promenadeInput(t,p,dt){
  let angle=atan2(dx,dz)+clamp(shift,-.698,.698);
  let pace=t.kyo&&p.z>22.8&&p.z<31?.54:a.kind==='stroll'?.735:a.kind==='hill'?.679:.61;
  return [pace*cos(angle-p.yaw),pace*sin(angle-p.yaw)]
+}
+
+// Progress comes from the distance along each street, never from a timer.
+// Each cue is [fraction, bearing, elevation, vertical field of view].
+const strollCues=[
+ {
+  stroll:[[.12,-.61,.147,63],[.23,.019,.06,66],[.36,.596,.142,61],[.54,.31,.048,62],[.77,-.37,.091,64],[1,.027,.222,55]],
+  hill:[[.16,1.561,-.074,54],[.31,1.2,-.055,58],[.57,1.55,-.138,56],[.76,1.91,-.088,59],[.93,1.552,-.09,49],[1,1.552,-.075,49]],
+  promenade:[[.18,.92,-.005,58],[.37,1.29,-.152,55],[.58,.47,.061,61],[.81,.946,.137,58],[1,1.466,-.043,52]]
+ },{
+  stroll:[[.14,-.496,.084,63],[.31,.067,.095,65],[.49,.537,.163,58],[.69,.065,.235,64],[.86,.027,.34,61],[1,-.098,.177,58]],
+  hill:[[.17,.288,.051,60],[.32,.838,-.134,56],[.48,.421,.037,60],[.64,-.338,.097,62],[.83,.669,.113,57],[1,1.044,.052,55]],
+  promenade:[[.19,-.374,.078,61],[.38,-.081,.14,63],[.6,.521,.057,56],[.79,.186,.092,61],[1,.081,.219,58]]
+ }
+];
+function guidePromenade(a,p,d,dt){
+ if(!a.gaze)return;
+ // The first manual turn hands the gaze back until the next walk.
+ if(opt.steady||holdingFocus||abs(wrap(p.yaw-a.previousYaw))+abs(p.pitch-a.previousPitch)>.00001){
+  a.gaze=false;return
+ }
+ const u=clamp((a.lengths[a.index]-d)/a.length);
+ let j=1;
+ while(j<a.cues.length-1&&a.cues[j][0]<u)j++;
+ const from=a.cues[j-1],to=a.cues[j];
+ const f=sm((u-from[0])/(to[0]-from[0]));
+ const move=(value,n,rate)=>value+clamp(lerp(from[n],to[n],f)-value,-rate*dt,rate*dt);
+ p.yaw=a.previousYaw=move(p.yaw,1,.233);
+ p.pitch=a.previousPitch=move(p.pitch,2,.096);
+ town.frameWidth=move(town.frameWidth,3,2.8)
 }
