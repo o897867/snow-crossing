@@ -71,20 +71,14 @@ function blossom(x,y,z,r,c='#f8a29a'){
   beam([x+.16,y+.39*r,z],[xx,h,zz],.101,barkK,5);
   for(let j=0;j<4;j++){
    let color=blend(c,'#ffecd2',rand()*.72);
-   rock(xx+range(-.132,.132)*r,h-r*.079+range(-.082,.085)*r,zz+range(-.114,.114)*r,r*.155,r*.177,r*.134,color,6)
+   umeSpray(xx+range(-.132,.132)*r,h-r*.029+range(-.082,.085)*r,zz+range(-.114,.114)*r,r*.175,color)
   }
  }
 }
 function willow(x,z){
  block(x,z,.36,.39);
  beam([x,0,z],[x+.28,3.85,z],.163,'#494430',7);
- let m=separate(()=>{
-  for(let j=0;j<14;j++){
-   let a=tau*j/14,X=1.89*sin(a),Z=1.79*cos(a),Y=range(3.75,4.93),c=pick(['#73965b','#607b43','#7c9750','#576834']);
-   beam([.22,2.86,0],[X,Y,Z],.061,barkK,4);rock(X,Y-.42,Z,.64,.61,.68,c,6);
-   for(let k=0;k<3;k++)beam([X+.21*k,Y,Z],[X+.177*k+.38,range(.89,2.67),Z+.24],.047,c,3)
-  }
- });m.position.copy(v(x,0,z));updates.push(t=>m.rotation.z=.041*sin(t*1.59+z))
+ willowFringe(x,z)
 }
 function gionBank(){
  for(let z of [-6,4,14,24,34,44,54,64,76,87,109,120,131,142]){

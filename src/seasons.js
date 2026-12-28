@@ -109,7 +109,7 @@ function vending(x,z,s){
 }
 function advanceSky(dt){
  let {f}=town;
- if(f.auto&&!modal&&!town.event){
+ if(f.auto&&!modal&&!town.event&&!peace){
  f.minutes+=dt;
  if(f.minutes>=146){if(f.sky===4)newMorning();f.minutes=0;f.sky=(f.sky+1)%5;notifyUser('光线渐渐变了　·　'+skiesFest[f.sky][0])}
  }

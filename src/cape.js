@@ -55,9 +55,35 @@ function capeDistrict(){
  block(x,z,4.71,4.71);cyl(x,11,z,2.41,2.48,.357,ironBlue,24);cyl(x,11.32,z,1.21,1.29,1.837,'#ffcb63',16);
  for(let i=0;i<16;i++)cyl(x+1.331*cos(i*PI/8),11.32,z+1.331*sin(i*PI/8),.037,.041,1.811,ironBlue,5);
  cyl(x,13.1,z,1.61,.084,.928,'#b82e22',17);glow(x,12,z,7.88,'#ffcf81',.85);
+ let beacon=glow(x,12.19,z-1.405,8.8,'#ffc270',.812);
+ let white='#e6dfca', band='#2d3641';
+ for(let i=0;i<22;i++){
+  let a=i*tau/22,b=a+tau/22,X=x+2.31*cos(a),Z=z+2.31*sin(a);
+  cyl(X,11.344,Z,.027,.023,1.005,band,5);
+  for(let Y of [11.88,12.31])beam([X,Y,Z],[x+2.31*cos(b),Y,z+2.31*sin(b)],.032,band,5);
+  if(i%2===0)beam([X,11.1,Z],[x+1.689*cos(a),10.209,z+1.689*sin(a)],.061,band,6)
+ }
+ for(let h of [11.39,12.343,13.026])cyl(x,h,z,1.341,1.349,.067,band,18);
+ cyl(x,13.997,z,.073,.049,.765,white,6);
+ for(let i=0;i<5;i++){
+  let Y=1.186+i*2.205,Z=z-2.37+.158*i,W=i?.661:1.479,H=i?.842:2.523;
+  box(x,Y,Z,W,H,.236,i%2?white:band);box(x,Y,Z-.132,W-.121,H-.136,.072,i?'#252c36':'#5f4337');
+  if(i){
+   box(x,Y,Z-.187,.362,.549,.041,'#ffae47');
+   box(x,Y,Z-.206,.438,.064,.055,band)
+  }else{
+   for(let j of [-1,1])box(x+j*.331,1.927,Z-.177,.52,.491,.082,'#ffbc59');
+   box(x,2.69,Z-.197,1.886,.139,.862,band);box(x,2.782,Z-.21,1.916,.115,.892,white);
+   for(let j=0;j<3;j++)box(x,.067+j*.104,Z-.619+j*.24,2.091-j*.09,.105+j*.16,1.104-j*.231,'#82818b')
+  }
+ }
  let cone=new T.Mesh(new T.CylinderGeometry(.41,4.7,42,20,1,true),new T.MeshBasicMaterial({color:0xffdda1,transparent:true,depthWrite:false,opacity:.1,side:T.DoubleSide,blending:T.AdditiveBlending}));
  let rot=new T.Group();rot.position.copy(v(x,12.102,z));rot.add(cone);scene.add(rot);cone.rotation.z=1.487;cone.position.x=21;
- updates.push(t=>{rot.rotation.y=t*.582;cone.material.opacity=.041+.102*uniforms.nightMix.value;
+ updates.push(t=>{rot.rotation.y=t*.582;
+  let pulse=Math.pow(max(0,-sin(rot.rotation.y)),12);
+  beacon.material.opacity=(.312+.729*uniforms.nightMix.value)*(.65+pulse);
+  beacon.scale.setScalar(7.32+5.6*pulse);
+  cone.material.opacity=.062+.136*uniforms.nightMix.value;
   if(player.z>154&&t>(town.nextSurf||0)){town.nextSurf=t+2.3;filteredNoise(3.1,.214,584,.26,0,'lowpass',.57)}
  });
  for(let i=0;i<9;i++){

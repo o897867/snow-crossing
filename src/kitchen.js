@@ -114,6 +114,7 @@ function shopHouse(q,i){
  b(-.331,.028,0,.71,.024,1.81,col);
  // Upper storey and gabled roof.
  let H=[5.3,6.1,5.77,6.8,5.8,5.4][i],facade=store?'#8d5942':i===4?'#9e674b':'#784735';
+ if(town.kyo)machiyaTop(q,i,H);else{
  b(3.5,(3.163+H)*.5,0,7,H-3.15,7.97,facade);
  for(let j=-4;j<=4;j++){b(-.032,(3.13+H)/2,j*.98,.12,H-3.13,.11,inkWood);b(7.01,2.44,j*.98,.16,4.87,.11,inkWood)}
  for(let j of [-1,1]){
@@ -132,7 +133,7 @@ function shopHouse(q,i){
  beam([X(-.65),H-.152,z+j*4.11],[X(-.65),H+1.5,z],.134,inkWood);beam([X(-.65),H-.046,z+j*4.11],[X(-.65),H+1.61,z],.118,P[4])
  }
  b(2,H+.76,2.68,.68,2.36,.66,inkWood);b(2,H+1.97,2.68,.79,.15,.77,P[4]);steamAt(X(2),H+2.08,z+2.68,5.6);
- signHere(-.24,H+.06,0,1.91,.521,jp,col,'#ffe1ae');
+ signHere(-.24,H+.06,0,1.91,.521,jp,col,'#ffe1ae');}
  // Service bar and featured objects
  wall(4.73,.507,0,.9,1,5.81,trim);block(X(5.83),z,2,7.71);
  for(let k=-14;k<=14;k++)b(4.273,.504,k*.199,.056,.96,.154,inkWood);

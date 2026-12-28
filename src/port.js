@@ -20,17 +20,8 @@ function northPort(){
   }
   for(let x of [-2.5,18.9])for(let k of [-1,1])streetLamp(x,z+2.34*k)
  }
- for(let j=0;j<4;j++){
-  let z=53.33+j*8.28;house(13.81,z,-1,8.19,5.87+(j%2)*.61,'kura',0,['小 樽 倉 庫','運 河','北 海 製 罐','港 倉 庫'][j]);block(16.81,z,6.31,8.28);
-  for(let k of [-1,0,1]){
-   let Z=z+k*2.55;box(13.65,1.5,Z,.24,2.94,1.79,'#473330');
-   for(let d of [-.48,0,.48])box(13.51,1.773,Z+d,.046,1.42,.44,'#ffbc61');
-   glow(13.2,1.49,Z,4,'#ff981c',.51);
-   for(let h=0;h<10;h++)cyl(13.12,5.48+range(-.34,.28),Z+h*.23-.97,.002,.045,range(.24,.53),'#e4ffff',5)
-  }
-  for(let i=0;i<8;i++)box(13.297,3.34+i*.332,z,.14,.021,8.17,'#554c52');
-  for(let k of [-3.82,3.82])box(13.28,3.02,z+k,.27,6,.31,'#8a7974')
- }
+ for(let j=0;j<4;j++)storehouse(j);
+ quayDetails();
  for(let j=0;j<33;j++){
   let z=49.54+j*1.1;
   for(let k=0;k<4;k++)box(1.85-k*.91,.001,z,.9,.02,1.087,pick(['#a99ca1','#a9a4a1','#b3a69d']));
@@ -38,7 +29,7 @@ function northPort(){
   if(j%3===0)snowLamp(-1.34,z,.9);
  }
  for(let z=100;z<150;z+=8.5)for(let x of [-2.49,18.94])streetLamp(x,z);
- sign(13.17,5.13,53.33,3.68,.93,'小 樽 倉 庫','#51352c','#f3d998',-PI/2,false);
+ 
  for(let [x,z] of [[6,64],[11,76],[2,100],[12,123],[5,135],[15,111],[3,116]])boat(x,z,1.41);
  for(let z of [102,122,133]){
   let x=z===122?1:15;

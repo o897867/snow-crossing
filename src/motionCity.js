@@ -64,7 +64,7 @@ function cityMotion(){
  for(let j=0;j<2;j++){
   let m=rollingStock(2,'#d8dad8');
   updates.push(t=>{
-   let s=t%61,z=s<20?lerp(-48,31,sm(s/20)):s<39?31:lerp(31,-48,sm((s-39)/22));
+   let s=(t+(town.trainShift||0))%61,z=s<20?lerp(-48,31,sm(s/20)):s<39?31:lerp(31,-48,sm((s-39)/22));
    m.position.copy(v(-95.28,.133,z-j*13.56));m.visible=hypot(player.x+94,player.z-z)<99;
    if(j===0&&s>=19&&s<20&&t>(town.lastHorn||0)&&hypot(player.x+94,player.z-24)<33){
     town.lastHorn=t+30;note(64,.1,.057,2.48);note(71,.4,.067,2.06);filteredNoise(1,.124,1081)

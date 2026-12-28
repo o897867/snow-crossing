@@ -30,7 +30,7 @@ function launchKyoto(resume){
  scene=new T.Scene();P=skies[6].slice();P[4]='#394154';light=.85;night=false;snow=false;waterY=-.79;
  G=startBatch();objects={};texes=[];updates=[];seed=20370221;
  makeGlow();environment();uniforms.harbor.value=.25;uniforms.cut.value=uniforms.roof.value=0;iris(0);
- mountains();kGround();kStores.length=4;kStores.forEach(shopHouse);kStreetDetails();kTemple();kGrove();splitTown();expandWorld();G=null;
+ mountains();kGround();kStores.length=4;kStores.forEach(shopHouse);kStreetDetails();springDetails();kTemple();kGrove();splitTown();expandWorld();G=null;
  for(let [x,z] of locks)block(x,z,.189,.189);
  kStores.forEach((q,i)=>person(i+10,[[q.x-5.626*q.s,q.z]],i%2?'#efd69e':'#e9d6b3',q.col,q.s*PI/2));
  kyotoLocals.forEach(([name,role,a,b,path],i)=>person(i,path,a,b,0));
@@ -39,7 +39,7 @@ function launchKyoto(resume){
  document.body.classList.add('town','miyako');$('#journalTitle').textContent='集印册';
  $('#desktopHint').textContent='WASD 行走　C 单车　E 互动';$('#book').onclick=townMap;
  musTime=clock+.93;melody=0;uniforms.brush.value=styleMode===2?0:.292;
- kyotoFrame(0);[62,69,73,78].forEach((n,i)=>note(n,.208*i,.053,3.62))
+ startWindow();kyotoFrame(0);[62,69,73,78].forEach((n,i)=>note(n,.208*i,.053,3.62))
 }
 function kGround(){
  for(let [a,b] of [[-49,-12.89],[-5.03,46]]){
@@ -91,7 +91,7 @@ function plum(x,y,z,h=4.6,bloom='#faabb0'){
  let q=[p[0]+len*sin(a)*cos(b),p[1]+len*cos(a),p[2]+len*sin(a)*sin(b)];
  beam(p,q,r,wood,6);
  if(depth>0)for(let j of [-1,1])branch(q,a+range(.12,.55)*j,b+range(.41,1.79)*j,len*.709,r*.68,depth-1);
- else for(let k=0;k<5;k++)rock(q[0]+range(-.28,.28),q[1]+range(-.06,.27),q[2]+range(-.31,.31),range(.215,.43),range(.16,.48),range(.236,.435),blend(bloom,'#fff3d5',rand()*.73),6)
+ else for(let k=0;k<5;k++)umeSpray(q[0]+range(-.28,.28),q[1]+range(-.06,.27),q[2]+range(-.31,.31),range(.366,.623),blend(bloom,'#fff3d5',rand()*.73))
  }
  let p=[x,y+h*.32,z];beam([x,y,z],p,.137,wood,8);
  for(let j=0;j<5;j++)branch(p,range(.37,1.34),j*tau/5,h*.246,.082,3);

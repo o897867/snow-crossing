@@ -26,6 +26,7 @@ function score(t,walked){
   lastFoot=t;let a=audio.createGain(),f=audio.createBiquadFilter();f.type='lowpass';f.frequency.value=snow?930:360;
   let src=audio.createBufferSource();src.buffer=air.buffer;let t0=audio.currentTime;a.gain.setValueAtTime(.001,t0);a.gain.linearRampToValueAtTime(.22,t0+.029);a.gain.exponentialRampToValueAtTime(.001,t0+.22);src.connect(f);f.connect(a);a.connect(bus);src.start(t0,Math.random(),.24)
  }
+ if(town&&placeScore())return;
  if(t>musTime){
  let beat=melody%16,bass=[38,35,31,33][floor(melody/8)%4],phrase=[[74,78,76,null,69,71,null,null,66,69,74,null,76,null,69,null],[81,null,78,76,74,null,null,66,69,71,null,78,76,74,null,null],[69,74,null,76,78,81,null,83,78,null,74,71,69,null,null,null]][index%3];
  if(beat%8===0){note(bass,0,.075,8.5);note(bass+7,.33,.043,6.5);note(bass+19,.81,.052,6)}

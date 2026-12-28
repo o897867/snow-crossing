@@ -1,5 +1,8 @@
 // States: walk, seated, sampling a dish, or talking with the cursor released.
 function leaveTown(){
+ setStillness(false);
+ if(uniforms)uniforms.drizzle.value=0;
+ fadeScore();
  dropTape();document.body.classList.remove("silentHud");
  clearTrail();
  $('#journalTitle').textContent='雪灯祭';document.body.classList.remove('miyako');
@@ -22,9 +25,9 @@ function launchTown(resume){
  document.body.classList.add('town');$('#meta').textContent='OTARU　 /　 02.13　 ·　18:42';
  $('#desktopHint').textContent='WASD 行走　C 雪橇　E 互动';$('#book').onclick=townMap;$('#book').title='小樽地图 · M';
  musTime=clock+1.12;melody=0;
- uniforms.brush.value=styleMode===1?.93:styleMode===2?0:.16;townFrame(0);
+ uniforms.brush.value=styleMode===1?.93:styleMode===2?0:.16;startWindow();townFrame(0);
  note(69,0,.081);note(76,.32,.07);
- if(resume&&h.pose)notifyUser('回到了上次停下的地方',1400)
+ if(!peace&&resume&&h.pose)notifyUser('回到了上次停下的地方',1400)
 }
 function walkAxis(axis,amount){
  let p=player,axisX=axis==='x',old=p[axis],v=old+amount,other=axisX?p.z:p.x,r=.266;
@@ -56,7 +59,7 @@ function moveTown(dt){
  side=(keys.KeyD?1:0)-(keys.KeyA?1:0)+touch.x;
  if(t.seat&&(abs(f)+abs(side)>.05))stand();
  if(t.mount&&needWalk())switchRide(false);
- let speed=(holdingFocus?1.52:keys.ShiftLeft||keys.ShiftRight?5.24:2.65)/max(1,hypot(f,side));
+ let speed=(holdingFocus?1.52:keys.ShiftLeft||keys.ShiftRight?5.24:peace?1.94:2.65)/max(1,hypot(f,side));
  if(t.mount){
  speed=(f<0?1.78:holdingFocus?2.1:t.kyo?7.6:8.1)/max(1,hypot(f,side));
  side*=.34;t.steer=lerp(t.steer,clamp(wrap(p.yaw-(t.facing??p.yaw))*5+side,-.51,.51),expEase(7,dt));t.facing=p.yaw
@@ -95,7 +98,7 @@ function townFrame(dt,speaking=false){
  camera.position.copy(v(p.x,westY(p.x)+eye,p.z));
  if(t.seat){camera.position.x=lerp(p.x,t.seat.x,t.sit);camera.position.z=-lerp(p.z,t.seat.z,t.sit)}
  camera.rotation.set(p.pitch,-p.yaw,0,'YXZ');
- camera.fov=max(innerWidth<innerHeight?75:49,opt.fov)-t.zoom*23;
+ camera.fov=max(innerWidth<innerHeight?75:27,t.frameWidth??opt.fov)-t.zoom*min(23,(t.frameWidth??opt.fov)-18);
  actionFrame(dt,speaking);cityCamera(dt);dialogFraming(dt,speaking);camera.updateProjectionMatrix();
  if(t.food)mealMotion();
  uniforms.brush.value=lerp(uniforms.brush.value,[t.room<0?.18:.035,.963,0][styleMode],expEase(4,dt));
@@ -129,7 +132,7 @@ function townHUD(){
  else{let html='<b style="transform:rotate('+delta.toFixed(2)+'rad)">↑</b> '+name+'　'+Math.ceil(meters)+' m';if(pin.dataset.htm!==html){pin.innerHTML=html;pin.dataset.htm=html}}
  }
 }
-function interact(){document.body.classList.remove("silentHud");if(town?.ride)return;if(town?.mount){switchRide(false);if(!town.target)return}if(town?.shot&&!busy&&!modal)return capturePlate();if(!busy&&!modal&&!town.food){if(town.event){if(town.kyo)teaStroke();else eventTap()}else town.target?.act()}}
+function interact(){if(peace)setStillness(false);document.body.classList.remove("silentHud");if(town?.ride)return;if(town?.mount){switchRide(false);if(!town.target)return}if(town?.shot&&!busy&&!modal)return capturePlate();if(!busy&&!modal&&!town.food){if(town.event){if(town.kyo)teaStroke();else eventTap()}else town.target?.act()}}
 function sitHere(x,z,side){
  town.seat={x,z};player.yaw=side*PI/2;player.pitch=-.064;town.vx=town.vz=0;addStamp('临窗歇脚');note(71,0,.035)
 }
@@ -313,7 +316,7 @@ function dialogFraming(dt,speaking){
  t.focusT=opt.steady?1:lerp(t.focusT||0,1,expEase(9.8,dt));
  let f=t.focusT,dx=landscape?.235:0,dy=landscape?0:.276;
  if(a&&!t.seat&&Number.isFinite(a.x)){
- let targetY=a.human?1.437:a.cat?.37:a.y||1.26;
+ let targetY=a.human?1.513:a.cat?.37:a.y||1.26;
  if(t.kyo)targetY+=kHeight(a.x,a.z)-kHeight(p.x,p.z);
  let yaw=atan2(a.x-p.x,a.z-p.z),pitch=atan2(targetY-1.601,hypot(a.x-p.x,a.z-p.z));
  camera.rotation.set(lerp(p.pitch,pitch,f),-p.yaw-f*wrap(yaw-p.yaw),0,'YXZ')

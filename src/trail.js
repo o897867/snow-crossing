@@ -74,7 +74,7 @@ function castLetters(){
    for(let k of [-1,1])for(let s of [-1,1])beam([.19*k,.121,s*.033],[0,-.041,s*.033],.016,'#a43727',4)
   });m.userData.dynamic=true;
   updates.push(time=>{
-   m.visible=(h.mail?currentRecipient()===i:!j&&!h.sent.includes(floor(i/3)))&&hypot(player.x-x,player.z-z)<21;
+   m.visible=!peace&&(h.mail?currentRecipient()===i:!j&&!h.sent.includes(floor(i/3)))&&hypot(player.x-x,player.z-z)<21;
    if(m.visible){m.position.copy(v(x,(t.kyo?hillLevel(x,z):0)+2.32+sin(time*2+i)*.064,z));m.rotation.y=-player.yaw}
   })
  });
@@ -88,7 +88,7 @@ function castLetters(){
   }
   let beacon=separate(()=>{for(let k of [-1,1])tri([0,.17,0],[.122,0,0],[0,-.17,0], '#ffdc84'),tri([0,.17,0],[-.122,0,0],[0,-.17,0],'#e7b141')});
   beacon.userData.dynamic=true;
-  updates.push(t=>{beacon.visible=!h.solved.includes(i)&&hypot(x-player.x,z-player.z)<18;beacon.position.copy(v(x,y+2.55+.127*cos(t*2.18),z-.51));beacon.rotation.y=-player.yaw})
+  updates.push(t=>{beacon.visible=!peace&&!h.solved.includes(i)&&hypot(x-player.x,z-player.z)<18;beacon.position.copy(v(x,y+2.55+.127*cos(t*2.18),z-.51));beacon.rotation.y=-player.yaw})
  });
  for(let [x,z] of a.shots){
   let y=t.kyo?hillLevel(x,z):0;

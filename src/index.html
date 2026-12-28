@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 雪与初花 1.0</title><style>/*STYLE*/</style></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 街灯与花信 1.1</title><style>/*STYLE*/</style></head>
 <body>
 <canvas id="world" aria-label="第一人称旅途"></canvas>
 <div id="mouseGate" hidden><section><h2>鼠标尚未锁定</h2><p>点击下方按钮继续第一人称游玩。若当前预览窗口不支持锁定，请用随附的 Windows 启动器，或用桌面版 Chrome、Edge 打开游戏文件。按 Esc 暂停并释放鼠标。</p><button id="retryLock">点击锁定　L</button><button id="keyOnly">键盘模式</button><button id="gatePause">暂停</button></section></div>
@@ -7,9 +7,10 @@
 <div class="titleblock">
 <div class="eyebrow">北 海 道<span></span>关 西</div>
 <h1>雪渡<i>二月</i></h1>
-<div class="sub">小樽　/　京都　　雪与初花　1.0</div>
+<div class="sub">小樽　/　京都　　街灯与花信　1.1</div>
 <nav>
-<button id="start"><b class="diamond"></b><span>漫游小樽</span><em>⟶</em></button>
+<button id="scenicStart"><b class="diamond"></b><span>风景漫游</span><em>⟶</em></button>
+<button id="start"><b class="diamond"></b><span>漫游小樽</span></button>
 <button id="kyoto"><b class="diamond"></b><span>漫游京都</span></button>
 <button id="journey"><b class="diamond"></b><span>十六日旅程</span></button>
 <button id="openbook"><b class="diamond"></b>旅行手记</button>
@@ -37,28 +38,29 @@
 <button id="sound" title="声音 · B" data-icon="mute"></button>
 <button id="full" title="切换全屏 · F" data-icon="full"></button>
 </div>
-<div id="visor" hidden><i></i><i></i><i></i><i></i><b></b></div>
+<div id="scenicTitle"></div><button id="scenicTap">选景　O</button><div id="visor" hidden><i></i><i></i><i></i><i></i><b></b></div>
 <div id="film"><div id="caption"><small id="sceneDate"></small><h2 id="sceneTitle"></h2><div id="sceneLine"></div></div><button id="skip" hidden>跳过　⏭</button></div>
 <div id="veil"></div>
 <div id="dialog" hidden>
 <div id="sheet">
 <button class="close" data-icon="close" aria-label="关闭"></button>
-<div id="townPage" hidden></div><div id="options" hidden>
- <small>雪 渡　　/　　小樽　/　京都　　雪与初花　1.0</small>
+<section id="scenicDesk" hidden></section><div id="townPage" hidden></div><div id="options" hidden>
+ <small>雪 渡　　/　　小樽　/　京都　　街灯与花信　1.1</small>
  <h2 id="pauseTitle">游戏设置</h2>
  <div id="pad">
  <label>默认镜头<select id="camChoice"><option>第一人称</option><option>跟随旅人</option><option>俯瞰</option></select></label>
  <label>视野角度<input type="range" min="49" max="86" id="fov"><output id="field"></output></label>
  <label>转向灵敏度<input type="range" id="sensitivity" min=".4" max="2.2" step=".1"><output id="sens"></output></label>
- <label>声音大小<input id="volume" type="range" min="0" max="1" step=".01"><output id="loud"></output></label>
+ <label>总音量<input id="volume" type="range" min="0" max="1" step=".01"><output id="loud"></output></label>
+ <label>双城音乐<input id="music" type="range" min="0" max="1" step=".01"><output id="songLevel"></output></label>
  <label>稳定镜头　<small>减少晃动，略过开场与车程</small><input id="steady" type="checkbox"></label>
  <label>节能画质　<small>降低渲染分辨率</small><input id="low" type="checkbox"></label></div>
- <div class="optLinks"><button id="help">游玩方式</button><button id="restart">从本站起点出发</button><button id="quit">回到标题</button></div>
+ <div class="optLinks"><button id="help">游玩方式</button><button id="scenicPause">风景漫游</button><button id="restart">从本站起点出发</button><button id="quit">回到标题</button></div>
  <div id="vault"><button id="exportTrip">导出存档</button><button id="importTrip">导入存档</button><input id="tripFile" type="file" accept=".json,application/json" hidden><button id="loadConfirm" hidden>确认替换进度</button><small id="backupMessage"></small></div>
  <button class="solid" id="goBack">继续旅程</button>
 </div><div id="instructions" hidden>
 <small>雪 渡　 /　 旅 之 书</small>
-<h2>游玩方式</h2><p>按 Y 打开雪国日记或花见手帐，选故事后跟随箭头，在金色手记旁按 E。两座城都可以先玩。每城写完三篇故事后看尾声，在双城车票里拆开最后一封信。随时可切换城市。</p><p>按 Z 打开随身听，到指定地点转头寻找声音。按 U 隐藏或恢复界面。设置里可导出存档。京都按 K 探访茶屋、石狐和稻荷山。</p><p>小樽日常　K 找居民、找工作、煮饭和住店。T 选择时段，过夜后市场价格和居民的日程会更新。</p><p>街巷来信　按 N 接送信、摄影或手艺委托，顺序自由。按 C 使用小樽雪橇或京都单车。W 加速，S 刹车，移动鼠标转向。进店前会自动停下。</p>
+<h2>游玩方式</h2><p>喜欢安静地看景，可从标题直接打开风景漫游。按 O 选景，或把眼前风景收入收藏。U 隐藏或恢复界面，方括号换到同城的上一景或下一景。静游时用滚轮调远近，P 保存眼前的风景。</p><p>按 Y 打开雪国日记或花见手帐，选故事后跟随箭头，在金色手记旁按 E。两座城都可以先玩。每城写完三篇故事后看尾声，在双城车票里拆开最后一封信。随时可切换城市。</p><p>按 Z 打开随身听，到指定地点转头寻找声音。按 U 隐藏或恢复界面。设置里可导出存档。京都按 K 探访茶屋、石狐和稻荷山。</p><p>小樽日常　K 找居民、找工作、煮饭和住店。T 选择时段，过夜后市场价格和居民的日程会更新。</p><p>街巷来信　按 N 接送信、摄影或手艺委托，顺序自由。按 C 使用小樽雪橇或京都单车。W 加速，S 刹车，移动鼠标转向。进店前会自动停下。</p>
 <p>小樽雪灯祭　沿运河往南走，去码头钓鱼、坐船或逛夜市。靠近暖帘就能进店。按 J 查看活动、足迹和相册。</p>
 <p class="fine">京都漫游　沿石阶上东山，也可以过桥听竹声。在町屋里做抹茶、印明信片，在河畔放一盏灯。按 J 查看集印册。</p><div class="keylist">
 <div><b>W A S D</b>行走，按住 Shift 快走</div>

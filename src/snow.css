@@ -67,3 +67,39 @@ body.silentHud #hud,body.silentHud #tools{visibility:hidden}
 @media(max-height:492px){.town #navPoint{top:8px;font-size:12px;padding:3px 8px}.town #trailStatus{display:none}#snowNav{top:59px!important}.titleblock nav{gap:6px}}
 @media(max-width:480px){.titleblock .sub{letter-spacing:.27em;font-size:12px}.titleblock{left:6%}#snowNav{top:calc(var(--space) + 49px)!important}#snowNav button{max-width:42vw}}
 
+
+.titleblock nav{gap:clamp(11px,2.09vh,26px);margin-top:clamp(27px,5.3vh,74px)}
+#scenicDesk{width:min(1050px,92vw);padding:30px 39px 31px;color:#392f29;background:#f6efdd}
+#scenicDesk small{color:#955632;font:12px Georgia,serif;letter-spacing:.21em}
+#scenicDesk header,#scenicDesk footer{display:flex;align-items:center;justify-content:space-between;gap:9px}#scenicDesk header{margin:4px 30px 8px 0}
+#sheet #scenicDesk h2{font-size:28px;letter-spacing:.19em;margin:0}#scenicDesk header button{padding:7px 21px;font-size:15px;border:1px solid #8d65495e}
+#scenicDesk header button.on{background:#2a4d54;color:#ffefd3;border-color:#234b52}
+#scenicDesk p,#scenicDesk footer{font-size:13px;line-height:1.7;color:#665044;margin:6px 0 17px}
+#scenicDesk footer{margin:16px 0 0}#keepPlace{border:1px solid #a89680;padding:7px 19px;white-space:nowrap}
+.frameShelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 14px}
+.frameShelf button{background:#fffdf5;text-align:left;padding:6px 6px 10px;box-shadow:0 2px 8px #68544a18;transition:transform .3s}
+.frameShelf button:hover,.frameShelf button:focus-visible{transform:translateY(-4px);box-shadow:0 8px 19px #5e391b23}
+.frameShelf img{display:block;width:100%;aspect-ratio:1.59;object-fit:cover}
+.frameShelf b{display:block;font-size:16px;letter-spacing:.09em;color:#433429;font-weight:600;margin:10px 0 4px}
+.frameShelf span{font-size:12px;color:#845b42}.frameShelf button>div{padding-left:6px}
+#scenicTitle{position:fixed;left:6.5vw;bottom:12vh;color:#fff8e6;text-shadow:0 1px 9px #0c1b31,0 2px 20px #0c1b31;opacity:0;pointer-events:none;z-index:3}
+#scenicTitle b{display:block;font-size:clamp(23px,3.1vw,45px);letter-spacing:.16em;margin:7px 0 19px;font-weight:500}
+#scenicTitle span{font-size:13px;letter-spacing:.1em}
+body:not(.quietTour) #scenicTitle,body.quietTour #hud,body.quietTour #tools,body.quietTour #visor,body.quietTour #toast,#scenicTap{display:none}
+@media(pointer:coarse){body.quietTour #hud{display:block}body.quietTour #hud>*:not(#stick){display:none!important}body.quietTour #scenicTap{display:block;position:fixed;z-index:4;right:13px;top:17px;padding:10px;color:#fff9e8;background:#17314b89;border-radius:5px}}
+@media(max-width:870px){.frameShelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#scenicDesk{padding:20px 17px}#scenicDesk header{margin-right:0}#sheet #scenicDesk h2{font-size:21px}#scenicDesk header button{padding:7px 12px;font-size:13px}}
+@media(max-width:550px){#scenicDesk footer,#scenicDesk p{font-size:11px}.frameShelf b{font-size:14px}.frameShelf span{font-size:11px}}
+@media(max-height:556px){.titleblock nav{gap:6px;margin-top:16px}.titleblock nav button{font-size:14px}}
+
+
+.frameShelf>div{position:relative;min-width:0}
+.frameShelf [data-view]{width:100%;height:100%}
+.frameShelf b,.frameShelf span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frameShelf .removeView{position:absolute;top:11px;right:11px;color:#fff9ea;background:#17232ade;border-radius:17px;font:19px/26px sans-serif;min-width:26px;text-align:center;padding:0 5px}
+.frameShelf .removeView[data-armed]{font-size:13px;padding:0 12px;background:#98342a}
+#scenicDesk .noViews{padding:52px 10px;margin-bottom:25px;text-align:center;background:#eadfc760;line-height:2.1;font-size:15px}
+#pinView{color:#fff8e6;background:#294c51;padding:8px 18px;white-space:nowrap;margin-right:10px}
+#scenicDesk footer>div{display:flex;align-items:center}
+@media(max-width:840px){#scenicDesk footer{flex-wrap:wrap}}
+@media(max-width:500px){#scenicDesk header{flex-direction:column;align-items:flex-start}#pinView,#keepPlace{padding:7px 10px;font-size:12px}}
+

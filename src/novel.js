@@ -70,7 +70,7 @@ function storyOptions(n){
  return []
 }
 function storyHUD(){
- if(!town.aim&&!town.hearing&&!town.food&&!town.event&&!town.shot&&!town.seat&&tracking()===-1&&!modal&&elapsed>(town.nextEventCheck||0)){
+ if(!peace&&!town.aim&&!town.hearing&&!town.food&&!town.event&&!town.shot&&!town.seat&&tracking()===-1&&!modal&&elapsed>(town.nextEventCheck||0)){
   town.nextEventCheck=elapsed+2;
   for(let i=cityId()*3;i<cityId()*3+3;i++){
    let [x,z]=detours[i][0];if(availableEncounter(i)&&!voyage().encounters.includes(i)&&hypot(player.x-x,player.z-z)<6){
@@ -109,10 +109,10 @@ function lifeExtras(){
   let a=chapterNow();if(!a){m.visible=false;return}
   let [x,z]=a.loc;
   Object.assign(r,{x,z,room:t.kyo?kInside(x,z):atShop(x,z),name:'手记 · '+a.title});
-  m.visible=!t.shot&&hypot(player.x-x,player.z-z)<24;
+  m.visible=!peace&&!t.shot&&hypot(player.x-x,player.z-z)<24;
   if(m.visible){m.position.copy(v(x,(c?kHeight(x,z):westY(x))+2.69+.089*sin(u*2.85),z));m.rotation.y=-player.yaw}
  });
- worldTokens();updates.push((u,dt)=>hearField(dt));if(chapterNow()){let {loc:[x,z,name],npc}=chapterNow();t.aim={x,z,name,story:true};if(npc>=0)t.aim.citizen=npc}
+ worldTokens();cityAtmosphere();updates.push((u,dt)=>hearField(dt));if(chapterNow()){let {loc:[x,z,name],npc}=chapterNow();t.aim={x,z,name,story:true};if(npc>=0)t.aim.citizen=npc}
 }
 function taleBook(){
  let c=cityId(),g=voyage(),list=volumes().slice(3*c,3*c+3),i=tracking(),a=chapterNow();

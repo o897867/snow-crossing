@@ -5,7 +5,7 @@ const kTimes=[
 ];
 function kyotoLight(){
  let f=town.f;
- panel('bag','京都的光','KYOTO　 /　 二月','挑一个时辰散步。竹林的早晨、东山的夕照和入夜后的河水，各有不同的颜色。',kTimes.map(([label,time],i)=>[label+'　'+time+(f.sun===i?'　✓':''),()=>{f.sun=i;closeModal();persist();note(83,0,.069)}]).concat([['继续散步',closeModal]]))
+ panel('bag','京都的光','KYOTO　 /　 二月','挑一个时辰散步。竹林的早晨、东山的夕照和入夜后的河水，各有不同的颜色。',kTimes.map(([label,time],i)=>[label+'　'+time+(f.sun===i?'　✓':''),()=>{f.sun=i;closeModal();persist();note(83,0,.069)}]).concat([['细雨　·　'+(f.rain?'收伞':'落雨'),()=>{f.rain=!f.rain;persist();closeModal()}],['继续散步',closeModal]]))
 }
 function kyotoFrame(dt,speaking){
  elapsed+=dt;let p=player,t=town,h=t.f;
@@ -27,7 +27,7 @@ function kyotoFrame(dt,speaking){
  camera.position.copy(v(p.x,eye,p.z));
  if(t.seat){camera.position.x=lerp(p.x,t.seat.x,t.sit);camera.position.z=-lerp(p.z,t.seat.z,t.sit)}
  camera.rotation.set(p.pitch,-p.yaw,0,'YXZ');
- camera.fov=max(innerWidth<innerHeight?75:49,opt.fov)-t.zoom*23;
+ camera.fov=max(innerWidth<innerHeight?75:27,t.frameWidth??opt.fov)-t.zoom*min(23,(t.frameWidth??opt.fov)-18);
  dialogFraming(dt,speaking);camera.updateProjectionMatrix();
  if(t.food)mealMotion();if(t.event)teaMove();
  uniforms.brush.value=lerp(uniforms.brush.value,[room>=0?.068:.247,.95,0][styleMode],expEase(4,dt));

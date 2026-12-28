@@ -29,6 +29,7 @@ function verifyTrip(source){
  if(g&&(!Array.isArray(g.step)||g.step.length!==6||g.step.some(i=>!valid(i,12))||g.fork?.length!==6||g.fork.some(i=>![-1,0,1].includes(i))||g.track?.length!==2||g.track.some((n,c)=>![-1,c*3,c*3+1,c*3+2,10+c,20+c*3,21+c*3,22+c*3].includes(n))||!g.photos||Object.keys(g.photos).some(k=>!/^([0-5])-([0-9]|10)$/.test(k))||!Array.isArray(g.encounters)||g.sunset?.length!==2))throw Error();
  for(let a of [h.harbor,h.kyoto])if(a){if(!Number.isFinite(a.coins)||a.pose&&['x','z','yaw','pitch'].some(k=>!Number.isFinite(a.pose[k])))throw Error()}
  if(g?.tape&&(!Array.isArray(g.tape)||g.tape.length>10||g.tape.some(n=>!valid(n,10))))throw Error();
+ if(h.views!==undefined&&!validViews(h.views))throw Error();
  return h
 }
 function refreshVault(){

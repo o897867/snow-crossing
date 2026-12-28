@@ -16,6 +16,7 @@ function tick(ms){
  let dt=clamp((ms-frameTime)*.001,0,.09);frameTime=ms;
  if(!document.hidden&&!busy&&!lockBlocked){
  clock+=dt;
+ if(playing&&modal&&town&&enabled)placeScore();
  if(playing&&!modal){
  if(town)townFrame(dt);else if(flow.mode==='ride')frameRide(dt);else stepFrame(dt);
  if(clock-lastSave>1.4){lastSave=clock;checkpoint()}
@@ -26,12 +27,13 @@ function tick(ms){
 function options(){
  refreshVault();
  if(town?.shot)cancelPlate();
- $('#pauseTitle').textContent=playing?'旅途暂停':'游戏设置';
+ $('#scenicPause').hidden=!town||!!(town.ride||town.event||town.food);$('#pauseTitle').textContent=playing?'旅途暂停':'游戏设置';
  $('#restart').textContent=town?.kyo?'回到东山入口':town?'回到运河桥头':'从本站起点出发';$('#goBack').textContent=town?'继续漫游':playing?'继续旅程':'回到标题';
  for(let k of ['quit','restart'])$('#'+k).hidden=!playing;
  $('#camChoice').selectedIndex=opt.view;
- for(let key of ['volume','sensitivity','fov']){$('#'+key).value=opt[key];$('#'+key).oninput=()=>{
+ for(let key of ['volume','sensitivity','fov','music']){$('#'+key).value=opt[key];$('#'+key).oninput=()=>{
  opt[key]=+$('#'+key).value;
+ if(key==='music'&&scoreOut)scoreOut.gain.setTargetAtTime(opt.music,audio.currentTime,.125);
  if(key==='volume'&&enabled)bus.gain.setTargetAtTime(opt.volume,audio.currentTime,.044);
  updateLabel();persist()
  }}
@@ -39,7 +41,7 @@ function options(){
  updateLabel();show('options')
 }
 function updateLabel(){
- $('#field').textContent=opt.fov+'°';$('#sens').textContent=opt.sensitivity.toFixed(1)+'×';$('#loud').textContent=round(opt.volume*100)+'%'
+ $('#songLevel').textContent=round(opt.music*100)+'%';$('#field').textContent=opt.fov+'°';$('#sens').textContent=opt.sensitivity.toFixed(1)+'×';$('#loud').textContent=round(opt.volume*100)+'%'
 }
 let manualCursor=false,lockPending=false,lockedBefore=false,lockWanted=false,lockAttempt=0,lockBlocked=false;
 const mouseGate=$('#mouseGate'),hasMouse=()=>!matchMedia('(pointer:coarse)').matches||matchMedia('(any-pointer:fine)').matches;
@@ -125,6 +127,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForFoc
 addEventListener('keydown',e=>{
  let k=e.code;if(busy||e.metaKey||e.ctrlKey||e.altKey)return;
  if(lockBlocked){if(!e.repeat&&['KeyL','Enter'].includes(k))$('#retryLock').click();else if(k==='Escape')$('#gatePause').click();e.preventDefault();return}
+ if(photoKeys(e,k))return;
  if(town&&townKey(e,k))return;
  if(inFilm()){
  if(e.repeat)return;
@@ -141,7 +144,7 @@ addEventListener('keydown',e=>{
  if(k==='KeyM'&&modal==='album')closeModal();
  return
  }
- if(!playing){if(k==='Enter'&&document.activeElement.tagName!=='BUTTON')$('#start').click();return}
+ if(!playing){if(k==='Enter'&&document.activeElement.tagName!=='BUTTON')$('#scenicStart').click();return}
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();
  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].includes(k)){toggleAuto(false);lens.cancel()}
  if(k==='ArrowLeft'||k==='ArrowRight'){lookUntil=clock+2.4;lens.cancel()}
@@ -204,7 +207,7 @@ world.onpointerup=e=>{
  pointer=null
 };
 world.onpointercancel=()=>{pointer=null;holdingFocus=false;$('#visor').hidden=true};
-world.onwheel=e=>{if(playing&&!modal&&!busy&&!inFilm()&&lens.state!==0){lens.zoom=clamp(lens.zoom+e.deltaY*.0026,-1.74,1.72);e.preventDefault()}};
+world.onwheel=e=>{if(peace&&town&&!modal&&!busy){town.frameWidth=clamp((town.frameWidth??opt.fov)+Math.sign(e.deltaY)*3,27,86);e.preventDefault();return}if(playing&&!modal&&!busy&&!inFilm()&&lens.state!==0){lens.zoom=clamp(lens.zoom+e.deltaY*.0026,-1.74,1.72);e.preventDefault()}};
 let joystick=$('#stick');
 function setStick(e){
  let r=joystick.getBoundingClientRect();let x=(e.clientX-r.left-r.width*.5)/36,y=(e.clientY-r.top-r.height*.5)/36,d=max(1,hypot(x,y));touch.x=x/d;touch.y=y/d;

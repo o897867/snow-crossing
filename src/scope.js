@@ -75,6 +75,11 @@ function rim(){
 }
 function cedar(x,y,z,h,solid=true){
  if(solid)block(x,z,.47,.47);
+ if((!town.kyo&&((z>=216&&x< -14)||(x< -158&&z<55)))||(town.kyo&&(z<155||(x>12&&x<38)))){
+  cyl(x,y,z,h*.023,h*.01,h*.857,'#533b30',6);firCrown(x,y,z,h);
+  for(let i=0;i<4;i++)rand();
+  return
+ }
  cyl(x,y,z,h*.034,h*.011,h*.81,'#524036',6);
  for(let j=0;j<4;j++){
   let u=y+h*(.2+.162*j),r=h*(.206-j*.029);

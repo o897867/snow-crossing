@@ -43,7 +43,7 @@ function inari(){
   gate(25+s*2.93,z,2.876,i===0,i);
   if(!(i%7))lantern(25+s*4.82,kHeight(25,z)+1.946,z,'#ff7846',.817)
  }
- gate(25,232.2,5.24,true,1);
+ gate(25,232.2,5.24,true,1);shrineDetails();
  let h=kHeight(25,244);
  box(25,h+2.13,251.2,12,4.26,7.2,'#ffe0ab');block(25,251.2,12.4,7.68);
  for(let j=-4;j<=4;j++){
@@ -108,7 +108,7 @@ function setupKyotoDays(){
  let leaves=Array.from({length:64},(_,i)=>{let m=separate(()=>{box(0,0,0,.072,.014,.044,i%3?'#ffdccc':'#f58891')});m.userData.dynamic=true;return m});
  updates.push((u,dt)=>{
   let a=h.sato;
-  if(a.auto&&dt&&!modal&&(a.timer+=dt)>144){a.timer=0;h.sun=[2,0,1][h.sun];notifyUser('京都　/　'+kTimes[h.sun][0]);persist()}
+  if(a.auto&&dt&&!modal&&!peace&&(a.timer+=dt)>144){a.timer=0;h.sun=[2,0,1][h.sun];notifyUser('京都　/　'+kTimes[h.sun][0]);persist()}
   leaves.forEach((m,i)=>{m.visible=player.x<0&&player.z>136;if(!m.visible)return;let f=u*.14+i*.8256;m.position.copy(v(-32+sin(f*3.8)*6.4,5*(1-f%1),160+(i*13.92+u*.36)%105));m.rotation.set(u*1.76+i,u*.67,sin(u+i))})
  })
 }
