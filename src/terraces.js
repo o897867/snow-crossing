@@ -1,4 +1,5 @@
 function eastFront(q,i,H){
+ latticeFront(q,i,H);
  let {p,b,bar,board}=joinery(q),{col,x,z,s}=q;
  let wood=i===2?'#733e2c':i===1?'#513129':'#412e2a',dark='#342828',slate='#41404a',hemp='#ba9161',cream='#d9c8a5',copper='#5a6359';
  for(let j of [-1,1]){
