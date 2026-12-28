@@ -19,7 +19,7 @@ async function quiet(width,old,fn){
    Object.defineProperty(window,'AudioContext',{value:undefined,configurable:true});
  });
  await p.goto(pathToFileURL(path.resolve(old?(fs.existsSync("before.html")?"before.html":"../升级前备份/雪渡-小樽漫游.html"):"../outputs/雪渡-小樽漫游.html")).href);
- await p.evaluate(()=>{busy=true;clock=0;playing=true;initialMusic=false;enabled=false;init3D()});
+ await p.evaluate(async()=>{if(typeof surveyReady!=='undefined'&&!await surveyReady)throw Error('offline materials');busy=true;clock=0;playing=true;initialMusic=false;enabled=false;init3D()});
  await fn(p);if(errors.length)throw Error(errors.join(';'));
  }finally{await b.close()}
 }
