@@ -164,6 +164,7 @@ function performWalker(t,dt,id,r,torso,head,limbs,phase,spd,hello,dist,indoor,um
  }
  shoulderAction(r,t,spd,bow,limbs,head,torso);
  walkingPose(torso,limbs,r,phase,spd,umbrella,dist);clearKnees(r,limbs,dist);
+ passingGesture(r,t,dt,head,torso,limbs,spd,hello,dist,indoor,umbrella,talking);
  if(r.cup)head.rotation.x+=cuppa(r,torso,limbs,t,hello);
  if(r.portrait.visible&&dist<6)r.edgeMesh.geometry.computeVertexNormals()
 }
