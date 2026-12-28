@@ -25,7 +25,8 @@ function nearSubject(t,f,partner){
   eyeLine(partner,target).sub(p);
   return [partner,clamp(target.dot(ray),.41,4.27)]
  }
- // Shop planes also limit selection through a closed facade.
+ // A window is a fallback. Only override it for a face the player is
+ // looking straight at. The depth pass sees the actual bars and panels.
  let pane=Infinity;
  if(abs(ray.x)>.16){
   for(let a of t.sashes||[]){
@@ -47,12 +48,11 @@ function nearSubject(t,f,partner){
    candidate(plaque,.264,.032)
   }
  }
- const barrier=depth||Infinity;
  for(let a of t.actors){
   if(!a.root.visible||a.root.position.distanceToSquared(p)>18)continue;
   eyeLine(a,target);
-  if(target.distanceToSquared(p)>(barrier+.22)**2)continue;
-  candidate(a,.18,-.037)
+  const through=target.distanceToSquared(p)>(pane+.22)**2;
+  candidate(a,through?.046:.18,through?.181:-.037)
  }
  return [key,depth]
 }

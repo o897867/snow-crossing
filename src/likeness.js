@@ -120,7 +120,7 @@ function sculptPortrait(r,head){
   // Hairline sweeps down from the parting into the nape. Locks lie on curved
   // ribbons so the fringe has tapered ends rather than a rigid helmet edge.
   patch(34,12,(u,v)=>{
-   let a=u*tau,edge=-.096+.18*sm((cos(a)+.16)/1.006);
+   let a=u*tau,edge=-.096+.18*sm((cos(a)+.16)/1.006)+.0042*cos(8.42*a+key)+.0026*cos(a*24.);
    let lat=lerp(Math.asin(clamp((edge-.026)/.144,-.98,.98)),1.57,v),R=cos(lat);
    return [.1138*R*sin(a),.026+.144*sin(lat),-.013+.139*R*cos(a),mul(hair,.77+.22*v+.074*cos(a*13))]
   },hair,2,true);

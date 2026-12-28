@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 街角光影 1.6</title><style>/*STYLE*/</style></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 灯下行人 1.7</title><style>/*STYLE*/</style></head>
 <body>
 <canvas id="world" aria-label="第一人称旅途"></canvas>
 <div id="mouseGate" hidden><section><h2>鼠标尚未锁定</h2><p>点击下方按钮继续第一人称游玩。若当前预览窗口不支持锁定，请用随附的 Windows 启动器，或用桌面版 Chrome、Edge 打开游戏文件。按 Esc 暂停并释放鼠标。</p><button id="retryLock">点击锁定　L</button><button id="keyOnly">键盘模式</button><button id="gatePause">暂停</button></section></div>
@@ -7,7 +7,7 @@
 <div class="titleblock">
 <div class="eyebrow">北 海 道<span></span>关 西</div>
 <h1>雪渡<i>二月</i></h1>
-<div class="sub">小樽　/　京都　　街角光影　1.6</div>
+<div class="sub">小樽　/　京都　　灯下行人　1.7</div>
 <nav>
 <button id="scenicStart"><b class="diamond"></b><span>风景漫游</span><em>⟶</em></button>
 <button id="start"><b class="diamond"></b><span>漫游小樽</span></button>
@@ -46,7 +46,7 @@
 <div id="sheet">
 <button class="close" data-icon="close" aria-label="关闭"></button>
 <section id="scenicDesk" hidden></section><div id="townPage" hidden></div><div id="options" hidden>
- <small>雪 渡　　/　　小樽　/　京都　　街角光影　1.6</small>
+ <small>雪 渡　　/　　小樽　/　京都　　灯下行人　1.7</small>
  <h2 id="pauseTitle">游戏设置</h2>
  <div id="pad">
  <label>默认镜头<select id="camChoice"><option>第一人称</option><option>跟随旅人</option><option>俯瞰</option></select></label>
@@ -54,7 +54,7 @@
  <label>转向灵敏度<input type="range" id="sensitivity" min=".4" max="2.2" step=".1"><output id="sens"></output></label>
  <label>总音量<input id="volume" type="range" min="0" max="1" step=".01"><output id="loud"></output></label>
  <label>双城音乐<input id="music" type="range" min="0" max="1" step=".01"><output id="songLevel"></output></label>
- <label>停步对焦　<small>近看人物与橱窗时柔化远景</small><input id="autofocus" type="checkbox"></label>
+ <label>停步对焦　<small>看近景时自动避开遮挡</small><input id="autofocus" type="checkbox"></label>
  <label>稳定镜头　<small>减少晃动，略过开场与车程</small><input id="steady" type="checkbox"></label>
  <label>节能画质　<small>降低渲染分辨率</small><input id="low" type="checkbox"></label></div>
  <div class="optLinks"><button id="help">游玩方式</button><button id="scenicPause">风景漫游</button><button id="restart">从本站起点出发</button><button id="quit">回到标题</button></div>

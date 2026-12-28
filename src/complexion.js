@@ -13,6 +13,7 @@ const complexion=`
   vec3 irradiance=skyFill+source*(.084+.347*wrap)*lightGate;
   float bounce=smoothstep(-.75,.69,dot(N,key));
   irradiance+=vec3(.129,.104,.082)*bounce;
+  irradiance+=vec3(.067,.065,.069)*occ*(1.-nightMix);
   vec3 surface=base*irradiance*mix(.926,1.025,bounce);
   float sheen=pow(max(0.,dot(N,normalize(key+V))),23.);
   float nose=pow(max(0.,dot(N,normalize(dir+V))),51.);
@@ -65,7 +66,7 @@ const complexion=`
   col+=mix(hor,zen,.63)*(.113*smoothstep(.04,.49,R.y));
   vec2 glint=vec2(-.048-.12*profile.b+.056*R.x,.111+.056*R.y);
   vec2 pt=(a-glint)*vec2(.876,1.13);
-  col+=vec3(.976,.921,.789)*(1.-smoothstep(.026,.09+aa*.38,length(pt)))*(.93-.336*nightMix);
+  col+=vec3(.938,.876,.765)*(1.-smoothstep(.026,.09+aa*.38,length(pt)))*(.93-.336*nightMix);
   col+=vec3(.266,.306,.364)*(1.-smoothstep(.008,.064,length(a-vec2(.114*profile.b,-.091))));
   return col;
  }`;

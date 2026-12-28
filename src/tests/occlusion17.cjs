@@ -55,6 +55,18 @@ quiet(736,baseline,async p=>{
    must(abs(side-front)<.10&&edge>.52,'off axis');
    let [pane,through]=sample('window',.438,.61,glass);
    must(abs(pane-front)<.1&&through>.54,'transparent pane');
+   if(!baseline){
+    const q=eyeLine(a,xyz()),offset=q.clone().sub(camera.position);
+    const glassPoint=camera.position.clone().addScaledVector(offset,.48);
+    const f={ray:xyz(),point:xyz()};
+    let proxy={sashes:[{x:glassPoint.x,z:-glassPoint.z}],actors:[a]};
+    const aim=camera.quaternion.clone(),eye=camera.position.clone();
+    camera.position.x+=.834;camera.lookAt(q);
+    proxy.sashes[0].x=lerp(camera.position.x,q.x,.5);
+    const [seen]=nearSubject(proxy,f,null);
+    must(seen===a,'glass should not hide a centred face');
+    camera.position.copy(eye);camera.quaternion.copy(aim);camera.updateMatrixWorld()
+   }
    let [near,weight]=sample('tooClose',.397,.173);
    must(weight<.05,'inside minimum focus');
    let [back,recovered]=sample('return',0,.61,solid,0,16);

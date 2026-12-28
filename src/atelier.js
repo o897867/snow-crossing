@@ -91,7 +91,7 @@ function figureSurface(){
   }
   if(type>5.5&&type<6.5)c=max(c,tint*.94);
   bool cornea=type>6.5&&type<7.5;
-  if(cornea)c=wetEye(tint,f,look,n);
+  if(cornea)c=wetEye(tint,f*(.912-.207*occ),look,n);
   if(d<12.&&lanterns>.001){
    vec3 practical=warmKey(p,n,look,.124+gloss*.51+skin*.32+(cornea?.7:0.));
    vec3 coating=cornea?vec3(.246):(.56+.47*tint)*(1.-.29*skin);

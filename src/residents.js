@@ -42,10 +42,10 @@ function dressWalker(id,root,torso,head,coat,scarf,indoor,limbs){
    egg(-.068,.418,.117,.065,.059,.056,trim,5,14);
    }else{
     const yarn=blend(trim,'#997758',.22);
-    lathe([[.39,.091,.087],[.47,.081,.081],[.492,.078,.077],[.506,.074,.073],[.513,.063,.062]],yarn,5,28);
+    lathe([[.385,.08,.081],[.47,.081,.081],[.492,.078,.077],[.506,.074,.073],[.513,.063,.062]],yarn,5,28);
     // Knit front continues under the lapels without a gap at the shoulder.
     patch(12,12,(u,t)=>{
-     let x=(2*u-1)*(.016+.048*t);
+     let x=(2*u-1)*(.013+.046*t);
      return [x,.324+.137*t+.017*abs(u-.5),.139-.058*t+.009*sin(PI*t)-4.27*x*x,mul(yarn,.907+.066*cos(11*t))]
     },yarn,5);
     for(let s of [-1,1]){
