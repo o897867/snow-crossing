@@ -29,7 +29,8 @@ function figureSurface(){
   float type=ink.w;
   vec3 tint=ink.rgb;
   float hair=step(1.5,type)*(1.-step(2.5,type));
-  float skin=step(.5,type)*(1.-step(1.5,type));
+  float face=step(7.5,type)*(1.-step(8.5,type));
+  float skin=step(.5,type)*(1.-step(1.5,type))+face;
   float gloss=step(2.5,type)*(1.-step(3.5,type));
   float robe=step(3.5,type)*(1.-step(4.5,type));
   float rim=pow(1.-vn,3.1);
@@ -60,7 +61,7 @@ function figureSurface(){
     vec2 uv=vec2(local.y*2.47,atan(local.x,-local.z)*.751+.37*local.y);
     c*=.924+.199*texture2D(weave,uv).g;
   }
-  if(d<7.&&(type<.5||type>3.5)){
+  if(d<7.&&(type<.5||(type>3.5&&type<5.5))){
     vec2 xy=vec2(local.x+.47*local.z+local.y*.15,local.y);
     vec4 g=texture2D(weave,xy*vec2(4.,5.6));
     c*=1.+(g.b-.5)*.334+(g.a-.5)*.11+(g.r-.5)*.21;
@@ -75,7 +76,19 @@ function figureSurface(){
     }
   }
   if(type>5.5&&type<6.5)c=max(c,tint*.94);
-  if(type>6.5){
+  if(face>.5){
+    float cheekLight=dot(n,normalize(key+vec3(-.39,.15,.21)));
+    float horizon=smoothstep(-.033,.043,local.y);
+    vec2 at=vec2(atan(local.x,-local.z)*.185,local.y*1.55);
+    float grain=texture2D(weave,at*5.).b-.5;
+    float shadow=.19*smoothstep(.019,.079,local.y)*smoothstep(.02,.083,-local.z);
+    float jaw=.14*(1.-smoothstep(-.126,-.084,local.y));
+    c*=1.+.048*grain-.15*occ-shadow-jaw;
+    c*=vec3(1.,.994,.982)+vec3(.083,.096,.119)*(cheekLight-.23);
+    c+=vec3(.065,.021,.013)*(1.-horizon)*rim;
+    c+=vec3(.043,.03,.019)*pow(max(.0,dot(n,normalize(look+key))),37.)*(.27+.73*horizon);
+   }
+  if(type>6.5&&type<7.5){
     vec2 a=vec2((tint.r-.5)*2.,(tint.g-.43)*.662);
     a.y+=.299*(tint.g-.43)*a.x*a.x;
     float r=length(a-vec2(-.023,.067));

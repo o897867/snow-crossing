@@ -3,16 +3,19 @@
 function sculptPortrait(r,head){
  const {id,female:f,hair,old,skin,trim,cap,beret,chef,robe,lens,tail}=r;
  let brow=blend(hair,'#603831',.25),lip=blend(skin,'#9e3941',f?.79:.49);
- let eyeGap=.0379+.0016*(id%3),sweep=id%2?1:-1;
- let cheek=blend(skin,'#d57c6a',f?.47:.265);
- let jaw=.96+.071*sin(id*7.42)+(f?-.042:.043),nose=.928+.107*cos(id*1.22)+(f?-.09:.165);
+ // Shape parameters are stable per resident and independent of the town RNG.
+ let key=id*1.931+(r.k?2.43:.16),width=.991+.051*cos(key),length=.99+.042*sin(2*key);
+ let eyeGap=.0357+.0019*cos(key+.33),sweep=id%2?1:-1;
+ let cheek=blend(skin,'#c86c61',f?.363:.269);
+ let jaw=1.003+.06*sin(id*7.42)+(f?-.036:.043),nose=.899+.116*cos(id*1.22)+(f?-.062:.138);
  const profile=[
- [-.124,.001,.001,.062],[-.121,.022,.021,.052],[-.112,.041,.044,.042],
- [-.099,.057*jaw,.062,.031],[-.079,.074*jaw,.083,.012],[-.056,.084*jaw,.093,.005],
+ [-.124,.002,.002,.057],[-.121,.024,.024,.049],[-.112,.043*jaw,.051,.037],
+ [-.099,.06*jaw,.071,.022],[-.079,.076*jaw,.087,.009],[-.056,.086*jaw,.097,.004],
  [-.037,.092,.101,.002],[-.021,.096,.105,.001],[-.004,.096,.105,.001],
  [.016,.096,.109,.001],[.035,.097,.113,0],[.059,.098,.111,-.004],
  [.081,.094,.102,-.008],[.108,.081,.088,-.013],[.131,.052,.056,-.013],[.142,.004,.004,-.02]];
- const cheekY=-.025-.003*(id%3),chin=.85+.16*cos(id*.761),lipY=-.072+.002*cos(id);
+ const cheekY=-.023-.003*(id%3),chin=.89+.19*cos(id*.761),lipY=-.069+.003*cos(key);
+ const mouthWidth=.024+.0026*sin(id*5.44)+(f?0:.0023);
  function section(y){
   let i=0;while(i<profile.length-2&&y>profile[i+1][0])i++;
   let a=profile[max(i-1,0)],b=profile[i],c=profile[i+1],d=profile[min(profile.length-1,i+2)];
@@ -25,13 +28,18 @@ function sculptPortrait(r,head){
  }
  function relief(x,y,z,mask=1){
   let l=abs(x),G=(u,v,w,h)=>Math.exp(-(((l-u)/w)**2+((y-v)/h)**2))*mask;
-  let eye=G(eyeGap,.001,.024,.014),orb=G(.049,.018,.037,.013);
+  let eye=G(eyeGap,.001,.026,.017),orb=G(.041,.019,.037,.012);
   let chinPad=G(0,-.102,.031,.014),blush=G(.055,cheekY,.029,.02);
   let bridge=G(0,-.018,.0108,.034),tip=G(0,-.04,.0129,.0093),ala=G(.012,-.045,.007,.006);
   let muzzle=G(.003,-.068,.033,.016),fold=G(.023,-.056,.005,.014);
-  z+=.0056*blush-.0058*eye+.004*orb+.0063*chinPad*chin+.0055*muzzle+.0015*G(.004,-.059,.0028,.01);
-  z+=nose*(.0151*bridge+.0176*tip+.0088*ala)-.0018*G(0,-.088,.026,.007);
-  let col=blend(skin,cheek,blush+.31*tip+.52*ala);
+  z+=.0038*blush-.0042*eye+.0036*orb+.005*chinPad*chin+.0059*muzzle+.0015*G(.004,-.059,.0028,.01);
+  z+=nose*(.0163*bridge+.0144*tip+.0097*ala)-.0018*G(0,-.088,.026,.007);
+  let cheekPlane=G(.066,-.056,.022,.018),underside=G(.01,-.047,.018,.0037);
+  z-=.00167*cheekPlane+.0023*underside+.00126*fold;
+  z+=.0016*G(eyeGap,-.008,.018,.0037)+.00127*G(.032,.009,.015,.0046);
+  let col=blend(skin,cheek,.89*blush+.48*tip+.44*ala+.21*orb);
+  col=blend(col,'#724237',.19*orb+.127*cheekPlane+.34*underside+.148*G(.031,.005,.019,.006));
+  col=blend(col,'#ffe0b9',.125*G(.003,-.019,.005,.027)+.112*G(.063,-.019,.021,.012));
   col=blend(col,'#813d35',.221*eye+.231*G(0,-.051,.017,.004)+.141*G(0,-.084,.02,.004)+.112*G(.043,-.009,.023,.009)+(old?.146:.044)*fold);
   let beard=!f&&(id===1||id%5===3||old)?sm((-y-.056+.016*l)/.041)*mask:0;
   col=blend(col,'#645559',beard*(r.k&&id===1?.088:.224));
@@ -41,22 +49,22 @@ function sculptPortrait(r,head){
   let [w,d,c]=section(y);
   return relief(x,y,c+d*sqrt(max(.001,1-(x/w)**2)))[0]
  }
- let slim=f?.854:.878;
- head.position.set(0,.649,-.013);
- head.scale.set(slim+.023*sin(id*2.467),old?.877:.888+.026*(id%4),.923);
+ let slim=f?.889:.897;
+ head.position.set(0,(f?.628:.634)+(old?-.01:0),-.018);
+ head.scale.set(slim*width,(old?.86:.91)*length,.934);
  const faceObject=r.portrait=nodeAt(head);
  tailoring(faceObject,({patch,lathe,egg,cord})=>{
-  patch(76,55,(u,h,j)=>{
+  patch(84,65,(u,h,j)=>{
    let y=h<.68?-.124+h*.216:lerp(.02288,.142,(h-.68)/.32);
    let [w,d,c]=section(y),a=tau*u-.72*sin(tau*u),x=w*sin(a);
    let [z,shade]=relief(x,y,c+d*cos(a),sm(cos(a)*3.3));
    return [x,y,z,shade]
-  },skin,1,true);
+  },skin,8,true);
   for(let s of [-1,1]){
    egg(s*.095,-.02,-.003,.012,.026,.019,skin,1,13);
    egg(s*.104,-.019,.002,.005,.016,.009,blend(cheek,'#8d493c',.39),1,10);
    cord([[s*.103,-.037,.004,.43],[s*.108,-.016,.013],[s*.107,.002,.009],[s*.1,.005,-.006,.43]],.0026,skin,1);
-   let a=.009*s;egg(a,-.0475,surface(a,-.0475)+.0006,.0036,.00118,.0019,'#793c30',1);
+   let a=.009*s;egg(a,-.0475,surface(a,-.0475)+.0009,.0031,.00137,.00188,'#814333',1);
    if(f)egg(s*.1,-.046,.004,.0045,.005,.004,'#ffc776',3,8);
    for(let line=0;line<4;line++){
     let pts=[];
@@ -83,13 +91,13 @@ function sculptPortrait(r,head){
    }
   }
   if(lens)cord([[-.012,.004,.132],[0,.009,.134],[.012,.004,.132]],.00186,'#78533a',3);
-  let smile=old?.0034:f?.0055:.0031;
+  let smile=(old?.002:f?.0034:.0014)+.00086*cos(key);
   for(let s of [-1,1]){
    patch(22,5,(u,t)=>{
-    let k=2*u-1,x=k*.0255,y=lipY+smile*k*k-.00071*cos(k*7);
+    let k=2*u-1,x=k*mouthWidth,y=lipY+smile*k*k-.00099*cos(k*6.14)+.00086*k*sin(key);
     let r=(1-k*k)*t;
-    y+=s*r*(s<0?.0054:.00348-.00067*cos(8*k));
-    let z=surface(x,y)+.00145+.0019*(1-k*k)*sin(PI*t);
+    y+=s*r*(s<0?.00627:.00473-.00127*cos(8*k));
+    let z=surface(x,y)+.00161+.00257*(1-k*k)*sin(PI*t);
     let color=blend('#682e2b',s<0?blend(lip,skin,.285):lip,.194+.791*sm(t*3));
     return [x,y,z,blend(color,skin,.82*t*t)]
    },lip,1)
