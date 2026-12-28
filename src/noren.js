@@ -1,5 +1,10 @@
 // Cloth hangs from a fixed rod. The lower edge bends as a guest passes through it.
 // The shop seal and lettering are painted onto the UVs, not on floating planes.
+// A gust travels up the street. Heavy fixtures respond after the cloth has lifted.
+function streetGust(t,z){
+ const front=t*.726-z*.184;
+ return sm((sin(front)+.23*sin(2.47*front+.8)-.41)*1.62)*(.76+.24*cos(t*2.54-z*.31))
+}
 function merchantCloth(q,i){
  let {x,z,s,jp,col}=q,ky=town.kyo;
  let names=ky?['若竹','花見堂','祇園','風音','初花']:['らーめん','北灯硝子','汐音','星の音','珈琲','六花'];
@@ -24,7 +29,7 @@ function merchantCloth(q,i){
  });
  let material=shader(`
  varying vec2 uv0;varying vec3 wp;varying float gleam;
- uniform float tm,needlePush;uniform vec3 needle;
+ uniform float tm,needlePush,gust;uniform vec3 needle;
  void main(){
   uv0=uv;vec3 p=position;
   float f=1.-uv.y;
@@ -32,6 +37,12 @@ function merchantCloth(q,i){
   float phase=needle.y+k*.62;
   float ripple=sin(a*10.+f+phase*.277)*.018+.012*cos(a*21.-f*.7+tm);
   float wind=.062*sin(2.26*tm+phase+f)+.038*sin(3.31*tm-2.7*a+f);
+  // Twist individual panels around the fixed rod. Shorten the projection
+  // as they lift so the free ends do not stretch during the gust.
+  float lift=f*f*gust*(.19+.076*sin(4.2*tm-3.6*a-3.3*f));
+  p.x+=lift;
+  p.y+=lift*lift*.94;
+  p.z+=lift*.23*sin(tm*3.3+k);
   p.x+=needle.x*(ripple+.167*f*f*wind+f*(wind+needle.x*needlePush*max(0.,1.-abs(uv.x-.5)*1.83)));
   p.y+=f*(.017*cos(k*15.)+.029*sin(phase+2.22*tm)+.15*abs(needlePush));
   p.z+=f*(.013*cos(tm*1.102+phase));
@@ -44,7 +55,7 @@ function merchantCloth(q,i){
   c*=mix(vec3(1.1,1.026,.943),vec3(.962,.808,.733),nightMix);
   gl_FragColor=vec4(mix(c,haze,smoothstep(6.,65.,length(wp-eye))),1.);
  }`,{side:T.DoubleSide});
- let needlePush={value:0};material.uniforms={...uniforms,needlePush,cloth:{value:banner},needle:{value:xyz(s,z,n)}};
+ let gust={value:0},needlePush={value:0};material.uniforms={...uniforms,gust,needlePush,cloth:{value:banner},needle:{value:xyz(s,z,n)}};
  let p=[],uv=[],ind=[];
  for(let k=0;k<n;k++)for(let j=0;j<=7;j++)for(let g=0;g<=13;g++){
   let u=(k+.018+g/13*.964)/n,v=j/7,o=p.length/3;
@@ -54,6 +65,7 @@ function merchantCloth(q,i){
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ind);
  let m=new T.Mesh(g,material);m.userData.dynamic=true;scene.add(m);
  updates.push((t,dt)=>{
+  gust.value=streetGust(t,z);
   let d=x-player.x;needlePush.value=lerp(needlePush.value,clamp((d+.487*s)*-1.34,-.29,.29)*sm((.94-abs(d+.487*s))/.48)*sm((1.05-abs(z-player.z))/.45),expEase(11,dt))
  });
  beam([x+s*.487,top,z-W*.55],[x+s*.487,top,z+W*.55],.028,'#a37e54',9);
@@ -85,9 +97,16 @@ function paperLight(q,i,j){
  },root);
  beam([x+s*.139,Y+.716,a],[base+s*.131,Y+.716,a],.031,inkWood,8);
  let bloom=glow(0,-.699,0,1.72,clay,.291,false,root);
- updates.push(t=>{
+ let angle=0,velocity=0;
+ updates.push((t,dt)=>{
+  let force=streetGust(t,a);
+  for(let time=dt;time>0;time-=1/90){
+   let step=min(1/90,time);
+   velocity+=step*(1.61*force-14.2*angle-1.84*velocity);
+   angle+=velocity*step
+  }
   root.visible=hypot(player.x-x,player.z-z)<43;
-  root.rotation.x=.028*sin(t*2.11+z+j)+.018*cos(t*1.91+x);root.rotation.z=.041*cos(t*1.63+a)+.019*sin(t*2.3+z);
+  root.rotation.x=.028*sin(t*2.11+z+j)+.018*cos(t*1.91+x);root.rotation.z=angle+.041*cos(t*1.63+a)+.019*sin(t*2.3+z);
   bloom.material.opacity=.163+uniforms.nightMix.value*.23+.008*sin(t*7+x);shade.material.color.setRGB(1.01,.899+.059*uniforms.day.value,.814)
  })
 }

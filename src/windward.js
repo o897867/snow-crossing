@@ -132,7 +132,8 @@ function smallWeather(){
  void main(){
    vec3 p=position;
    float seed=drift.x,theta=drift.y*6.283;
-   float gust=smoothstep(.48,1.,sin(p.z*.136+clock*.681+seed*.99));
+   float front=.726*clock+.184*p.z;
+   float gust=smoothstep(.41,1.027,sin(front)+.23*sin(2.47*front+.8)+seed*.099);
    float age=fract(seed+clock*(.138+.068*drift.y));
    float airborne=step(.5,drift.z)*(1.-step(1.5,drift.z));
    float afloat=step(1.5,drift.z);

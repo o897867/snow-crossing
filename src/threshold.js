@@ -136,7 +136,7 @@ function bellBreeze(x,z,d){
   let distance=hypot(player.x-x,player.z-z);
   m.visible=distance<25;
   if(!m.visible)return;
-  let air=.146+.482*sm((sin(t*.674+z*.076)-.53)*2.23);
+  let air=.133+.586*streetGust(t-.138,z);
   let a=air*sin(t*3.368+d*.49);
   m.rotation.set(a,sin(t*1.596+d)*.672,air*.224*sin(t*5.73+z));
   if(previous<.39&&a>=.39)streetNote(x,z,[1369,1643,2054][d],.035,1.376,'metal');
@@ -161,7 +161,7 @@ function windowSteam(x,z){
   wisps.forEach((m,i)=>{
    m.visible=show;if(!show)return;
    let u=(t*.346+i/count)%1;
-   m.position.copy(v(x+.05*sin(i*5+u*6)+.416*u*u,.89+1.245*u,z+.183*sin(u*4+i)));
+   m.position.copy(v(x+.05*sin(i*5+u*6)+(.34+.656*streetGust(t-u*.672,z))*u*u,.89+1.245*u,z+.183*sin(u*4+i)));
    m.material.rotation=sin(t*.693+i)+u*1.96;m.material.opacity=.194*sin(u*PI);
    m.scale.set(.192+u*.742,.238+u*.838,1)
   })

@@ -142,13 +142,14 @@ function performWalker(t,dt,id,r,torso,head,limbs,phase,spd,hello,dist,indoor,um
   hem.array[i+1]=y+v*v*.012*(sin(x*21+t*2.39)+gait*c)
  }
  hem.needsUpdate=true;
- if(r.pony){r.pony.rotation.x=-.209-.13*gait*sin(phase*2-.47);r.pony.rotation.z=.11*sin(t*1.4)+.2*gait*s}
- if(r.scarf){r.scarf.rotation.x=.084+.081*gait*(1+.53*sin(phase*2-.5));r.scarf.rotation.z=-.081+.161*gait*s+.043*idle}
+ let breeze=indoor?0:streetGust(t-.15,-torso.parent.position.z);
+ if(r.pony){r.pony.rotation.x=-.209-.13*gait*sin(phase*2-.47);r.pony.rotation.z=.257*breeze+.11*sin(t*1.4)+.2*gait*s}
+ if(r.scarf){r.scarf.rotation.x=.084+.081*gait*(1+.53*sin(phase*2-.5));r.scarf.rotation.z=.318*breeze-.081+.161*gait*s+.043*idle}
  if(r.puff){
   let a=(t*.325+id*.316)%1;r.puff.visible=dist<6&&!opt.low&&a<.63;
   if(r.puff.visible){r.puff.position.set(.059*a,-.061+.21*a,-.143-.594*a);r.puff.scale.setScalar(.082+.62*a);r.puff.material.opacity=.163*sin(a*4.98)}
  }
- if(umbrella?.visible)umbrella.rotation.set(.021+.023*c*gait,.025*idle,.023*s*gait);
+ if(umbrella?.visible)umbrella.rotation.set(.021+.023*c*gait,.025*idle,.023*s*gait-.091*breeze);
  for(let {arm,leg,d,knee,elbow,foot} of limbs){
   let swing=c*d,push=max(0,s*d),stride=r.robe?.69:1,bend=(.136+.61*push*push)*gait*stride;
   leg.rotation.x=(swing*.358*stride+.04)*gait+bend*.49-torso.rotation.x;
