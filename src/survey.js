@@ -31,10 +31,13 @@ const surveyReady=Promise.all(surveySheets.map(src=>new Promise((resolve,reject)
 function useSurvey(u){
  const use=!!(town&&reliefAtlas&&!opt.low&&cloudPlates.every(p=>p.value.image?.complete));
  u.surveyOn.value=+use;
- u.surveyMap.value=use?reliefAtlas:null
+ u.surveyMap.value=use?reliefAtlas:null;
+ u.heelMap.value=use&&town.powder?town.powder.map:null;
+ if(town?.powder)u.snowOrigin.value.set(town.powder.x,town.powder.z)
 }
 const materialScan=`
  uniform highp sampler2DArray surveyMap;
+ uniform sampler2D heelMap;uniform vec2 snowOrigin;
  uniform float surveyOn;
  // The two derivatives are for the material's local tangent plane in metres.
  vec4 scan(float id,vec2 uv,vec2 dx,vec2 dy){
@@ -78,6 +81,7 @@ const surveyFinish=`
    vec4 tracks=scan(0.,(ground+pan)*.452,gx*.452,gy*.452);
    vec4 fresh=scan(1.,ground*.371,gx*.371,gy*.371);
    vec4 m=mix(fresh,tracks,lane);
+   ${printRelief}
    float worn=lane*smoothstep(.34,.8,noise(ground*1.27)-m.b*.55);
    vec3 ice=mix(vec3(.47,.512,.571),vec3(.255,.318,.433),nightMix);
    c=mix(c,ice*(.77+.35*c),worn*.42);

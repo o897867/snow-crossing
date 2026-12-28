@@ -193,6 +193,11 @@ function winterTread(r,s,heel,yaw){
  r.lastStep=s;
  let t=town,x=heel.x,z=-heel.z;
  if(streetSurface(x,z)!=='snow'||atShop(x,z)>=0||abs(z-84)<3.86&&x< -77)return;
+ if(t.powder&&reliefAtlas&&!opt.low){
+  t.powder.press(x,z,yaw+s*.074);
+  t.impacts?.step(x,z,yaw,1.26,'snow',s,true);
+  return
+ }
  let print=t.tracks[t.trackCount++%t.tracks.length];print.at=elapsed;let m=print.mesh;
  m.visible=true;m.position.copy(v(x,westY(x)+.028,z));m.rotation.set(-PI/2,-yaw,.07*s,'YXZ');
  if(x< -101&&x> -155)m.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(xyz(0,0,1),-.217))

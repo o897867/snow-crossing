@@ -104,7 +104,7 @@ function drizzle(){
  })
 }
 function cityAtmosphere(){
- firBranches();smallWeather();
+ firBranches();smallWeather();impactSystem();if(!town.kyo)snowField();
  uniforms.drizzle.value=0;
  if(town.kyo){liftCanopy();makeBlooms();drizzle()}
  else nightHarbor()

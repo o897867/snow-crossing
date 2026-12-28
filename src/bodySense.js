@@ -85,6 +85,10 @@ function stepImpact(f,r){
  let p=player,t=town,spot=f.pin,x=spot.x,z=-spot.z,side=f.s;
  let kind=streetSurface(x,z);
  r.dip=.011;impactAudio(kind,side,r.speed);
+ t.impacts?.step(x,z,r.angle,r.speed,kind,side);
+ if(kind==='snow'&&t.powder&&reliefAtlas&&!opt.low){
+  t.powder.press(x,z,r.angle+side*.087);return
+ }
  if(kind==='snow'&&t.smudges.length){
   let o=t.smudges[t.foot++%t.smudges.length];
   o.mesh.visible=true;o.start=elapsed;
