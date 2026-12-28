@@ -68,7 +68,38 @@ const surveyFinish=`
   vec3 key=sun*castStrength*(1.-.92*value/9.);
   vec3 old=c;
   float fade=1.-smoothstep(17.,38.,dist);
-  // Street surfaces
+  vec2 ground=wp.xz;
+  vec2 gx=dFdx(ground),gy=dFdy(ground);
+  bool port=harbor>.5;
+  if(port&&N.y>.72&&shade.b>.55&&shade.r>.51&&abs(shade.r-shade.b)<.24){
+   float edge=wp.x<8.?abs(wp.x+.13):abs(wp.x-16.375);
+   float lane=(1.-smoothstep(1.09,2.61,edge+.48*noise(ground*1.08)))*(1.-smoothstep(.023,.24,abs(wp.y)));
+   vec2 pan=vec2(.091*sin(wp.z*.84),.129*sin(wp.x*1.381));
+   vec4 tracks=scan(0.,(ground+pan)*.452,gx*.452,gy*.452);
+   vec4 fresh=scan(1.,ground*.371,gx*.371,gy*.371);
+   vec4 m=mix(fresh,tracks,lane);
+   float worn=lane*smoothstep(.34,.8,noise(ground*1.27)-m.b*.55);
+   vec3 ice=mix(vec3(.47,.512,.571),vec3(.255,.318,.433),nightMix);
+   c=mix(c,ice*(.77+.35*c),worn*.42);
+   c=reliefLight(c,m,N,vec3(1.,0.,0.),vec3(0.,0.,-1.),V,dir,.236+key,.81,1.24,.22+.71*worn);
+   c+=sun*(.06+.08*worn)*pow(max(.0,dot(reflect(-V,normalize(N+vec3(m.x,.0,-m.y)*.41)),dir)),46.)*castStrength;
+  }
+  if(!port&&N.y>.9&&((wp.x>4.26&&wp.x<11.61&&abs(wp.y)<.04&&-wp.z<23.&&wp.z<11.94)
+       ||(wp.x< -13.17&&wp.x> -21.1&&-wp.z>46.&&-wp.z<156.&&abs(wp.y)<.07)
+       ||(wp.x>5.84&&wp.x<14.3&&abs(wp.y-3.2)<.045&&-wp.z>46.9&&-wp.z<77.6))){
+   float salt=hash(floor(vec2((wp.x-4.24)/.919,(-wp.z+11.93)/.661)));
+   vec4 m=scan(4.,ground*.632+salt,gx*.632,gy*.632);
+   float film=drizzle*smoothstep(.36,.737,noise(ground*.92)-m.b*.42+.081);
+   vec4 vein=scan(5.,ground*.362+salt,gx*.362,gy*.362);
+   m=mix(m,vein,.43*salt);
+   vec3 bounce=mix(vec3(.33,.369,.42),vec3(.73,.461,.25),nightMix);
+   c=reliefLight(c,m,N,vec3(1.,0.,0.),vec3(0.,0.,-1.),V,dir,bounce+key,1.46-.88*film,1.34,film);
+   c*=1.-.13*film;
+  }
+  if(port&&N.y>.81&&wp.x< -77.&&wp.x> -155.&&abs(wp.z+84.)<3.84&&abs(wp.y-11.88*clamp((-wp.x-101.)/54.,0.,1.))<.055){
+   vec4 m=scan(11.,ground*.37,gx*.37,gy*.37);
+   c=reliefLight(c,m,N,vec3(1.,0.,0.),vec3(0.,0.,-1.),V,dir,key+.19,1.23,1.21,.32);
+  }
   if(surfaceId>.5&&surfaceId<2.5){
    vec3 U=abs(N.x)>.66?vec3(0.,0.,1.):vec3(1.,0.,0.);
    vec3 B=abs(N.y)>.68?vec3(0.,0.,-1.):vec3(0.,1.,0.);

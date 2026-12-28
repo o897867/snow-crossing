@@ -106,9 +106,9 @@ function canal(){
  if(i)wire([x,.75,z-d],[x,.75,z],.16,.026,ironBlue)
  }}
  for(let z of [-21.5,-18.94,-13.08,-7,-3,3.1,10,16.9,23.1,30,36.9,43])lamp(x+h*.48,0,z);
- for(let z=-22;z<46;z+=1.11){
- for(let i=0;i<4;i++){let X=x+h*(i*.92+2.21);box(X,-.036,z,.907,.079,1.098,pick(['#a99eab','#a69eae','#b5a9b1','#b4a8ae']))}
- }
+ // Preserve the historic random stream for buildings around the canal.
+ for(let z=-22;z<46;z+=1.11)for(let i=0;i<4;i++)rand();
+ shoveledWalk(x,h);
  }
  for(let z of bridges)townBridge(z);
  for(let [z,x] of [[6,15],[13,18],[25,15],[34,18],[-5.24,2.35],[27,1.55],[38,-14],[32,-18]]){pine(x,0,z,range(3,5.4));block(x,z,.76,.76);drift(x,.09,z,.86,.48,.93)}
