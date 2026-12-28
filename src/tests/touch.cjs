@@ -12,6 +12,5 @@ await p.evaluate(()=>{player.x=-6.2;player.z=6;player.yaw=-1.57;player.pitch=0})
 await p.setViewportSize({width:873,height:392});await p.waitForTimeout(3120);await p.tap('#interaction button');await ss('mobileL');console.log('touch errors',errors);
 await p.close();
 await q.evaluate(()=>{world.requestPointerLock=undefined});await q.click('#start');await q.waitForFunction(()=>playing&&!busy);
-await q.mouse.move(694,356);let a=await q.evaluate(()=>[freeLook,player.yaw,player.pitch]);await q.mouse.move(750,311,{steps:4});let z=await q.evaluate(()=>[freeLook,player.yaw,player.pitch]);console.log('fallback up-right',a,z);assert(a[0]&&z[1]>a[1]&&z[2]>a[2])
-}finally{await b.close()}
-})()
+await q.waitForSelector('#mouseGate',{state:'visible'});let a=await q.evaluate(()=>[player.yaw,player.pitch]);await q.mouse.move(750,311,{steps:4});let z=await q.evaluate(()=>[player.yaw,player.pitch]);assert.deepEqual(a,z);await q.click('#keyOnly');assert(await q.evaluate(()=>manualCursor&& !lockBlocked));console.log('no false capture')
+}finally{await b.close()}})()

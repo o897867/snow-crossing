@@ -37,7 +37,7 @@ function kyotoFrame(dt,speaking){
  if(p.x<-15){filteredNoise(2.7,.131,2600,.36,.08,'bandpass',.34);if(rand()<.29)note(87,0,.024,1.65)}
  else if(abs(p.x+9)<7)filteredNoise(2.67,.144,753,-.27,.13,'bandpass',.41)
  }
- render3D(elapsed);if(!speaking){kyotoHud();trailHUD()}
+ render3D(elapsed);if(!speaking){kyotoHud();trailHUD();cityHUD()}
 }
 function kyotoHud(){
  let t=town,p=player,h=t.f,f=kTimes[h.sun];
@@ -53,12 +53,12 @@ function kyotoHud(){
  if(a.room!==t.room||a.available&&!a.available())continue;
  let dx=a.x-p.x,dz=a.z-p.z,d=hypot(dx,dz),yaw=abs(wrap(atan2(dx,dz)-p.yaw)),dy=abs(atan2(a.y-1.6,d)-p.pitch);
  if(d>a.range||yaw>(d<.95?1.18:.826)||dy>1.25)continue;
- let v=3-yaw*1.86-dy*1.04-d*.291;if(v>bestScore){best=a;bestScore=v}
+ let v=3-yaw*1.86-dy*1.04-d*.291;if(a.tale)v+=2.31;if(v>bestScore){best=a;bestScore=v}
  }
  t.target=best;
  $('#reticle').hidden=!!t.food;$('#reticle').classList.toggle('hit',!!best);
  let q=kStores.find(q=>abs(q.x-p.x)<3.2&&abs(q.z-p.z)<2.88);
- let msg=best||t.food?'':t.room>=0?'走近柜台，或看看架上的小物':q?'走进'+q.name:elapsed<12?'越过五重塔，往清水寺　·　N 委托　M 地图':'';
+ let msg=best||t.food?'':t.room>=0?'走近柜台，或看看架上的小物':q?'走进'+q.name:elapsed<12?'Y 花见手帐　·　K 山城日常　·　M 地图':'';
  if(!targetPlate(best))hint('kyoto'+(best?.name||''),msg,best?[[best.name+'　 E',interact]]:[]);
  let pin=$('#navPoint');pin.hidden=!t.aim;
  if(t.aim){
@@ -104,10 +104,10 @@ function kStore(i){
  if(i<0)return stand();
  let q=kStores[i],h=town.f;
  let opts=q.menu.map(([name,cost,id],j)=>[name+'<em>'+(cost?cost+' 円':'体验')+'</em>',()=>kItem(i,j)]);
- if(i===0)opts.unshift(['拿起茶筅，自己点茶',startTea,'strong']);
+ if(i===4)opts.unshift(['茶铺值班',teaOrders]);if(i===0)opts.unshift(['拿起茶筅，自己点茶',startTea,'strong']);
  if(town.seat)opts.push(['起身',()=>{stand();closeModal()}]);
  opts.push(['慢慢看',closeModal]);
- talk(q.name,q.host+'　 /　 '+h.coins+' 円',['点茶最有意思的是最后几下。茶筅提起来，泡沫像一朵很轻的云。','一块版只印一种颜色。你选张画，我把纸铺开。','趁果子还软，尝一块吧。若想歇一会儿，靠窗的位子还空着。','挑一枚喜欢的风铃。放进随身小物里，走到哪里都能再听。'][i],opts);
+ talk(q.name,q.host+'　 /　 '+h.coins+' 円',['点茶最有意思的是最后几下。茶筅提起来，泡沫像一朵很轻的云。','一块版只印一种颜色。你选张画，我把纸铺开。','趁果子还软，尝一块吧。若想歇一会儿，靠窗的位子还空着。','挑一枚喜欢的风铃。放进随身小物里，走到哪里都能再听。','我家的梅树开得晚，花是甜的，点心里却带一点酸。'][i],opts);
  town.focus={x:q.x-5.63*q.s,z:q.z,y:1.486}
 }
 function kRing(i){let n=[66,83,78][i];for(let j=0;j<3;j++)note(n+[0,7,4][j],.139*j,.099,2.3+i*.6)}

@@ -32,6 +32,7 @@ function person(id,path,coat,scarf,angle,job=null){
  else{
  for(let j=0;j<4;j++)box(0,.32-.109*j,.253-j*-.012,.041,.034,.036,'#fbc979');
  cyl(0,.414,0,.261,.217,.107,scarf,14);cyl(0,.48,0,.242,.251,.052,mul(scarf,1.12),13);box(-.149,.339,.202,.128,.31,.077,scarf);
+ if(id%3===2&&!indoor){box(.212,.056,-.121,.427,.081,.034,inkWood);box(.279,-.168,-.131,.196,.321,.33,'#814a2b');box(.285,-.118,-.14,.219,.05,.34,'#c79c69')}
  if(id%3===0){box(0,.116,-.253,.382,.411,.21,inkWood);box(0,.178,-.32,.395,.173,.136,'#a45f31');box(0,.115,-.4,.071,.066,.037,'#efbc53')}
  }
  },torso);
@@ -45,12 +46,26 @@ function person(id,path,coat,scarf,angle,job=null){
  if(id===4||id===3||id===13){ring(d*.074,.054,.205,.057,.01,inkWood,13);box(0,.054,.206,.044,.01,.01,inkWood)}
  }
  box(0,-.002,.182,.046,.009,.012,'#ab5749');
+ for(let k of [-1,1]){
+  box(k*.074,.054,.205,.009,.012,.009,'#fff9ea');
+  beam([k*.053,.097,.193],[k*.099,.093,.17],.006,hair,4)
+ }
  if(town.kyo&&[0,2,5].includes(id)){
  rock(.02,.135,-.172,.154,.191,.127,hair,11);for(let i=0;i<5;i++)rock(-.177+.038*cos(i*tau/5),.13+.048*sin(i*tau/5),.061,.041,.066,.038,scarf,6)
  }else if(indoor){cyl(0,.155,0,.216,.222,.054,scarf,13);if(!(id%2))cyl(0,.209,0,.201,.169,.099,'#fff4da')}
  else if(id%3===1){cyl(0,.133,0,.293,.289,.035,scarf);cyl(0,.156,0,.206,.177,.111,scarf)}
  else{cyl(0,.148,0,.218,.219,.088,scarf,14);cyl(0,.226,0,.215,.104,.135,mul(scarf,.87),14);rock(0,.337,0,.086,.125,.084,'#fff2d0')}
  },head);
+ let umbrella=null;
+ if(!town.kyo&&!indoor&&(id%3===1||job?.timetable)){
+ umbrella=nodeAt(root);
+ separate(()=>{beam([.278,.938,.239],[.278,1.971,.239],.016,ironBlue,5);
+ for(let j=0;j<18;j++){
+ let f=k=>[.178+.743*sin(k*tau/18),1.843,.183+.743*cos(k*tau/18)];
+ tri(f(j),f(j+1),[.251,2.145,.211],j%2?coat:mul(coat,1.25));beam(f(j),[.251,2.145,.211],.009,ironBlue,3)
+ }
+ },umbrella)}
+ let mask=nodeAt(head);separate(()=>{for(let k of [-1,1])box(k*.073,.044,.202,.039,.052,.014,skin)},mask);
  for(let d of [-1,1]){
  let arm=nodeAt(torso,d*.239,.35),leg=nodeAt(torso,d*.113,-.025);
  separate(()=>{
@@ -66,26 +81,32 @@ function person(id,path,coat,scarf,angle,job=null){
  let a=job?spot(x,z,job.name,job.act,2.96,1.45):indoor?null:spot(x,z,'交谈 · '+personal[id][0],()=>chat(id),2.87,1.45);
  if(a){town.walkers.push(a);a.human=true;a.id=id}
  updates.push((t,dt)=>{
+ if(job?.timetable){
+ let route=job.timetable(x,z);
+ if(route){path=route.pts;u=0;wait=0;if(route.warp){x=route.pts[0][0];z=route.pts[0][1]}}
+ }
  let dist=hypot(player.x-x,player.z-z);
+ if(umbrella)umbrella.visible=town.snowfall>1.32&&!coveredWest(x,z)&&atShop(x,z)<0;root.visible=dist<(opt.low?30:48)&&!a?.away;
+ if(!root.visible&&(!job||!job.timetable)&&indoor)return;
  let pause=!!job&&id<40||!indoor&&(dist<1.42||dist<2.94&&town.target===a||wait>0);
  if(hello<=0&&dist<2.14&&last>2.14){hello=2.48;if(!indoor)filteredNoise(.42,.036,570)}
  hello-=dt;last=dist;
  let target=angle;
  if(!indoor){
  let [tx,tz]=path[u],d=hypot(tx-x,tz-z);target=atan2(tx-x,tz-z);wait-=dt;
- let step=min(d,dt*(.73+(id%4)*.101));
- if(d<.1){u=(u+1)%path.length;if((u+id)%3===1)wait=1.1+(id%10)*.17}
+ let step=min(d,dt*(job?.timetable?1.62:.73+(id%4)*.101));
+ if(d<.1){if(job?.timetable){if(u<path.length-1)u++;else{pause=true;target=dist<3?atan2(player.x-x,player.z-z):angle;}}else{u=(u+1)%path.length;if((u+id)%3===1)wait=1.1+(id%10)*.17}}
  else if(!pause){
  let nx=x+sin(target)*step,nz=z+cos(target)*step;
- if(!town.walkers.some(b=>b.id<id&&hypot(nx-b.x,nz-b.z)<.61)){x=nx;z=nz;phase+=step*5.58}
+ if(job?.timetable||!town.walkers.some(b=>b.id<id&&hypot(nx-b.x,nz-b.z)<.61)){x=nx;z=nz;phase+=step*5.58}
  }
  if(pause&&dist<3)target=atan2(player.x-x,player.z-z);
  a.x=x;a.z=z;a.walking=!pause
  }
  spd=lerp(spd,(!pause&&!indoor)?1:0,expEase(10,dt));
- yaw+=wrap(target-yaw)*expEase(7,dt);root.rotation.y=-yaw;root.position.copy(v(x,(indoor?.035:.014)+(town.kyo?kHeight(x,z):0),z));torso.position.y=.808+.032*abs(sin(phase))*spd+.006*sin(t*2+id);
+ yaw+=wrap(target-yaw)*expEase(7,dt);root.rotation.y=-yaw;root.position.copy(v(x,(indoor?.035:.014)+(town.kyo?kHeight(x,z):westY(x)),z));torso.position.y=.808+.032*abs(sin(phase))*spd+.006*sin(t*2+id);
  head.rotation.y=lerp(head.rotation.y,dist<3.5?-clamp(wrap(atan2(player.x-x,player.z-z)-yaw),-.74,.74):.051*sin(t),expEase(7,dt));
- head.rotation.x=sin(t*2.4+id)*.062+(hello>1.49?.24*sin(PI*(hello-1.49)):0);
+ mask.visible=(t+id*.73)%3.61<.119;head.rotation.x=sin(t*2.4+id)*.062+(hello>1.49?.24*sin(PI*(hello-1.49)):0);
  for(let {arm,leg,d} of limbs){
  leg.rotation.x=d*.373*spd*cos(phase);arm.rotation.x=indoor?.62+.23*sin(t*1.84+d):-.34*d*spd*cos(phase);
  arm.rotation.z=d*.106+(d>0&&hello>0&&!indoor?sm(hello*3)*sm((2.48-hello)*3)*(2+.27*sin(t*9)):0)
@@ -116,7 +137,9 @@ function townCat(){
  let angle=atan2(pt[0]-a.x,pt[1]-a.z),ds=min(dist,dt*4.7);
  a.x+=ds*sin(angle);a.z+=ds*cos(angle);rot=angle;move=true;tick+=dt*14
  }
- root.position.copy(v(a.x,(atShop(a.x,a.z)>=0?.04:.014)+(move?.06*abs(sin(tick)):0),a.z));root.rotation.y=-rot;
+ root.position.copy(v(a.x,westY(a.x)+(atShop(a.x,a.z)>=0?.04:.014)+(move?.06*abs(sin(tick)):0),a.z));root.rotation.y=-rot;
  tail.rotation.z=sin(t*3.1)*.56;head.rotation.z=.144*sin(t*2);head.rotation.x=d<2?-.37:0;
  })
 }
+
+

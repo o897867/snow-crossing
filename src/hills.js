@@ -1,5 +1,6 @@
 // One height field for feet, residents, steps, the raised temple and its two approaches.
 function hillLevel(x,z){
+ if(z>155&&x>.61)return 14.4+clamp((z-175)/54)*6.48;
  if(x<.61)return z>101&&z<103&&x<-5&&x>-13?-.29+.21*abs(sin((x+5)*PI)):0;
  if(z<78)return clamp((z-23)/8)*3.2;
  if(z>=112||z>=103&&x>=14&&x<=35)return 14.4;

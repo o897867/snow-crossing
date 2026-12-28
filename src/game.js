@@ -16,7 +16,7 @@ const storage='snowcrossing.otaru.2027.1';
 let save={last:0,visited:[],bells:{},started:false,options:{}},playing=false,modal='',busy=false,player={},autoWalk=false,keys={},solved=false,reveal=0,elapsed=0,clock=0,frameTime=0,styleMode=0,targetX,angles=[],turns=[],combo=[],progress=0,flashKey=-1,flashUntil=0,selected=0,fromEnd=false,moveTo=null,touch={x:0,y:0},pointer=null,joyID=null,initialMusic=true,msgHandle,zone='none',hintText='',toEnding=false,match=0,running=0,photoMode=false;
 try{save={...save,...JSON.parse(localStorage.getItem(storage))}}catch{}
 opt={view:0,sensitivity:1,fov:62,volume:.53,steady:matchMedia('(prefers-reduced-motion: reduce)').matches,low:false,...save.options};
-function persist(){save.options=opt;try{localStorage.setItem(storage,JSON.stringify(save))}catch{}}
+function persist(){save.options=opt;saveLocal()}
 function coverText(){$('#kyoto span').textContent=save.kyoto?.pose?'回到京都':'漫游京都';$('#journey span').textContent=save.started?'继续旅程':'十六日旅程';$('#start span').textContent=save.harbor?.pose?'回到小樽':'漫游小樽'}
 coverText();
 function notifyUser(s,d=2100){let x=$('#toast');x.textContent=s;x.style.opacity=1;clearTimeout(msgHandle);msgHandle=setTimeout(()=>x.style.opacity=0,d)}
@@ -40,7 +40,7 @@ function toggleAuto(b){
 function stopInputs(){holdingFocus=false;$('#visor').hidden=true;keys={};pointer=null;touch.x=touch.y=0;joyID=null;moveTo=null;$('#stick b').style.transform='none';toggleAuto(false)}
 function show(name){
  if(town&&name!=='townPage'){hideSample();camera.clearViewOffset();town.focus=null;town.focusT=0}
- if(name){releaseMouse();body?.halt();checkpoint()}$('#sheet').classList.remove('received');stopInputs();$('#toast').style.opacity=0;modal=name;$('#dialog').hidden=!name;
+ if(name){document.body.classList.remove('silentHud');releaseMouse();body?.halt();checkpoint()}$('#sheet').classList.remove('received');stopInputs();$('#toast').style.opacity=0;modal=name;$('#dialog').hidden=!name;
  document.body.classList.toggle('talking',name==='townPage'&&town?.page==='speech');for(let el of ['townPage','album','instructions','card','ending','options'])$('#'+el).hidden=el!==name;
  $('#sheet').scrollTop=0;
  if(name)document.activeElement?.blur()

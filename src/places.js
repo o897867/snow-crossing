@@ -1,7 +1,7 @@
 function mountains(){
  let snowcaps=snow||index===10;
  for(let j=0;j<3;j++){
- let radius=town?218-j*15:120-j*27,N=172-j*12;
+ let radius=town?(!town.kyo?325-j*12:218-j*15):120-j*27,N=172-j*12;
  let c=blend(P[2],lit(snow?'#405477':'#37595a'),.21+j*.26);
  function pt(i){let t=i*tau/N,ht=(.105+.042*cos(t*8+.6*j)+.025*sin(t*20-1.7*j)+.014*sin(t*39+j)+.02*cos(3*t)+.09*(index===3||index===4||index===2))*(1-.19*j);
  return [radius*sin(t),radius*ht,town?59+radius*cos(t):18+radius*cos(t)]}

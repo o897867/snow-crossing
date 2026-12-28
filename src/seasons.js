@@ -13,6 +13,7 @@ function prepareFestival(h){
  Object.assign(town,{f,skyMix:skiesFest[f.sky].slice(),snowfall:f.weather,stepLength:0,foot:0,smudges:[],nextBurst:0,fireTo:-1,hourElapsed:f.minutes||0});
 }
 function stopFestival(){
+ $('#quitAct').onclick=finishEvent;$('#quitAct').textContent='结束　Q';document.body.classList.remove('doing');
  if(!town)return;
  for(let id of ['quitAct','activity','tide'])$('#'+id).hidden=true;
  if(uniforms){uniforms.nightMix.value=0;uniforms.lampTint.value.setScalar(0)}
@@ -110,7 +111,7 @@ function advanceSky(dt){
  let {f}=town;
  if(f.auto&&!modal&&!town.event){
  f.minutes+=dt;
- if(f.minutes>=146){f.minutes=0;f.sky=(f.sky+1)%5;notifyUser('光线渐渐变了　·　'+skiesFest[f.sky][0])}
+ if(f.minutes>=146){if(f.sky===4)newMorning();f.minutes=0;f.sky=(f.sky+1)%5;notifyUser('光线渐渐变了　·　'+skiesFest[f.sky][0])}
  }
  let a=skiesFest[f.sky],u=uniforms,k=elapsed<.001?1:expEase(.84,dt);
  u.nightMix.value=lerp(u.nightMix.value,a[7],k);
@@ -121,7 +122,7 @@ function advanceSky(dt){
  let d=u.dir.value;
  d.x=lerp(d.x,a[8][0],k);d.y=lerp(d.y,a[8][1],k);d.z=lerp(d.z,a[8][2],k);d.normalize();
  scene.fog.color.fromArray(u.haze.value.toArray());town.snowfall=lerp(town.snowfall,f.weather,k);
- D.time=a[1];let time='OTARU　 /　'+a[0]+'　·　'+a[1];if($('#meta').textContent!==time)$('#meta').textContent=time
+ D.time=a[1];let time='OTARU　 /　第 '+life().day+' 天　'+a[0]+'　·　'+a[1];if($('#meta').textContent!==time)$('#meta').textContent=time
 }
 function snowPrint(d){
  let t=town,p=player;
@@ -129,7 +130,7 @@ function snowPrint(d){
  t.stepLength+=d;if(t.stepLength<.536)return;
  t.stepLength=0;
  let k=t.foot%2?1:-1,print=t.smudges[t.foot++%t.smudges.length];
- print.mesh.visible=true;print.mesh.position.copy(v(p.x+.109*cos(p.yaw)*k,.012,p.z-.109*sin(p.yaw)*k));
+ print.mesh.visible=true;print.mesh.position.copy(v(p.x+.109*cos(p.yaw)*k,westY(p.x)+.036,p.z-.109*sin(p.yaw)*k));
  print.mesh.rotation.set(-PI/2,-p.yaw,0,'YXZ');print.start=elapsed
 }
 function eveningFX(){

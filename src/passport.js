@@ -8,19 +8,19 @@ function teaTray(){
  talk('月汐的茶席','旅馆招待','窗外传来汽笛声，桌上有刚沏好的茶。',[['坐下来喝茶',()=>{closeModal();sitHere(-15.88,-14,1);player.yaw=PI;player.pitch=-.303;serve('tea','煎茶','风吹着门帘，茶还很温。');stamp('月汐留宿')}],['尝一串团子',()=>{closeModal();serve('dango','三色团子','糯米团子的清甜，伴着木头的香气。')}],['走到窗边',closeModal]])
 }
 function innHost(){
- talk('千代','月汐旅馆　/　主人','我最喜欢清早的港口。关上眼，远处的汽笛就像是从梦里传来的。茶桌备好了，枕头也晒过了。',[['想在旅馆过夜',restNight],['请给我一杯茶',teaTray],['谢谢',closeModal]])
+ talk('千代','月汐旅馆　/　主人','我最喜欢清早的港口。关上眼，远处的汽笛就像是从梦里传来的。茶桌备好了，枕头也晒过了。',[['想在旅馆过夜',restNight],['请给我一杯茶',teaTray],['长住和布置房间',roomDesk],['借厨房做饭',()=>cookMenu(false)],['谢谢',closeModal]])
 }
 function restNight(){
  talk('雪夜的被褥','月汐旅馆　/　住宿','在这里休息一会儿。可以选择醒来时窗外的光线。',[
  ['睡到晨光照进来',()=>restAt(0),'strong'],['午睡到日落',()=>restAt(2)],['等到海上有星光',()=>restAt(4)],['暂时不睡',closeModal]])
 }
 function restAt(i){
- let t=town;setHour(i);stamp('月汐留宿');
+ let t=town;if(i===0)newMorning();setHour(i);stamp('月汐留宿');
  let veil=$('#veil');veil.classList.add('up');breeze(2.41,.084,363);
  setTimeout(()=>{veil.classList.remove('up');if(t===town)notifyUser('醒来时，已经是'+skiesFest[i][0]+'。')},1150)
 }
 function setHour(i){
- let f=town.f;f.sky=i;f.minutes=0;closeModal();persist();note(69,0,.076);note(76,.24,.04)
+ let f=town.f;town.warp=(town.warp||0)+1;f.sky=i;f.minutes=0;closeModal();persist();note(69,0,.076);note(76,.24,.04)
 }
 function skyMenu(){
  if(town.kyo)return kyotoLight();
@@ -28,8 +28,8 @@ function skyMenu(){
  let choices=skiesFest.map(([name,time],i)=>[name+'　'+time+(i===f.sky?'　✓':''),()=>setHour(i)]);
  panel('bag','港口的光','小樽　 /　 光线与天气','按 T 随时重访喜欢的时辰。自动切换开启时，每段光线持续约两分半。',choices.concat([
  [f.auto?'关闭时辰轮换':'开启时辰轮换',()=>{f.auto=!f.auto;persist();skyMenu()}],
- ['落雪　·　'+(f.weather===0?'晴':f.weather===1?'小雪':'大雪'),()=>{f.weather=f.weather===0?1:f.weather===1?1.86:0;persist();skyMenu()}],
- ['回到街上',closeModal]]))
+ ['落雪　·　'+(f.weather===0?'晴':f.weather===1?'小雪':'大雪'),()=>{f.weather=f.weather===0?1:f.weather===1?1.86:0;life().autoWeather=false;persist();skyMenu()}],
+ [life().autoWeather?'固定明日天气':'恢复早晨天气变化',()=>{life().autoWeather=!life().autoWeather;persist();skyMenu()}],['回到街上',closeModal]]))
 }
 function stallPage(i){
  let [name,jp,food,price,id,col,line,host]=market[i],f=town.f,h=save.harbor;

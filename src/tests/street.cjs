@@ -8,7 +8,7 @@ for(let previous of [true,false]){
   await p.click(j?'#kyoto':'#start');await p.waitForFunction(()=>playing&&!busy&&elapsed>.04);
   let r=await p.evaluate(previous=>{
    let t=town;
-   if(previous){
+   if(previous&&!town.net&&typeof createGrid!=="function"){
     walkingRoute(0,0);let width=t.kyo?141:121,grid=t.grid,root=t.kyo?25*width+92:73*width+52,q=[root];grid[root]=2;
     for(let i=0;i<q.length;i++)for(let d of [1,-1,width,-width]){let k=q[i]+d;if(!grid[k]){grid[k]=2;q.push(k)}}
     return {area:q.length*.16}

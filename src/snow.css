@@ -1,0 +1,69 @@
+#mouseGate{pointer-events:auto;position:fixed;z-index:140;inset:0;background:#0b1424b5;backdrop-filter:blur(9px);display:grid;place-items:center;color:#f8ecd3}
+#mouseGate section{width:min(430px,90vw);background:#172d3eeb;border:1px solid #e9b67485;padding:32px;border-radius:7px;line-height:1.8}
+#mouseGate h2{font-size:22px;margin:0 0 11px}
+#mouseGate p{font-size:14px;margin-bottom:15px}
+#mouseGate button{border:1px solid #ffe1b95e;border-radius:4px;padding:9px 12px;margin:5px 2px}
+#mouseGate #retryLock{background:#ffe5af;color:#203246}
+#mouseGate[hidden]{display:none!important}
+.fps #world,.fps #game{cursor:none}
+
+#snowNav{display:none}
+.town:not(.composing):not(.doing) #snowNav:not([hidden]){display:flex;position:absolute;top:calc(var(--space) + 56px);right:var(--space);gap:6px;align-items:flex-end;flex-direction:column}
+#snowNav button{background:#102939c9;border:1px solid #ffd9929e;border-radius:6px;color:#fff6e4;padding:9px 16px;font-size:13px;letter-spacing:.05em;backdrop-filter:blur(6px)}
+#snowNav button:hover{background:#833e28}
+.fps #snowNav{top:var(--space)!important}
+#townPage.work{width:min(610px,92vw)}
+.panPlate,.railSign{padding:16px 18px;background:#29474c;color:#fff5dc;margin-bottom:18px;border-radius:5px;font-weight:500;text-align:center}
+.stove{height:21px;background:#2e4a55;border-radius:3px;position:relative;margin:35px 8px}
+.stove i{position:absolute;top:0;bottom:0;background:#df8a44}.stove b{position:absolute;top:-9px;bottom:-9px;background:white;width:5px;box-shadow:0 2px 7px #30180899;outline:1px solid #99541a}
+.paperTicket{margin:20px auto;padding:14px 33px;background:#e6cea2;max-width:340px;box-shadow:0 3px 8px #35160027;letter-spacing:.08em;border-top:1px dashed #927f5e;transform:rotate(-2deg)}
+.paperTicket b{display:block;font-size:22px;letter-spacing:.21em;padding:5px 0 10px}
+#answers button:disabled{opacity:.37}
+#townPage.work #answers button{transition:background .09s}
+#sheet:has(#townPage.work:not([hidden])){animation:none}
+@media(max-width:730px){#townPage.work{padding:18px}#snowNav button{font-size:11px;padding:6px 10px}}
+
+
+.threads{padding:0 0 13px}.threads div{display:flex;align-items:center;height:25px;gap:4px}
+.threads b{font-size:12px;color:var(--c);min-width:44px}.threads i{width:100%;height:4px;background:#51493124}.threads .lit{background:var(--c)}
+.reread{max-height:23vh;overflow:auto;margin-bottom:16px}.reread details{font-size:14px;line-height:1.9;background:#9d713310;margin:3px 0;padding:5px 12px}
+.reread summary{cursor:pointer;color:#71402c}.reread img,.pagePhoto{width:100%;display:block;max-width:320px;margin:10px auto 19px;border:6px solid white;box-shadow:0 6px 12px #42260d26}
+.souvenirs,#beats{display:flex;gap:6px;justify-content:center;margin:12px 0 20px}.souvenirs span,#beats b{padding:11px 9px;border:1px dashed #a45b32;color:#863c29;font-size:13px}
+#beats b{width:39px;text-align:center;font-size:19px}.sent{background:#347578;color:white!important}#beats .turn{background:#f2c371}
+.tuner{padding:18px 23px;margin-bottom:19px;background:#213c4a;color:#f9dfa9;border-radius:6px;text-align:center}.tuner input{width:100%;accent-color:#da794a}
+#needleTrack{position:relative;height:41px;margin:13px 7px;background:repeating-linear-gradient(to right,#fff6 0px 1px,transparent 1px 5%) center/100% 14px no-repeat}
+#needleTrack:before,#needleTrack:after{content:'';position:absolute;inset:0 auto 0 var(--goal);transform:translateX(-50%);background:#ebb454;width:5%}#needleTrack:after{left:var(--pos);width:3px;background:white}#needleTrack.ok:before{background:#76bd9d}
+
+.teaTray{display:flex;align-items:center;gap:25px;justify-content:center;padding:25px;background:repeating-linear-gradient(0deg,#703f32 0 2px,#754235 2px 5px);border-radius:4px;margin-bottom:18px;color:#ffe5bf}.teaTray i{width:75px;height:61px;border:8px solid #c1d9cd;box-shadow:0 5px 1px #64847f,0 11px 6px #2812068a;background:var(--tea);border-radius:100%;transition:background .2s}
+
+
+#vault{font-size:13px;border-block:1px solid #97604433;padding:10px 0;margin:0 0 19px}
+#vault button{display:inline-block;padding:6px 11px;background:#e6d4b9;color:#583624;border-radius:4px;margin-right:5px}#vault #loadConfirm{color:#fff;background:#964431}
+#vault small{letter-spacing:.03em;display:block;margin:5px 0;color:#605743;font-size:12px}
+#townPage.railview{width:min(830px,94vw)}.windowPane{position:relative;box-shadow:0 2px 8px #3335;margin:12px 0 20px;border:10px solid #1e303c;border-radius:18px;overflow:hidden;background:#17293e}
+#outside{display:block;width:100%;height:auto}.windowPane #trainLine{margin:0;position:absolute;bottom:0;color:white;background:linear-gradient(transparent,#152534de);text-align:center;width:100%;padding:10% 4% 4%;font-size:clamp(12px,2vw,17px);letter-spacing:.11em}
+.transfer{background:#f0d4ac;padding:16px 22px;margin:0 0 15px;border-block:1px solid #986a38;color:#513323}
+.transfer header{font:13px Georgia}.transfer header b{border:1px solid #965132;padding:2px}.transfer header span,.transfer em{float:right}
+.transfer hr{border:0;border-top:1px dashed #7d4a2f66}.transfer strong{display:block;text-align:center;font-size:24px;letter-spacing:.11em;margin:7px}
+.transfer div{font:14px/1.9 Georgia}.transfer em{font-style:normal;color:#96442b}
+.reelPhotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:19px}
+.reelPhotos button{display:flex;flex-direction:column;background:#fff;padding:6px;border:1px solid #d6c193}
+.reelPhotos img,.wideShot{width:100%;display:block}.wideShot{margin-bottom:13px}
+.reelPhotos span{font-size:11px;padding-top:5px;text-align:left}.reelPhotos button:hover{transform:rotate(-1deg);box-shadow:0 4px 12px #87462c44}
+#montage{background:#fffdf5;margin:10px auto 15px;padding:9px;text-align:center;color:#5b362d;box-shadow:0 5px 13px #271e1830;max-width:420px;transform:rotate(-1.2deg)}
+#montage img{width:100%;display:block;max-height:34vh;object-fit:cover}#montage span,.thanks{font-size:13px;letter-spacing:.08em;line-height:2.2}.thanks{text-align:center;margin-bottom:12px}
+@media(max-width:644px){.transfer strong{font-size:17px}.reelPhotos{grid-template-columns:1fr 1fr}.optLinks{flex-wrap:wrap}}
+
+
+.cassette{padding:14px;text-align:center;color:#ffdfa2;background:#173044;border-radius:8px;margin-bottom:15px;letter-spacing:.09em;font-size:13px}
+.cassette div{font:22px/1.7 Georgia;color:#c99854}.cassette button{font-size:12px;border:1px solid #ffdfac76;padding:3px 13px}.cassette button:disabled{opacity:.5}
+#listening{position:absolute;bottom:23%;left:50%;transform:translateX(-50%);padding:10px 19px;min-width:262px;border-radius:6px;background:#152c39df;text-align:center;color:#fff5df;font-size:14px}
+#listening i{height:28px;display:block;margin:8px auto 4px;position:relative;background:repeating-linear-gradient(90deg,#fff4 0 1px,transparent 1px 5%) center /100% 9px no-repeat}
+#listening i:before,#listening i:after{content:'';display:block;width:3px;background:white;position:absolute;left:50%;height:100%}
+#listening i:after{left:var(--spot);box-shadow:0 0 8px #ffe6a4;background:#fff9c2}
+#listening b{display:block;height:3px;background:linear-gradient(to right,#ffc575 var(--rec),#faf1da44 var(--rec))}
+body.silentHud #hud,body.silentHud #tools{visibility:hidden}
+@media(max-width:728px){.town #navPoint{top:152px;max-width:94vw;white-space:nowrap}}
+@media(max-height:492px){.town #navPoint{top:8px;font-size:12px;padding:3px 8px}.town #trailStatus{display:none}#snowNav{top:59px!important}.titleblock nav{gap:6px}}
+@media(max-width:480px){.titleblock .sub{letter-spacing:.27em;font-size:12px}.titleblock{left:6%}#snowNav{top:calc(var(--space) + 49px)!important}#snowNav button{max-width:42vw}}
+

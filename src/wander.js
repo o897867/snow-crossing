@@ -1,5 +1,6 @@
 // States: walk, seated, sampling a dish, or talking with the cursor released.
 function leaveTown(){
+ dropTape();document.body.classList.remove("silentHud");
  clearTrail();
  $('#journalTitle').textContent='雪灯祭';document.body.classList.remove('miyako');
  stopFestival();if(town?.hands)town.hands.traverse(m=>{if(m.geometry&&!m.isSprite)m.geometry.dispose();if(m.isSprite)m.material.dispose()});if(uniforms)uniforms.harbor.value=0;if(camera)camera.clearViewOffset();town=null;manualCursor=false;document.body.classList.remove('town','talking');$('#navPoint').hidden=true;$('#reticle').hidden=false;$('#reticle').classList.remove('hit');
@@ -9,7 +10,7 @@ function launchTown(resume){
  destroy();locks=[];index=0;D={...days[0],name:'小樽漫游',puzzle:'free'};
  town={hands:new T.Scene(),blocks:[],spots:[],walkers:[],trail:[],target:null,room:-1,travel:0,zoom:0,sit:0,vx:0,vz:0,bob:0,page:'',aim:null,food:null,follow:false};
  let h=save.harbor={coins:16000,stamps:[],items:[],dishes:[],friends:[],seen:[],quest:0,...save.harbor};
- prepareFestival(h);player=resume&&h.pose?{...h.pose}:{x:1,z:-1.82,yaw:-.021,pitch:.035};
+ prepareFestival(h);initLife(h);player=resume&&h.pose?{...h.pose}:{x:1,z:-1.82,yaw:-.021,pitch:.035};
  flow={mode:'walk'};body=hero=effects=collect=experience=null;styleMode=save.style||0;
  elapsed=running=0;focusUntil=0;zone='';solved=true;steps=[];folds=[];crane=null;lookUntil=0;
  lens={state:0,cancel(){},look(dx,dy){let k=opt.sensitivity*(holdingFocus?.45:1);player.yaw=wrap(player.yaw+dx*k);player.pitch=clamp(player.pitch+dy*k,-1.529,1.529)}};
@@ -17,7 +18,7 @@ function launchTown(resume){
  G=startBatch();objects={};texes=[];updates=[];seed=20270213;
  makeGlow();environment();uniforms.harbor.value=1;uniforms.cut.value=uniforms.roof.value=0;iris(0);
  mountains();canal();townEdges();shops.forEach((q,i)=>i===6?ryokan(q):shopHouse(q,i));bay();festivalStreet();splitTown();expandWorld();G=null;
- for(let [x,z] of locks)block(x,z,.245,.245);people();townWeather();skyFlock();bayCast();finishWorld();bake();eveningFX();
+ for(let [x,z] of locks)block(x,z,.245,.245);people();townWeather();skyFlock();bayCast();G=startBatch();setupLife();splitTown();G=null;finishWorld();bake();eveningFX();
  document.body.classList.add('town');$('#meta').textContent='OTARU　 /　 02.13　 ·　18:42';
  $('#desktopHint').textContent='WASD 行走　C 雪橇　E 互动';$('#book').onclick=townMap;$('#book').title='小樽地图 · M';
  musTime=clock+1.12;melody=0;
@@ -34,7 +35,13 @@ function walkAxis(axis,amount){
  let d=max(low-other,other-high,0),margin=sqrt(max(0,r*r-d*d));
  if(v>left-margin&&v<right+margin)v=amount>0?min(v,max(old,left-margin)):max(v,min(old,right+margin))
  }
- for(let a of town.walkers){
+ if(!town.kyo)for(let a of town.roadVehicles){
+  let rx=a.L>3?1.54:1.11,rz=a.L+.31;
+  if(abs(other-(axisX?a.z:a.x))>=(axisX?rz:rx))continue;
+  let center=axisX?a.x:a.z,radius=axisX?rx:rz;
+  if(abs(v-center)<radius&&abs(v-center)<abs(old-center))v=old
+ }
+ for(let a of town.walkers){if(a.away)continue;
  let d=(axisX?a.z:a.x)-other,center=axisX?a.x:a.z;
  if(abs(d)>.526)continue;let m=sqrt(.526**2-d*d);
  if(v>center-m&&v<center+m&&abs(v-center)<abs(old-center))v=amount>0?max(old,center-m):min(old,center+m)
@@ -72,7 +79,7 @@ function moveTown(dt){
 function townFrame(dt,speaking=false){
  if(town.kyo)return kyotoFrame(dt,speaking);
  elapsed+=dt;let p=player,t=town,h=save.harbor;
- if(!speaking)moveTown(dt);
+ if(!speaking&&!t.ride)moveTown(dt);
  let room=atShop(p.x,p.z);
  if(room!==t.room){
  t.room=room;
@@ -81,19 +88,19 @@ function townFrame(dt,speaking=false){
  if(!h.seen.includes(room)){h.seen.push(room);h.coins+=300;notifyUser('初访 · '+shops[room].name+'　＋300 円')}
  }
  }
- advanceSky(dt);for(let fn of updates)fn(elapsed,dt);
+ advanceSky(dt);tickLife(dt);for(let fn of updates)fn(elapsed,dt);
  
  t.zoom=lerp(t.zoom,+holdingFocus,expEase(14,dt));t.sit=lerp(t.sit,+!!t.seat,expEase(8,dt));
  let bob=opt.steady?0:.018*t.bob*sin(t.travel*7.28)*(1-t.zoom),eye=1.601+bob-.526*t.sit;
- camera.position.copy(v(p.x,eye,p.z));
+ camera.position.copy(v(p.x,westY(p.x)+eye,p.z));
  if(t.seat){camera.position.x=lerp(p.x,t.seat.x,t.sit);camera.position.z=-lerp(p.z,t.seat.z,t.sit)}
  camera.rotation.set(p.pitch,-p.yaw,0,'YXZ');
  camera.fov=max(innerWidth<innerHeight?75:49,opt.fov)-t.zoom*23;
- actionFrame(dt,speaking);dialogFraming(dt,speaking);camera.updateProjectionMatrix();
+ actionFrame(dt,speaking);cityCamera(dt);dialogFraming(dt,speaking);camera.updateProjectionMatrix();
  if(t.food)mealMotion();
  uniforms.brush.value=lerp(uniforms.brush.value,[t.room<0?.18:.035,.963,0][styleMode],expEase(4,dt));
  if(floor(elapsed/48)>floor((elapsed-dt)/48))breeze(4.3,.144,223);
- score(clock,false);townSound(dt);render3D(elapsed);if(!speaking){townHUD();trailHUD()}
+ score(clock,false);townSound(dt);render3D(elapsed);if(!speaking){if(t.ride)return rideHUD();townHUD();trailHUD();cityHUD()}
 }
 function townHUD(){
  let p=player,t=town,h=save.harbor,best=null,score=-1;
@@ -104,15 +111,15 @@ function townHUD(){
  if(activityHud())return;
  if(t.seat&&!t.food){best={name:t.room>=0&&t.room!==6?'点餐或起身':'起身',act:t.room>=0&&t.room!==6?()=>tableMenu(t.room):stand}}
  else if(!t.food)for(let a of t.spots){
- if(a.room!==t.room&&!a.cat||a.available&&!a.available())continue;
+ if(a.away||a.room!==t.room&&!a.cat||a.available&&!a.available())continue;
  let dx=a.x-p.x,dz=a.z-p.z,d=hypot(dx,dz),yaw=abs(wrap(atan2(dx,dz)-p.yaw)),dy=abs(atan2(a.y-1.6,d)-p.pitch);
  if(d>a.range||yaw>(d<.93?1.23:.84)||dy>(a.cat?1.51:1.23))continue;
  let s=3-yaw*1.86-dy*(a.cat?.13:1.15)-d*.292;
- if(s>score){best=a;score=s}
+ if(a.tale)s+=2.31;if(s>score){best=a;score=s}
  }
  t.target=best;
  let guide=shops.find(q=>abs(p.x-q.x)<3.52&&abs(p.z-q.z)<2.78&&t.room<0);
- let msg=best?'':t.food?'':guide?'靠近暖帘，走进'+guide.name:t.room===6?'看看矮桌上的茶，也可以在窗边休息':t.room>=0?'走近柜台或沿墙的陈列架':elapsed<13?(matchMedia('(pointer:coarse)').matches?'左侧摇杆行走 · 轻触雪灯祭查看活动':'按 N 看街坊的委托　·　M 查看全城'):'';
+ let msg=best?'':t.food?'':guide?'靠近暖帘，走进'+guide.name:t.room===6?'看看矮桌上的茶，也可以在窗边休息':t.room>=0?'走近柜台或沿墙的陈列架':elapsed<13?(matchMedia('(pointer:coarse)').matches?'左侧摇杆行走 · 轻触雪灯祭查看活动':'Y 雪国日记　·　K 日常　·　M 全城地图'):'';
  let label=best?.name||'';$('#reticle').hidden=!!t.food;$('#reticle').classList.toggle('hit',!!best);
  if(!targetPlate(best))hint('otaru'+label,msg,best?[[label+'　 E',interact]]:[]);
  let pin=$('#navPoint');pin.hidden=!t.aim;
@@ -122,12 +129,15 @@ function townHUD(){
  else{let html='<b style="transform:rotate('+delta.toFixed(2)+'rad)">↑</b> '+name+'　'+Math.ceil(meters)+' m';if(pin.dataset.htm!==html){pin.innerHTML=html;pin.dataset.htm=html}}
  }
 }
-function interact(){if(town?.mount){switchRide(false);if(!town.target)return}if(town?.shot&&!busy&&!modal)return capturePlate();if(!busy&&!modal&&!town.food){if(town.event){if(town.kyo)teaStroke();else eventTap()}else town.target?.act()}}
+function interact(){document.body.classList.remove("silentHud");if(town?.ride)return;if(town?.mount){switchRide(false);if(!town.target)return}if(town?.shot&&!busy&&!modal)return capturePlate();if(!busy&&!modal&&!town.food){if(town.event){if(town.kyo)teaStroke();else eventTap()}else town.target?.act()}}
 function sitHere(x,z,side){
  town.seat={x,z};player.yaw=side*PI/2;player.pitch=-.064;town.vx=town.vz=0;addStamp('临窗歇脚');note(71,0,.035)
 }
 function stand(){town.seat=null;town.target=null}
 function townKey(e,k){
+ if(town.ride&&!modal&&!['Escape','KeyF','KeyB','KeyL','KeyP'].includes(k)){if(k==='KeyQ')finishRide();return true}
+ if(listenKey(e,k))return true;
+ if(town.kyo?kyotoDayKey(e,k):lifeKey(e,k))return true;
  if(trailKey(e,k))return true;
  if(!modal&&town.event&&k==='KeyQ'){finishEvent();return true}
  if(k==='Escape'||k==='KeyB'||k==='KeyF')return false;
@@ -369,3 +379,4 @@ function routeStep(a){
 function oldFallback(){
  player.x=1;player.z=-1.82
 }
+

@@ -30,12 +30,12 @@ function launchKyoto(resume){
  scene=new T.Scene();P=skies[6].slice();P[4]='#394154';light=.85;night=false;snow=false;waterY=-.79;
  G=startBatch();objects={};texes=[];updates=[];seed=20370221;
  makeGlow();environment();uniforms.harbor.value=.25;uniforms.cut.value=uniforms.roof.value=0;iris(0);
- mountains();kGround();kStores.forEach(shopHouse);kStreetDetails();kTemple();kGrove();splitTown();expandWorld();G=null;
+ mountains();kGround();kStores.length=4;kStores.forEach(shopHouse);kStreetDetails();kTemple();kGrove();splitTown();expandWorld();G=null;
  for(let [x,z] of locks)block(x,z,.189,.189);
  kStores.forEach((q,i)=>person(i+10,[[q.x-5.626*q.s,q.z]],i%2?'#efd69e':'#e9d6b3',q.col,q.s*PI/2));
  kyotoLocals.forEach(([name,role,a,b,path],i)=>person(i,path,a,b,0));
  person(16,[[19.85,-6.48]],'#ffe3b9','#ae412b',-PI/2);
- kFloat();skyFlock();finishWorld();bake();
+ kFloat();skyFlock();G=startBatch();initStory();setupKyotoDays();lifeExtras();splitTown();G=null;finishWorld();bake();
  document.body.classList.add('town','miyako');$('#journalTitle').textContent='集印册';
  $('#desktopHint').textContent='WASD 行走　C 单车　E 互动';$('#book').onclick=townMap;
  musTime=clock+.93;melody=0;uniforms.brush.value=styleMode===2?0:.292;

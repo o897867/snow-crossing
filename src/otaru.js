@@ -161,8 +161,8 @@ function townEdges(){
  let x=-18.82,z=16.5;
  box(x,1.83,z,.4,3.66,4.66,ironBlue);
  for(let j of [-1,1]){box(x+.23,1.4,z+j*.85,.074,2.8,1.64,inkWood);box(x+.29,1.67,z+j*.85,.06,1.43,1.42,'#ffbf6b');lantern(x+.68,2.46,z+j*2.32,'#ffb448',.76)}
- sign(x+.274,3.16,z,3.53,.72,'小 樽 駅',ironBlue,'#fff3ca',PI/2,false);block(x-.34,z,1.35,4.66);
- spot(-18.4,z,'小樽站 · 查看车票',ticketOffice,3.1);
+ sign(x+.274,3.16,z,3.53,.72,'駅 案 内 所',ironBlue,'#fff3ca',PI/2,false);block(x-.34,z,1.35,4.66);
+ spot(-18.4,z,'车站问讯处 · 查看车票',ticketOffice,3.1);
  for(let i=0;i<7;i++){
  let x=-18.06+i*1.03,z=33.91+sin(i*.86)*1.11;
  if(i%2===0)pine(x,0,z,range(3.5,6.3));else tree(x,0,z,3);
@@ -191,10 +191,10 @@ function townWeather(){
  updates.push((t,dt)=>{
  for(let i=0;i<n;i++){
  let j=i*3;
- p[j]+=dt*(.17+.26*sin(i+t*.73));p[j+2]+=dt*.17*cos(t+i);
+ p[j]+=dt*((town.snowWind||0)*2.27+.17+.26*sin(i+t*.73));p[j+2]+=dt*.17*cos(t+i);
  p[j+1]-=dt*(.51+.17*(i%5));if(abs(p[j]-player.x)>24)p[j]=player.x-23.9*Math.sign(p[j]-player.x);
  if(abs(p[j+2]+player.z)>26)p[j+2]=-player.z-25.9*Math.sign(p[j+2]+player.z);
- if(p[j+1]<.035||p[j+1]<3.75&&(atShop(p[j],-p[j+2])>=0||artisanRoom(p[j],-p[j+2]))){p[j+1]=15;p[j]=player.x+range(-24,24);p[j+2]=-player.z+range(-26,26)}
+ let fy=westY(p[j]);if(p[j+1]<fy+.035||p[j+1]>fy+16||p[j+1]<fy+6&&coveredWest(p[j],-p[j+2])||p[j+1]<3.75&&(atShop(p[j],-p[j+2])>=0||artisanRoom(p[j],-p[j+2]))){p[j]=player.x+range(-24,24);p[j+1]=15+westY(p[j]);p[j+2]=-player.z+range(-26,26)}
  }a.needsUpdate=true;m.material.opacity=.94*town.snowfall
  });
  let snowBits=Array.from({length:20},()=>separate(()=>rock(0,0,0,.027,.038,.029,'#fff4ca',5)));

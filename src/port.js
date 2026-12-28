@@ -113,7 +113,7 @@ function westRail(){
  for(let i=0;i<24;i++){let a=i*tau/24;snowLamp(-14+4.3*sin(a),110+4.3*cos(a))}
  fountain(-14,110,0);
  for(let z of [-14,1,12,26,44,53,86,114,135,146])streetLamp(-41,z);
- train(-72,5.21,0,false);
+ 
 }
 function facade(x,z,s,w,y,frost=false){
  let h=range(4.61,6.37),wood=pick(['#573535','#62392c','#513029','#493137']),gl=pick(['#e79852','#eab378','#ffd38c','#f1bd73']);

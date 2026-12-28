@@ -14,7 +14,7 @@ function bake(){
  }
  let hidden=[];scene.traverse(o=>{if(o.visible&&(o.isSprite||o.isPoints||o===sky||o===sea||o.material?.transparent||o===crane||o.userData.dynamic||steps.some(s=>s.m===o)||folds.includes(o))){o.visible=false;hidden.push(o)}});
  Object.assign(lightCam,{left:town?-104:-42,right:town?104:42,top:town?104:42,bottom:town?-104:-42,far:town?360:162});lightCam.updateProjectionMatrix();
- if(town){lightCam.position.set(87,145,-120);lightCam.lookAt(-3,0,-62)}else{lightCam.position.set(38,53,-42);lightCam.lookAt(0,0,-17)}lightCam.updateMatrixWorld();
+ if(town&&!town.kyo){Object.assign(lightCam,{left:-161,right:161,top:148,bottom:-148,far:464});lightCam.updateProjectionMatrix();lightCam.position.set(26,200,-144);lightCam.lookAt(-80,0,-64)}else if(town){lightCam.position.set(87,145,-120);lightCam.lookAt(-3,0,-62)}else{lightCam.position.set(38,53,-42);lightCam.lookAt(0,0,-17)}lightCam.updateMatrixWorld();
  uniforms.shadowVP.value=new T.Matrix4().multiplyMatrices(lightCam.projectionMatrix,lightCam.matrixWorldInverse);
  scene.overrideMaterial=depthMaterial;
  renderer.setRenderTarget(shadeMap);renderer.render(scene,lightCam);renderer.setRenderTarget(null);
@@ -126,6 +126,23 @@ function environment(){
   c+=sun*(.32*exp(-s*5.)+.31*exp(-s*16.));
   c=mix(c,sun*(1.07-.085*noise(ray.xy*105.)),1.-smoothstep(r-.002,r,s));
   c=mix(haze,c,smoothstep(-.13,.04,ray.y));
+  if(harbor>.5 && eye.x< -102. && ray.x>.12){
+   float skyline=0.013+noise(vec2(ray.z*22.,7.))*.019+.016*sin(ray.z*6.);
+   float k=smoothstep(1.,13.,eye.y);
+   float m=(1.-smoothstep(.044,.046,ray.y))*smoothstep(-.102,-.044,ray.y);
+   vec3 bay=mix(ocean,hor,.28+.32*sin(ray.y*80.));
+   bay+=smoothstep(.54,.91,noise(vec2(ray.z*38.,ray.y*1350.+tm*.27)))*.17;
+   float az=atan(ray.z,ray.x);
+   bay=mix(ocean,vec3(.146,.39,.53),.46*day)+vec3(.16,.14,.21)*noise(vec2(az*11.,ray.y*524.+tm*.79));
+   float spark=pow(max(0.,cos(az-.158)),110.)*noise(vec2(az*96.,ray.y*720.-tm*1.2));
+   bay+=sun*spark*.78;
+   float hills=1.-smoothstep(.063+skyline,.066+skyline,ray.y);
+   c=mix(c,mix(haze,zen,.39),k*hills);
+   c=mix(c,mix(bay,hor,.36*smoothstep(.008,.045,ray.y)),m*k);
+   vec2 point=vec2((az-.056+.003*sin(tm*.16))*31.,(ray.y-.014)*135.);
+   float hull=step(abs(point.x),.75)*step(abs(point.y),.2)+step(abs(point.x-.39),.181)*step(abs(point.y-.26),.201);
+   c=mix(c,vec3(.27,.32,.401),clamp(hull,0.,1.)*k*.79);
+  }
   gl_FragColor=vec4(c,1.);
  }`,{side:T.BackSide,depthWrite:false}));
  sky.renderOrder=-4;scene.add(sky);
@@ -243,7 +260,21 @@ function environment(){
      c+=wet*(.045*hor+.42*reflection*sun)*min(1.,8./dist);
    }
   }
-  float fog=1.-exp(-pow(max(0.,dist-3.)*fogD,1.6));
+  float depthFog=fogD;
+  if(harbor>.5&&eye.x< -125.&&dist>36.){
+   float lamps=step(.86,hash(floor(wp.xz*vec2(.9,2.1))))*step(.52,hash(floor(wp.yz*vec2(2.2,.6))));
+   c+=nightMix*vec3(.99,.62,.19)*lamps*smoothstep(1.,3.,wp.y);
+  }
+  if(harbor>.5&&eye.x< -93.){
+   depthFog=mix(depthFog,.0082,smoothstep(-10.,20.,eye.y));
+   if(wp.x< -70. && dist<40.){
+    float grain=noise(vec2(wp.x+wp.z,wp.y*27.));
+    c*=.964+.076*grain;
+    float core=exp(-abs(wp.x+82.7)*.31)*smoothstep(39.,42.,-wp.z)*(1.-smoothstep(68.,71.,-wp.z));
+    c+=core*vec3(.27,.125,.044)*exp(-abs(wp.y-2.)*.47);
+   }
+  }
+  float fog=1.-exp(-pow(max(0.,dist-3.)*depthFog,1.6));
  gl_FragColor=vec4(mix(c,haze,fog*.96),1.);
  }`,{side:T.DoubleSide});
 }

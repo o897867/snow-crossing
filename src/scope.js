@@ -13,7 +13,7 @@ function splitTown(){
  }
 }
 function updateChunks(){
- let far=opt.low?64:94;
+ let far=opt.low?67:!town.kyo&&camera.position.x<-107?162:105;
  for(let m of town.tiles){
   let {center:c,radius:r}=m.geometry.boundingSphere;
   m.visible=c.distanceToSquared(camera.position)<(far+r)**2
@@ -42,19 +42,20 @@ function finishWorld(){
 }
 function expandWorld(){
  const t=town;
- t.bounds=t.kyo?[-47,56,-11.41,155]:[-68,38,-30.63,151];
+ t.bounds=t.kyo?[-47,56,-11.41,264]:[-210,38,-30.63,245];
  const h=t.kyo?save.kyoto:save.harbor;
  t.log=h.letters={sent:[],plates:{},solved:[],record:{},orders:[],mail:null,elapsed:0,visits:[],...h.letters};
- if(t.kyo)upperKyoto();else northPort();artisanHouse();
+ if(t.kyo){upperKyoto();splitTown();inari();}else {northPort();inaho();splitTown();capeDistrict()}artisanHouse();
  splitTown();rim();castLetters();splitTown();
 }
 function inStreet(x,z){let [a,b,c,d]=town.bounds;return x>=a&&x<=b&&z>=c&&z<=d}
 function wall(a,b,c,d){block((a+b)/2,(c+d)/2,b-a,d-c)}
 function soil(a,b,c,d,y,col,base=-2){box((a+b)/2,(y+base)/2,(c+d)/2,b-a,y-base,d-c,col)}
 function rim(){
- let [a,b,c,d]=town.bounds;
+ let [a,b,c,d]=town.bounds;if(!town.kyo)d=151;
  for(let i=0;i<2;i++)for(let z=c-6;z<d+12;z+=5.9){
   let x=i?b+4:a-4,y=town.kyo?kHeight(x,z):0;
+  if(!town.kyo&&!i){cedar(x,westY(x)-2,z,range(7,17),false);continue}
   if(town.kyo&&(i||z>61)){
     for(let j=0;j<5;j++)cedar(x+(i?1:-1)*range(.2,17),y-1,z+range(-4,4),range(6,25),false);
     soil(x-4,x+4,z-3,z+3,y-.1,'#5f6439');continue
@@ -64,8 +65,8 @@ function rim(){
   for(let k=1;k<h-.9;k+=1.64)for(let f of [-1.7,0,1.7])box(x+(i?-3.51:3.51),y+k,z+f,.07,.85,1.09,rand()<.4?'#ffc580':'#3a4053')
  }
  for(let x=a;x<b;x+=3.2){
-  if(town.kyo||x< -2||x>18){
-   let y=town.kyo?kHeight(x,d):0;
+  if(town.kyo||x< -68||x>18){
+   let y=town.kyo?kHeight(x,d):westY(x);
    box(x,y+.7,d+.44,3.3,.16,.16,inkWood);box(x,y+.45,d+.44,.15,.97,.16,ironBlue);
    cedar(x,y,d+range(2,5),range(5,13),false)
   }
@@ -108,7 +109,10 @@ function streetLamp(x,z,y=0){
 }
 function district(){
  let {x,z}=player;
+ if(!town.kyo&&z>151)return z>214?"日和山灯塔":z>189?"祝津 · 渔舍":"海岸步道";
+ if(!town.kyo&&x<-68)return westName(x,z);
  if(artisanRoom(x,z))return town.kyo?"清水坂 · 染物工房":"八音盒工房";
+ if(town.kyo&&z>155)return x<.61?z>228?"初花茶屋":z>195?"梅の庭":"北川の散歩道":z>235?"奥社 · 想石":z>170?"千本鸟居":"稻荷山麓";
  if(town.kyo)return z>=112&&x>.61?x<17?'清水寺 · 三重塔':x>40?'奥之院':'清水寺 · 本堂':z>=103&&x>=13&&x<=35?'清水舞台':z>=78&&x>.6?x>=14&&x<42?'音羽之泷':x>=42?'山腹回廊':'仁王门':z>47&&x>.6?'清水坂':x>24.4?'东山小路':z>47&&x> -14?'鸭川 · 飞石':x<-29||z>47?z>115?'嵯峨野':z>81?'石庭茶屋':z>45?'白川南通':'岚山小径':'';
  return z>85?x<-34?'手宫终点':x<-10?'运河公园':x>18?'北滨码头':'北运河':z>47?x<-30?'色内駅迹':x<-8?'北之华尔街':'运河石仓群':x<-20?x<-39?'童话十字路口':'旧手宫线':''
 }
@@ -129,7 +133,7 @@ function createGrid(){
  }
  t.net={x,z,idx,w,n,grid,count:k,prev:new Int32Array(n),cost:new Float32Array(n),seen:new Int32Array(n),pass:0}
 }
-function walkingRoute(x,z){
+function walkingRoute(x,z,origin=player){
  if(!town.net)createGrid();
  let net=town.net,{x:X,z:Z,idx,w,n,grid,prev,cost,seen}=net,id=++net.pass;
  function closest(px,pz){
@@ -144,7 +148,7 @@ function walkingRoute(x,z){
    if(m<(.4*r+.19)**2)break
   }return best
  }
- let start=closest(player.x,player.z),end=closest(x,z);
+ let start=closest(origin.x,origin.z),end=closest(x,z);
  if(start<0||end<0)return [[x,z]];
  let heap=[],eX=X(end),eZ=Z(end);
  function push(i,g,parent){
@@ -166,7 +170,7 @@ function walkingRoute(x,z){
    let g=cost[a]+(diag?1.414:1);if(seen[b]!==id||cost[b]>g)push(b,g,a)
   }
  }
- let pts=[],from=[player.x,player.z],route=[];
+ let pts=[],from=[origin.x,origin.z],route=[];
  for(let i=end;i!==start;i=prev[i])pts.push([X(i),Z(i)]);
  pts.reverse();
  for(let j=0;j<pts.length;){
@@ -177,4 +181,5 @@ function walkingRoute(x,z){
  }
  return route.length?route:[[X(end),Z(end)]]
 }
+
 

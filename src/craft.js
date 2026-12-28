@@ -2,7 +2,7 @@
 function artisanRoom(x,z){return town.kyo?x>34&&x<42&&z>43&&z<51:x> -65&&x< -47&&z>9&&z<19}
 function needWalk(){
  let t=town,{x,z}=player;
- return t.event||t.shot||t.food||t.seat||t.room>=0||artisanRoom(x,z)||(t.kyo&&(x>.53&&(z>77||z>22&&z<32)||x< -5&&x>-13&&abs(z-102)<1.24))
+ return t.event||t.shot||t.food||t.seat||t.room>=0||(!t.kyo&&coveredWest(x,z)&&x< -85&&z<35)||artisanRoom(x,z)||(t.kyo&&(x>.53&&(z>77&&z<155||z>22&&z<32)||x< -5&&x>-13&&abs(z-102)<1.24))
 }
 function switchRide(on){
  let t=town;if(on&&needWalk()){notifyUser('到街道上再出发吧');return}

@@ -134,7 +134,7 @@ function trailKey(e,k){
  if(modal==='townPage'&&town.page==='challenge'&&puzzleKey(e,k))return true;
  if(k==='KeyC'&&!modal&&!town.event&&!town.shot&&!town.food){if(!e.repeat)switchRide(!town.mount);return true}
  if(k==='KeyN'&&(!modal||modal==='townPage')){
-  if(!e.repeat&&!town.event&&!town.food){if(town.shot)cancelPlate();modal?closeModal():trailBook()}
+  if(!e.repeat&&!town.event&&!town.food&&!town.ride){if(town.shot)cancelPlate();modal?closeModal():trailBook()}
   return true
  }
  if(!modal&&!town.event&&town.shot&&(k==='KeyQ'||k==='KeyP')){
@@ -153,7 +153,7 @@ function trailHUD(){
  }
  if(activity)return;
  if(shot){
-  let [x,z,n,tx,ty,tz,desc]=a.shots[shot.i],dx=tx-player.x,dz=tz-player.z;
+  let [x,z,n,tx,ty,tz,desc]=shot.memory?[...shot.memory.loc,...shot.memory.test]:a.shots[shot.i],dx=tx-player.x,dz=tz-player.z;
   let ax=wrap(atan2(dx,dz)-player.yaw),ay=atan2(ty-camera.position.y,hypot(dx,dz))-player.pitch;
   let d=hypot(x-player.x,z-player.z);
   shot.ready=d<3.4&&abs(ax)<.2&&abs(ay)<.199;
@@ -184,6 +184,9 @@ function capturePlate(){
  let c=document.createElement('canvas');c.width=480;c.height=288;
  let ctx=c.getContext('2d'),scale=max(c.width/viewW,c.height/viewH);
  ctx.drawImage(world,(c.width-scale*viewW)/2,(c.height-scale*viewH)/2,viewW*scale,viewH*scale);
+ if(s.memory){
+  let a=s.memory;voyage().photos[a.i+'-'+a.j]=c.toDataURL('image/jpeg',.81);cancelPlate();filteredNoise(.16,.17,1350);finishScene(a);return
+ }
  let h=journal(),fresh=!h.plates[s.i];h.plates[s.i]=c.toDataURL('image/jpeg',.82);cancelPlate();
  $('#flash').style.opacity=.8;setTimeout(()=>$('#flash').style.opacity=0,87);filteredNoise(.16,.17,1350);
  credits(fresh?360:0);
@@ -222,9 +225,9 @@ function followTrail(j){
 }
 function mapGroups(){
  let a=folio(),t=town;
- let old=t.kyo?kDest:shops.map(q=>[q.x+q.s*.77,q.z,q.name]).concat([[-18.1,16.5,'小樽站'],[-1.5,40.78,'钟楼邮筒'],[-15,31.32,'雪灯小径'],[16.91,-15.89,'渔火夜市'],[-4,-27,'南港栈桥'],[-10,-21.05,'海上烟花'],[-5.62,-12.63,'星树'],[-5.16,-29.83,'钓点'],[-2.84,-26.26,'游船'],[-9.15,-10.39,'足汤']]);
+ let old=t.kyo?kDest:shops.map(q=>[q.x+q.s*.77,q.z,q.name]).concat([[-18.1,16.5,'车站问讯处'],[-1.5,40.78,'钟楼邮筒'],[-15,31.32,'雪灯小径'],[16.91,-15.89,'渔火夜市'],[-4,-27,'南港栈桥'],[-10,-21.05,'海上烟花'],[-5.62,-12.63,'星树'],[-5.16,-29.83,'钓点'],[-2.84,-26.26,'游船'],[-9.15,-10.39,'足汤']]);
  let news=t.kyo?[[10,61,'清水坂'],[10,86,'仁王门'],[8,119,'三重塔'],[22,105,'清水舞台'],[44,92,'山腹回廊'],[35,94,'音羽之泷'],[46,124,'奥之院'],[-8.6,102,'鸭川飞石'],[-15,72,'白川朱桥'],[-34,89,'石庭'],[-34,130,'嵯峨野'],[44,11,'东山小路']]:[[-52,0,'蒸汽钟'],[-56,7,'童话十字路口'],[-32,16,'旧手宫线'],[-32,56,'色内站迹'],[.3,55,'运河石仓'],[8,93,'北运河'],[-14,104,'运河公园'],[-15,124,'旧日本邮船'],[21,111,'北滨码头'],[8,143,'港口栈桥'],[-51.2,138,'手宫街巷']];
- news.push(t.kyo?[38,45.99,'染物工房']:[-56,12.68,'八音盒工房']);return [news,old,a.people.map(([x,z,n,r])=>[x,z,n+' · '+r]),a.puzzles.concat(a.shots)]
+ news.push(t.kyo?[38,45.99,'染物工房']:[-56,12.68,'八音盒工房']);return [news,old,a.people.map(([x,z,n,r])=>[x,z,n+' · '+r]),a.puzzles.concat(a.shots),t.kyo?springSites:westSites.concat(capeSites)]
 }
 function wideMap(tab=town.mapTab??0){
  let t=town,a=folio(),[l,r,f,b]=t.bounds,w=r-l,H=b-f,A=mapGroups()[tab],c=a.color;
@@ -234,13 +237,23 @@ function wideMap(tab=town.mapTab??0){
  function rect(x0,x1,z0,z1,fill){svg+='<rect x="'+u(x0)+'" y="'+y(z1)+'" width="'+max(1,(x1-x0)*3)+'" height="'+max(1,(z1-z0)*3)+'" fill="'+fill+'"/>'}
  for(let [a,d,m,n] of t.blocks)if((d-a)*(n-m)>2)rect(max(l,a),min(r,d),max(f,m),min(b,n),'#d3c2a9');
  if(t.kyo){
-  rect(-13,-5,f,b,'#87bfc3');for(let h of [-5.8,20,37,72,102,136])rect(-13,-5,h-1.41,h+1.41,'#bc7957');
+  rect(-13,-5,f,b,'#87bfc3');for(let h of [-5.8,20,37,72,102,136,187,238])rect(-13,-5,h-1.41,h+1.41,'#bc7957');
   for(let x of [10,46])for(let j=0;j<17;j++)rect(x-4,x+4,78+2*j,78+2*j+1,'#c4ac8c');
-  rect(14,35,103,112,'#da9867')
+  rect(14,35,103,112,'#da9867');for(let x of [22,28])rect(x-1.7,x+1.7,174,230,'#cd5834');rect(2,55,229,232,'#bfad7c')
  }else{
-  rect(l,r,f,-22.9,'#87bfc3');rect(-6.8,-1.2,f,-22.9,'#bb9267');rect(3.2,13.2,-22.9,86,'#87bfc3');rect(-1.8,18.2,86,b,'#87bfc3');
+  rect(l,r,f,-22.9,'#87bfc3');rect(-6.8,-1.2,f,-22.9,'#bb9267');rect(3.2,13.2,-22.9,86,'#87bfc3');rect(-1.8,18.2,86,151,'#87bfc3');rect(-68,r,151,b,'#87bfc3');rect(-68,-2,151,201,'#fcf5df');rect(-39,-32,201,218,'#bb9267');rect(-51,-16,218,245,'#fcf5df');rect(l,-68,151,b,'#ddd5bf');
   for(let h of [-16,0,20,40,93,143])rect(h>80?-1.8:3.2,h>80?18.2:13.2,h-1.67,h+1.67,'#b68c68');
-  for(let x of [-33,-32])rect(x,x+.47,-22,b,'#827868')
+  rect(-96,-93,-22,73,'#70737a');rect(-76,-70,-20,150,'#c7ced0');rect(-209,-186,-22,150,'#c9dcd0');for(let x of [-33,-32])rect(x,x+.47,-22,151,'#827868')
+ }
+ if(!t.kyo){
+  svg+='<g pointer-events="none" fill="#5c786e" opacity=".62" text-anchor="middle" font-family="serif" font-size="20">';
+  for(let j=0;j<3;j++)for(let h=0;h<8;h++){
+   let x=43+h*50+sin(7*h+4*j)*12,z=51+j*94+16*cos(h*3+4*j);
+   svg+='<path d="M'+x+' '+z+' l-9 18 h5 l-8 12 h24 l-8 -12 h5 Z" opacity=".34"/>'
+  }
+  svg+='<text x="221" y="122" letter-spacing="7">天 狗 山</text><text x="221" y="202" font-size="14" letter-spacing="5">O T A R U</text></g>';
+  for(let [x,z,text] of [[-199,55,'展望台'],[-131,96,'船见坂'],[-156,37,'缆车'],[-83,85,'稻穗'],[-29,152,'手宫'],[17,192,'祝津'],[-58,18,'堺町']])svg+='<text pointer-events="none" x="'+u(x)+'" y="'+y(z)+'" text-anchor="middle" fill="#665541" font-size="16" stroke="#fff4e3" stroke-width="3.4" paint-order="stroke">'+text+'</text>';
+  for(let j=0;j<6;j++)svg+='<path pointer-events="none" d="M'+u(2+sin(j)*7)+' '+y(205+6*j)+'q6 5 12 0t12 0t12 0t12 0" stroke="#edf8f5" stroke-width="2" opacity=".62" fill="none"/>';
  }
  if(t.aim){
   let path=[[player.x,player.z],...walkingRoute(t.aim.x,t.aim.z)];
@@ -249,10 +262,12 @@ function wideMap(tab=town.mapTab??0){
  for(let [i,[x,z,n]] of A.entries()){
   let X=u(x),Y=y(z),dx=tab===1?(i%2?-24:24):0,dy=tab===1&&i>9?(i%2?-8:9):0;
   if(tab===1&&x<0&&t.kyo)dx=-18;
+  if(tab===4&&t.kyo&&(i===1||i===2))dx=i===1?-12:12;
+  if(tab===4&&!t.kyo&&i<3){dx=[17,0,-16][i];dy=[11,-17,10][i]}
   svg+='<g data-point="'+i+'" transform="translate('+X+' '+Y+')"><title>'+n+'</title><path d="M0 0l'+dx+' '+dy+'" stroke="'+c+'" stroke-width="1.5"/><circle r="2.6" fill="'+c+'"/><circle cx="'+dx+'" cy="'+dy+'" r="10" fill="'+c+'" stroke="#fff7eb" stroke-width="1.6"/><text x="'+dx+'" y="'+(dy+4)+'" fill="white" font-size="11">'+(i+1)+'</text></g>'
  }
  svg+='<g pointer-events="none" transform="translate('+u(player.x)+' '+y(player.z)+') rotate('+player.yaw*180/PI+')"><circle r="10" fill="#ffffffbd"/><path d="M0 -12L8 8L0 4L-8 8Z" fill="#1266cd" stroke="white"/></g><text x="'+(W-9)+'" y="14" font-size="11">N</text></svg>';
- let nav='<div class="mapTabs">'+['新区','老街','街坊','挑战'].map((s,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'sel':'')+'">'+s+'</button>').join('')+'</div>';
+ let nav='<div class="mapTabs">'+[t.kyo?'新区':'港区','老街','街坊','挑战',t.kyo?'稻荷·梅庭':'山手·海岸'].map((s,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'sel':'')+'">'+s+'</button>').join('')+'</div>';
  let go=i=>{if(tab===3)followTrail(i+3);else guideTo(...A[i].slice(0,3))};
  let actions=A.map(([x,z,n],i)=>['<b>'+(i+1)+'</b>　'+n,()=>go(i)]);
  actions.push(['街坊手帖',trailBook],[t.aim?'取消导航':'继续散步',()=>{t.aim=null;closeModal()}]);

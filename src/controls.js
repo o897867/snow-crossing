@@ -14,7 +14,7 @@ function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();el
 let lookUntil=0,lastSave=0,lockRequested=false;
 function tick(ms){
  let dt=clamp((ms-frameTime)*.001,0,.09);frameTime=ms;
- if(!document.hidden&&!busy){
+ if(!document.hidden&&!busy&&!lockBlocked){
  clock+=dt;
  if(playing&&!modal){
  if(town)townFrame(dt);else if(flow.mode==='ride')frameRide(dt);else stepFrame(dt);
@@ -24,6 +24,7 @@ function tick(ms){
  requestAnimationFrame(tick)
 }
 function options(){
+ refreshVault();
  if(town?.shot)cancelPlate();
  $('#pauseTitle').textContent=playing?'旅途暂停':'游戏设置';
  $('#restart').textContent=town?.kyo?'回到东山入口':town?'回到运河桥头':'从本站起点出发';$('#goBack').textContent=town?'继续漫游':playing?'继续旅程':'回到标题';
@@ -40,29 +41,63 @@ function options(){
 function updateLabel(){
  $('#field').textContent=opt.fov+'°';$('#sens').textContent=opt.sensitivity.toFixed(1)+'×';$('#loud').textContent=round(opt.volume*100)+'%'
 }
-let manualCursor=false,lockPending=false,freeLook=false,lockedBefore=false;
-function captureFPS(){
- if(matchMedia('(pointer:coarse)').matches||manualCursor||lockPending||document.pointerLockElement===world)return;
- const fallback=()=>{lockPending=false;freeLook=true;document.body.classList.add('fps');if(playing&&!busy&&!modal)notifyUser('鼠标移出窗口时，可用方向键继续转头',2000)};
- if(!world.requestPointerLock)return fallback();
- lockPending=true;freeLook=false;
- try{world.requestPointerLock()?.catch(fallback)}catch{fallback()}
+let manualCursor=false,lockPending=false,lockedBefore=false,lockWanted=false,lockAttempt=0,lockBlocked=false;
+const mouseGate=$('#mouseGate'),hasMouse=()=>!matchMedia('(pointer:coarse)').matches||matchMedia('(any-pointer:fine)').matches;
+const lockHelp=mouseGate.querySelector('p').textContent;
+function lockFailed(id,reason){
+
+ if(id!==lockAttempt||!lockWanted||document.pointerLockElement===world)return;
+ mouseGate.querySelector('p').textContent=/too many|frequen/i.test(reason?.message||'')?'刚刚锁定鼠标的次数较多，浏览器暂时限制了重试。请稍等一会儿再点击锁定，或先用键盘继续。':lockHelp;
+ lockPending=false;lockedBefore=false;lockBlocked=true;pointer=null;
+ stopInputs();document.body.classList.remove('fps');mouseGate.hidden=false;
 }
+function captureFPS(){
+ if(!hasMouse()||manualCursor||lockPending||document.pointerLockElement===world)return;
+ let id=++lockAttempt;lockPending=lockWanted=true;lockBlocked=false;mouseGate.hidden=true;pointer=null;
+ if(!world.requestPointerLock)return lockFailed(id);
+ try{
+  let answer=world.requestPointerLock();
+  answer?.then(()=>{
+   if(id===lockAttempt&&lockWanted&&document.pointerLockElement===world){
+    lockedBefore=true;lockPending=lockBlocked=false;mouseGate.hidden=true;document.body.classList.add('fps')
+   }
+  },e=>lockFailed(id,e))
+ }catch(e){lockFailed(id,e)}
+ setTimeout(()=>{if(lockPending)lockFailed(id)},1250)
+}
+document.addEventListener('pointerlockerror',()=>{if(lockPending)lockFailed(lockAttempt)});
 document.addEventListener('pointerlockchange',()=>{
- let locked=document.pointerLockElement===world;
- lockPending=freeLook=false;pointer=null;document.body.classList.toggle('fps',locked);
- if(!locked&&lockedBefore&&playing&&!busy&&!manualCursor&&!modal&&!inFilm())options();
- lockedBefore=locked;
+ let locked=document.pointerLockElement===world,was=lockedBefore;
+ if(locked&&(!lockWanted||modal||manualCursor)){document.exitPointerLock();return}
+ pointer=null;lockedBefore=locked;document.body.classList.toggle('fps',locked);
+ if(locked){mouseGate.hidden=true;lockBlocked=lockPending=false;return}
+ if(!was&&lockWanted&&!manualCursor&&lockPending){
+  // A browser can unlock again before the original pointerlockchange is dispatched.
+  const id=lockAttempt;
+  setTimeout(()=>{
+   if(id===lockAttempt&&lockWanted&&!manualCursor&&!document.pointerLockElement&&!modal&&!lockBlocked){
+    stopInputs();if(playing&&!busy&&!inFilm())options();else lockFailed(id)
+   }
+  },180)
+ }
+ if(was&&lockWanted&&!manualCursor){
+  stopInputs();lockPending=false;
+  if(playing&&!busy&&!modal&&!inFilm())options();else if(!modal)lockFailed(lockAttempt)
+ }
 });
 function releaseMouse(){
- lockedBefore=false;freeLook=false;document.body.classList.remove('fps');
- if(document.pointerLockElement)document.exitPointerLock();
+ ++lockAttempt;lockPending=lockWanted=lockBlocked=lockedBefore=false;mouseGate.hidden=true;pointer=null;
+ document.body.classList.remove('fps');
+ if(document.pointerLockElement===world)document.exitPointerLock();
  holdingFocus=false;$('#visor').hidden=true
 }
 function cameraMouse(){
- manualCursor=!!document.pointerLockElement||freeLook;
+ manualCursor=document.pointerLockElement===world;
  if(manualCursor){releaseMouse();notifyUser('鼠标已释放　·　按 L 重新锁定')}else captureFPS()
 }
+$('#retryLock').onclick=()=>{manualCursor=false;captureFPS()};
+$('#keyOnly').onclick=()=>{manualCursor=true;releaseMouse();notifyUser('方向键转向　R / X 抬头低头　L 重新锁定',3600)};
+$('#gatePause').onclick=()=>{releaseMouse();options()};
 function skipShot(){
  if(!inFilm()||busy)return;
  flow.skip()
@@ -89,6 +124,7 @@ addEventListener('blur',pauseForFocus);addEventListener('pagehide',checkpoint);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForFocus();if(!audio)return;if(document.hidden)audio.suspend();else if(enabled)audio.resume()});
 addEventListener('keydown',e=>{
  let k=e.code;if(busy||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(lockBlocked){if(!e.repeat&&['KeyL','Enter'].includes(k))$('#retryLock').click();else if(k==='Escape')$('#gatePause').click();e.preventDefault();return}
  if(town&&townKey(e,k))return;
  if(inFilm()){
  if(e.repeat)return;
@@ -145,18 +181,19 @@ function tapWorld(e){
 }
 world.oncontextmenu=e=>e.preventDefault();
 world.onpointerdown=e=>{
- if(busy||modal||!playing||pointer)return;
- if(e.pointerType==='mouse'&&!document.pointerLockElement&&!manualCursor&&!freeLook){captureFPS();return}
+ if(busy||modal||!playing||pointer||lockBlocked)return;
+ if(e.pointerType==='mouse'&&!document.pointerLockElement&&!manualCursor){captureFPS();return}
  if(inFilm()){skipShot();return}
  if(e.button===2){holdingFocus=true;$('#visor').hidden=false;return}
- if(!document.pointerLockElement&&!freeLook)world.setPointerCapture(e.pointerId);
+ if(!document.pointerLockElement)world.setPointerCapture(e.pointerId);
  pointer={x:e.clientX,y:e.clientY,id:e.pointerId,moved:0}
 };
 world.onpointermove=e=>{
  if(!playing||busy||modal||inFilm())return;
- if((document.pointerLockElement===world||freeLook)&&e.pointerType==='mouse'){lens.look(e.movementX*.0023,-e.movementY*.0023);return}
+ if((document.pointerLockElement===world)&&e.pointerType==='mouse'){lens.look(e.movementX*.0023,-e.movementY*.0023);return}
  if(!pointer||pointer.id!==e.pointerId)return;
  let dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer.moved+=hypot(dx,dy);pointer.x=e.clientX;pointer.y=e.clientY;
+ if(e.pointerType==='mouse')return;
  let scale=2.15/min(870,innerHeight);
  lens.look(dx*scale,-dy*scale)
 };
