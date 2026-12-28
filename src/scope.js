@@ -29,7 +29,7 @@ function nearRiver(){
 }
 function finishWorld(){
  const t=town;
- if(!t.kyo)canalTraffic();
+ if(t.kyo)springCurrent();else canalTraffic();
  t.walkers.sort((a,b)=>a.id-b.id);t.cull=scene.children.filter(o=>o.material?.map&&!o.isPoints&&!o.parent?.userData.dynamic&&(o.isSprite||o.material.side===T.DoubleSide)&&!o.userData.keep&&o.position.length()>1&&o.position.y<19&&!t.smudges.some(s=>s.mesh===o)).map(o=>[o,o.position.x,-o.position.z,o.isSprite?37:52]);
  // Re-position a legacy save only when a new building occupies it.
  let {x,z}=player;

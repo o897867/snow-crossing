@@ -124,11 +124,11 @@ function smallWeather(){
  }
  let g=new T.BufferGeometry();
  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('drift',new T.BufferAttribute(phase,3));
- let data={clock:uniforms.tm,height:uniforms.res,night:uniforms.nightMix,foot:uniforms.treadL,wet:uniforms.drizzle,spring:{value:+k},snow:{value:0}};
+ let data={fowl:uniforms.fowl,clock:uniforms.tm,height:uniforms.res,night:uniforms.nightMix,foot:uniforms.treadL,wet:uniforms.drizzle,spring:{value:+k},snow:{value:0}};
  let m=new T.ShaderMaterial({uniforms:data,
  vertexShader:`
  attribute vec3 drift;varying float fade,tilt,spin,hue;uniform vec2 height;
- uniform float clock,night,wet,spring,snow;uniform vec3 foot;
+ uniform vec4 fowl[2];uniform float clock,night,wet,spring,snow;uniform vec3 foot;
  void main(){
    vec3 p=position;
    float seed=drift.x,theta=drift.y*6.283;
@@ -147,6 +147,10 @@ function smallWeather(){
     p.x+=.283*wave;p.y+=.021*sin(clock*1.87+p.x);
     p.z=-(44.+mod(-p.z-44.+clock*(.233+.124*seed),103.));
     p.z+=.206*sin(theta+.34*clock);
+    for(int j=0;j<2;j++){
+     vec2 away=p.xz-fowl[j].xy*vec2(1.,-1.);
+     p.xz+=normalize(away+vec2(.001))*.38*(1.-smoothstep(.0,1.08,length(away)));
+    }
    }else{
     vec2 d=p.xz-foot.xz;
     float impact=(1.-smoothstep(.02,.676,length(d)))*step(abs(foot.y-p.y),.16);
