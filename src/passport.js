@@ -73,7 +73,7 @@ function photoStamp(source){
  let cp=v(x,y,z).project(camera);
  if(c>score&&abs(cp.x)<.627&&abs(cp.y)<.714&&d<(i===0?37:i===3?19:44)&&cp.z<1){
  let area=new T.Raycaster(camera.position.clone(),delta.normalize(),.38,d-(i===0?3.3:i===3?1.62:2.4));
- let obstacle=area.intersectObject(t.staticTown,false).length;
+ let obstacle=area.intersectObjects(t.statics,false).length;
  if(obstacle>0)continue;target=i;score=c
  }}
  if(target==null)return false;
@@ -119,27 +119,6 @@ function passbook(){
  $$('.stampRows button').forEach((b,i)=>b.onclick=()=>{let [n,s,x,z]=tasks[i];guideTo(x,z,n)})
 }
 $('#festivalBook').onclick=passbook;
-function townMap(){
- if(town.kyo)return kyotoMap();
- let h=save.harbor,points=shops.map((q,i)=>[q.x+q.s*.57,q.z,q.name,h.seen.includes(i)]).concat([[-18.1,16.5,'小樽站'],[-1.5,40.78,'钟楼邮筒'],[-15,31.32,'雪灯小径'],[16.91,-15.89,'渔火夜市'],[-4,-27,'南港栈桥'],[-10,-21.05,'海上烟花'],[-5.62,-12.63,'星树']]);
- let ux=x=>219+x*8.47,uy=z=>371-z*7.28;
- let svg='<svg viewBox="0 0 470 630" role="img" aria-label="小樽散步图"><rect width="470" height="630" fill="#ecdfc4"/><path d="M246 0H331V540H470V630H0V540H246Z" fill="#78a8b3"/><path d="M161 538V597H210V538" fill="#ac835b"/>';
- for(let z of bridges)svg+='<rect x="241" y="'+(uy(z)-13)+'" width="95" height="26" fill="'+(z===20?'#b84e33':'#b58b56')+'"/><text x="288" y="'+(uy(z)+5)+'" fill="white">'+(z===20?'朱桥':z===0?'浅草桥':z<0?'灯笼桥':'雪灯桥')+'</text>';
- for(let [x,z,n,seen] of points){
- let X=ux(x)+(x>-4&&x<-2?-32:x>19?32:n==='月汐旅馆'?-32:n==='雪灯小径'?-22:n==='南港栈桥'?-64:n==='海上烟花'?-38:0),Y=uy(z);
- svg+='<g data-point="'+n+'"><rect x="'+(X-38)+'" y="'+(Y-20)+'" width="76" height="40" rx="3" fill="'+(seen?'#367064':'#804b32')+'"/><text x="'+X+'" y="'+(Y+5)+'" font-size="'+(n.length>5?11.5:14)+'" fill="#fff3d3">'+n+'</text></g>'
- }
- svg+='<text x="396" y="37" fill="#2a4054">↑ 北</text><text x="287" y="157" fill="#32576e">运 河</text><text x="318" y="592" fill="#e8f7f8">南　港</text>';
- if(town.aim){
- let route=[[player.x,player.z],...walkingRoute(town.aim.x,town.aim.z)];
- svg+='<polyline points="'+route.map(([x,z])=>ux(x)+','+uy(z)).join(' ')+'" fill="none" stroke="#184e89" stroke-width="3" stroke-dasharray="4 3"/>'
- }
- for(let a of [...town.walkers,town.cat])svg+='<circle cx="'+ux(a.x)+'" cy="'+uy(a.z)+'" r="'+(a.id===0||a.cat?5:3)+'" fill="'+(a.cat?'#ff9d1c':a.id===0?'#c03925':'#ac8060')+'"/>';
- svg+='<g transform="translate('+ux(player.x)+' '+uy(player.z)+') rotate('+player.yaw*180/PI+')"><circle r="13" fill="white" opacity=".9"/><path d="M0 -12L8 8L0 4L-8 8Z" fill="#2252bc"/></g></svg>';
- let buttons=points.map(([x,z,name,seen])=>[name+(seen?'　✓':''),()=>guideTo(x,z,name)]);
- buttons.push([town.aim?'清除标记':'继续漫游',()=>{town.aim=null;closeModal()}],['雪灯祭札记',passbook]);
- panel('atlas','小樽散步图','OTARU　 /　 从钟楼到南港','蓝箭头是你，红点是凛，橙点是三花。选择目的地开始指路。',buttons,'<div class="atlasArt">'+svg+'</div>');
- $$('#townPage [data-point]').forEach((g,i)=>g.onclick=()=>buttons[i][1]())
-}
+function townMap(){return wideMap()}
 $('#atlas').onclick=townMap;
 $('#bag').onclick=townBag;

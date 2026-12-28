@@ -37,11 +37,11 @@ function kyotoFrame(dt,speaking){
  if(p.x<-15){filteredNoise(2.7,.131,2600,.36,.08,'bandpass',.34);if(rand()<.29)note(87,0,.024,1.65)}
  else if(abs(p.x+9)<7)filteredNoise(2.67,.144,753,-.27,.13,'bandpass',.41)
  }
- render3D(elapsed);if(!speaking)kyotoHud()
+ render3D(elapsed);if(!speaking){kyotoHud();trailHUD()}
 }
 function kyotoHud(){
  let t=town,p=player,h=t.f,f=kTimes[h.sun];
- let place=t.room>=0?kStores[t.room].name:p.x<-23.48?'朱门小径':p.x<-12.89?'岚山竹林':p.x<-5.04?(abs(p.z-20)<3?'渡月桥':'鸭川'):p.x<.6?'鸭川河畔':p.z>=30?(p.x<13?'东山五重塔':'八坂小社'):p.z>=18?'二年坂 · 三年坂':p.x>18?'锦市小巷':p.z>6?'祇园':'东山';
+ let place=district()||(t.room>=0?kStores[t.room].name:p.x<-23.48?'朱门小径':p.x<-12.89?'岚山竹林':p.x<-5.04?(abs(p.z-20)<3?'渡月桥':'鸭川'):p.x<.6?'鸭川河畔':p.z>=30?(p.x<13?'东山五重塔':'八坂小社'):p.z>=18?'二年坂 · 三年坂':p.x>18?'锦市小巷':p.z>6?'祇园':'东山');
  $('#meta').textContent='KYOTO　 /　 '+f[0]+'　·　'+f[1];
  if($('#place').textContent!==place)$('#place').textContent=place;
  let s=h.coins.toLocaleString('en-US')+' 円　 /　朱印 '+h.marks.length+'⁄8';
@@ -50,7 +50,7 @@ function kyotoHud(){
  let best=null,bestScore=-1;
  if(t.seat&&!t.food){best={name:'点餐或起身',act:()=>kStore(t.room)}}
  else if(!t.food)for(let a of t.spots){
- if(a.room!==t.room)continue;
+ if(a.room!==t.room||a.available&&!a.available())continue;
  let dx=a.x-p.x,dz=a.z-p.z,d=hypot(dx,dz),yaw=abs(wrap(atan2(dx,dz)-p.yaw)),dy=abs(atan2(a.y-1.6,d)-p.pitch);
  if(d>a.range||yaw>(d<.95?1.18:.826)||dy>1.25)continue;
  let v=3-yaw*1.86-dy*1.04-d*.291;if(v>bestScore){best=a;bestScore=v}
@@ -58,8 +58,8 @@ function kyotoHud(){
  t.target=best;
  $('#reticle').hidden=!!t.food;$('#reticle').classList.toggle('hit',!!best);
  let q=kStores.find(q=>abs(q.x-p.x)<3.2&&abs(q.z-p.z)<2.88);
- let msg=best||t.food?'':t.room>=0?'走近柜台，或看看架上的小物':q?'走进'+q.name:elapsed<12?'石阶尽头是五重塔　·　按 J 看集印册，按 M 看地图':'';
- hint('kyoto'+(best?.name||''),msg,best?[[best.name+'　 E',interact]]:[]);
+ let msg=best||t.food?'':t.room>=0?'走近柜台，或看看架上的小物':q?'走进'+q.name:elapsed<12?'越过五重塔，往清水寺　·　N 委托　M 地图':'';
+ if(!targetPlate(best))hint('kyoto'+(best?.name||''),msg,best?[[best.name+'　 E',interact]]:[]);
  let pin=$('#navPoint');pin.hidden=!t.aim;
  if(t.aim){
  let {x,z,name}=t.aim,[nx,nz,meters]=routeStep(t.aim),delta=wrap(atan2(nx-p.x,nz-p.z)-p.yaw);
@@ -94,24 +94,7 @@ function kyotoBook(bag=false){
  '<div class="stampRows">'+kMarks.map(([m,desc,n],i)=>'<button class="'+(h.marks.includes(i)?'sealedF':'')+'"><i>'+m+'</i><span>'+kDest[n][2]+'<small>'+desc+'</small></span></button>').join('')+'</div>');
  $$('.stampRows button').forEach((b,i)=>b.onclick=()=>goK(kMarks[i][2]))
 }
-function kyotoMap(){
- let ux=x=>230+7.37*x,uy=z=>466-8.55*z;
- let svg='<svg viewBox="0 0 442 578" role="img" aria-label="京都散步图"><rect width="442" height="578" fill="#efe1c6"/><rect width="132" height="578" fill="#c1c6a2"/><rect x="135" width="57" height="578" fill="#71a4ae"/><path d="M21 29H430V191H210V70H23Z" fill="#c8cba8"/>';
- for(let z of kBridges)svg+='<rect x="130" y="'+(uy(z)-12)+'" width="68" height="24" fill="#ac6745"/>';
- for(let x of [39,96,288])svg+='<path d="M'+x+' 94v442" stroke="#fff8e5" stroke-width="22"/>';
- for(let [i,[x,z,name]] of kDest.entries()){
- let w=[8,9].includes(i)?65:81;
- let X=ux(x)+([0,2].includes(i)?-30:[1,3].includes(i)?32:i===6?19:0),Y=uy(z);
- svg+='<g data-point="'+i+'"><rect x="'+(X-w/2)+'" y="'+(Y-17)+'" width="'+w+'" height="34" rx="3" fill="'+(i>6&&i<10?'#415d4d':'#784434')+'"/><text x="'+X+'" y="'+(Y+5)+'" font-size="13" fill="#fff2c9">'+name+'</text></g>'
- }
- if(town.aim){
- let route=[[player.x,player.z],...walkingRoute(town.aim.x,town.aim.z)];
- svg+='<polyline points="'+route.map(([x,z])=>ux(x)+','+uy(z)).join(' ')+'" fill="none" stroke="#184e89" stroke-width="3" stroke-dasharray="4 3"/>'
- }
- svg+='<g transform="translate('+ux(player.x)+' '+uy(player.z)+') rotate('+player.yaw*180/PI+')"><circle r="13" fill="white"/><path d="M0 -12L8 8L0 4L-8 8Z" fill="#1b5882"/></g></svg>';
- panel('atlas','京都散步图','KYOTO　 /　 东山与岚山','蓝箭头是你。地图按游玩的距离缩绘，选择去处即可指路。',kDest.map(([x,z,name],i)=>[name,()=>goK(i)]).concat([[town.aim?'清除标记':'继续漫游',()=>{town.aim=null;closeModal()}],['集印册',()=>kyotoBook()]]),'<div class="atlasArt">'+svg+'</div>');
- $$('#townPage [data-point]').forEach((g,i)=>g.onclick=()=>goK(i))
-}
+function kyotoMap(){return wideMap()}
 function kChat(i){
  let [name,role,,,,line,where]=kyotoLocals[i],h=town.f;
  if(!h.friends.includes(name)){h.friends.push(name);persist()}

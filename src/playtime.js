@@ -133,7 +133,7 @@ function actionFrame(dt,pause){
  a.needle=.5+.497*sin(a.age*(1.94+.252*a.hits));
  }}
  let shaping=a?.kind==='glass';
- if(shaping||f.lit&&f.lantern!=null&&!a&&!t.food&&!modal&&!holdingFocus){
+ if(shaping||!t.mount&&f.lit&&f.lantern!=null&&!a&&!t.food&&!modal&&!holdingFocus){
  let i=shaping?a.choice:f.lantern,g=t.lights[i],scale=shaping?1.29+a.hits*.436:1;
  g.visible=true;
  g.quaternion.copy(camera.quaternion);g.rotateY(elapsed*(shaping?1.3:.27));g.rotateZ(.064*cos(elapsed*1.35));

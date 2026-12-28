@@ -17,7 +17,7 @@ const kDest=[
  [6,1.2,'若竹茶寮'],[10.36,4,'花见版画铺'],[5.33,12.61,'祇园甘味屋'],[10.35,13.3,'风音工房'],[7.7,34.44,'东山五重塔'],[18.12,37.31,'八坂小社'],[-3.94,8.6,'鸭川放灯'],[-9,20,'渡月桥'],[-17.83,15.24,'岚山竹径'],[-25.5,28.31,'朱门小径'],[18.7,-6.5,'锦市小摊'],[4.53,-8.49,'京都站']
 ];
 const kBridges=[-5.8,20,37];
-function kHeight(x,z){return x<.61?0:clamp((z-23)/8)*3.2}
+function kHeight(x,z){return hillLevel(x,z)}
 function kInside(x,z){return kStores.findIndex(q=>(q.x-x)*q.s>0&&(q.x-x)*q.s<7&&abs(q.z-z)<4)}
 function launchKyoto(resume){
  destroy();locks=[];index=8;D={...days[8],name:'京都漫游',puzzle:'free'};
@@ -30,14 +30,14 @@ function launchKyoto(resume){
  scene=new T.Scene();P=skies[6].slice();P[4]='#394154';light=.85;night=false;snow=false;waterY=-.79;
  G=startBatch();objects={};texes=[];updates=[];seed=20370221;
  makeGlow();environment();uniforms.harbor.value=.25;uniforms.cut.value=uniforms.roof.value=0;iris(0);
- mountains();skyline();kGround();kStores.forEach(shopHouse);kStreetDetails();kTemple();kGrove();mesh(G);G=null;
+ mountains();kGround();kStores.forEach(shopHouse);kStreetDetails();kTemple();kGrove();splitTown();expandWorld();G=null;
  for(let [x,z] of locks)block(x,z,.189,.189);
  kStores.forEach((q,i)=>person(i+10,[[q.x-5.626*q.s,q.z]],i%2?'#efd69e':'#e9d6b3',q.col,q.s*PI/2));
  kyotoLocals.forEach(([name,role,a,b,path],i)=>person(i,path,a,b,0));
  person(16,[[19.85,-6.48]],'#ffe3b9','#ae412b',-PI/2);
- kFloat();skyFlock();bake();
+ kFloat();skyFlock();finishWorld();bake();
  document.body.classList.add('town','miyako');$('#journalTitle').textContent='集印册';
- $('#desktopHint').textContent='WASD 行走　Shift 快走　E 互动';$('#book').onclick=townMap;
+ $('#desktopHint').textContent='WASD 行走　C 单车　E 互动';$('#book').onclick=townMap;
  musTime=clock+.93;melody=0;uniforms.brush.value=styleMode===2?0:.292;
  kyotoFrame(0);[62,69,73,78].forEach((n,i)=>note(n,.208*i,.053,3.62))
 }
@@ -78,11 +78,11 @@ function kGround(){
  for(let j=0;j<9;j++){let x=-13.09+j*1.037;box(x,.494,h,.149,.988,.157,red);cyl(x,.996,h,.118,.033,.175,'#eca541',9)}
  }}
  for(let z of [-10,-1,11,16,24,31,42])for(let x of [-4.61,-13.44])lamp(x,0,z,false);
- for(let z of [-11.81,47.79])for(let [x,w] of [[-21.21,16.77],[9.94,30.17]]){
+ for(let z of [-11.81])for(let [x,w] of [[-21.21,16.77],[9.94,30.17]]){
  let y=kHeight(x,z);box(x,y+.74,z,w,.127,.12,inkWood);
  for(let k=0;k<w;k+=1.166){let xx=x-w/2+k;box(xx,kHeight(xx,z)+.42,z,.094,.846,.092,inkWood)}
  }
- for(let j=0;j<8;j++){let z=-9+j*7.6;house(24.85,z,-1,7.49,range(4.11,6.18),'inn',kHeight(24.85,z));block(24.66,z,.43,7.7)}
+ for(let j=0;j<8;j++){if([1,3,6].includes(j))continue;let z=-9+j*7.6;house(24.85,z,-1,7.49,range(4.11,6.18),'inn',kHeight(24.85,z));block(27.85,z,6.2,7.7)}
  for(let z of [-8,-2,6,14,25,33,41,49])for(let x of [-30.88,28.12])tree(x,kHeight(x,z),z,range(4,7))
 }
 function plum(x,y,z,h=4.6,bloom='#faabb0'){

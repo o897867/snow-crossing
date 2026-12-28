@@ -93,7 +93,7 @@ function canal(){
  }
  for(let j of [0,1]){
  let x=j?13.29:3.11,h=j?1:-1;
- for(let z=-22;z<=58;z++){
+ for(let z=-22;z<=48;z++){
  box(x,-.56,z,.38,1.123,.984,pick(['#556177','#4b4760','#62617a']));
  if(!bridges.some(b=>abs(b-z)<2.51)){box(x,.05,z,.4,.128,.99,P[4]);if(z%2===0)drift(x,.085,z,.33,.32,.49)}
  }
@@ -134,13 +134,13 @@ function townEdges(){
  pine(21.37,0,gap,3.66);drift(21.37,0,gap,.89,.83,1)
  }
  for(let i=0;i<8;i++){
- let z=-6+i*7.5;house(-20,z,1,7.45,range(4.6,7.2),i===3?'kura':'inn',0,['旅館','北海','書店','小樽駅','写真館','温泉','民宿','旅館'][i]);block(-22.6,z,5.8,7.46);
+ if(i===1||i===5)continue;let z=-6+i*7.5;house(-20,z,1,7.45,range(4.6,7.2),i===3?'kura':'inn',0,['旅館','北海','書店','小樽駅','写真館','温泉','民宿','旅館'][i]);block(-22.6,z,5.8,7.46);
  if(i!==3&&i!==6){pine(-18.6,0,z+2.61,range(3.7,6.2));block(-18.6,z+2.61,.89,.89)}
  }
  for(let [x,z] of [[-12,3],[-12,16],[-12,24],[-12,37],[-17,20],[-18,40],[-8,41],[-2,41],[17.8,-3],[17.8,42]]){
  lamp(x,0,z);drift(x,.01,z,.51,.3,.52)}
  for(let z of [2,18,22,38]){chainLight([-10,4.7,z],[-19.9,4.3,z],1.03,21)}
- for(let k of [1]){
+ for(let k of []){
  let z=45.85;
  for(let [a,b]of [[-20,3.2],[13.2,20]]){
  let w=b-a;
@@ -150,14 +150,14 @@ function townEdges(){
  if(rand()<.38)pine(x,0,z+2.1*k,range(2.8,7));drift(x,.03,z,.96,.53,.43)}
  }}
  
- skyLineSnow();
+ 
  for(let z of [-1.8,20,40.4])for(let x of [-6,-14]){
  box(x,.99,z,.12,1.98,.12,inkWood);
  for(let j=0;j<2;j++)sign(x,1.84-j*.4,z,1.68,.372,j?'← 小樽駅':'運 河 →',j?'#3d4a55':'#743e32','#ffeabe',0,false);
  block(x,z,.2,.24)
  }
  otaruTower(-1.5,44.7);snowFriend(-4,39.5);snowFriend(17.72,22.36);snowFriend(-13,9.15);
- train(0,3.77,52,true);
+ 
  let x=-18.82,z=16.5;
  box(x,1.83,z,.4,3.66,4.66,ironBlue);
  for(let j of [-1,1]){box(x+.23,1.4,z+j*.85,.074,2.8,1.64,inkWood);box(x+.29,1.67,z+j*.85,.06,1.43,1.42,'#ffbf6b');lantern(x+.68,2.46,z+j*2.32,'#ffb448',.76)}
@@ -192,8 +192,9 @@ function townWeather(){
  for(let i=0;i<n;i++){
  let j=i*3;
  p[j]+=dt*(.17+.26*sin(i+t*.73));p[j+2]+=dt*.17*cos(t+i);
- p[j+1]-=dt*(.51+.17*(i%5));if(p[j]>27)p[j]=-24;
- if(p[j+1]<.035||p[j+1]<3.75&&atShop(p[j],-p[j+2])>=0){p[j+1]=15;p[j]=range(-24,27);p[j+2]=range(-50,38)}
+ p[j+1]-=dt*(.51+.17*(i%5));if(abs(p[j]-player.x)>24)p[j]=player.x-23.9*Math.sign(p[j]-player.x);
+ if(abs(p[j+2]+player.z)>26)p[j+2]=-player.z-25.9*Math.sign(p[j+2]+player.z);
+ if(p[j+1]<.035||p[j+1]<3.75&&(atShop(p[j],-p[j+2])>=0||artisanRoom(p[j],-p[j+2]))){p[j+1]=15;p[j]=player.x+range(-24,24);p[j+2]=-player.z+range(-26,26)}
  }a.needsUpdate=true;m.material.opacity=.94*town.snowfall
  });
  let snowBits=Array.from({length:20},()=>separate(()=>rock(0,0,0,.027,.038,.029,'#fff4ca',5)));

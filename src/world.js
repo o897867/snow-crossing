@@ -13,7 +13,8 @@ function bake(){
  depthMaterial=new T.MeshBasicMaterial({side:T.DoubleSide});
  }
  let hidden=[];scene.traverse(o=>{if(o.visible&&(o.isSprite||o.isPoints||o===sky||o===sea||o.material?.transparent||o===crane||o.userData.dynamic||steps.some(s=>s.m===o)||folds.includes(o))){o.visible=false;hidden.push(o)}});
- lightCam.position.set(38,53,-42);lightCam.lookAt(0,0,-17);lightCam.updateMatrixWorld();
+ Object.assign(lightCam,{left:town?-104:-42,right:town?104:42,top:town?104:42,bottom:town?-104:-42,far:town?360:162});lightCam.updateProjectionMatrix();
+ if(town){lightCam.position.set(87,145,-120);lightCam.lookAt(-3,0,-62)}else{lightCam.position.set(38,53,-42);lightCam.lookAt(0,0,-17)}lightCam.updateMatrixWorld();
  uniforms.shadowVP.value=new T.Matrix4().multiplyMatrices(lightCam.projectionMatrix,lightCam.matrixWorldInverse);
  scene.overrideMaterial=depthMaterial;
  renderer.setRenderTarget(shadeMap);renderer.render(scene,lightCam);renderer.setRenderTarget(null);
@@ -128,7 +129,7 @@ function environment(){
   gl_FragColor=vec4(c,1.);
  }`,{side:T.BackSide,depthWrite:false}));
  sky.renderOrder=-4;scene.add(sky);
- sea=new T.Mesh(new T.PlaneGeometry(280,280),shader(worldV,`
+ sea=new T.Mesh(new T.PlaneGeometry(540,540),shader(worldV,`
  varying vec3 wp;
  void main(){
  vec2 uv=gl_FragCoord.xy/res;
@@ -227,14 +228,30 @@ function environment(){
    }
    c+=lampTint*max(0.,1.-length(wp-lampPos)/3.65)*.57;
   }
+  if(harbor>.1 && dist<45.){
+   vec3 normal=normalize(cross(dFdx(wp),dFdy(wp)));
+   vec2 uvW=abs(normal.y)>.6?wp.xz:vec2(wp.x+wp.z,wp.y);
+   float grit=noise(uvW*9.12)*.56+noise(uvW*32.)*.28+noise(uvW*2.14)*.16-.5;
+   c+=grit*.103*(1.-smoothstep(16.,45.,dist));
+   if(abs(normal.y)<.6 && wp.y>.25){
+     float patina=noise(uvW*vec2(4.5,.47));
+     c*=.924+.125*patina+.065*grit;
+     if(shade.r>shade.b*1.24 && shade.r<.64)c+=vec3(.075,.05,.018)*(noise(uvW*vec2(11.,92.))-.5);
+   }else if(abs(normal.y)>.88){
+     float wet=smoothstep(.41,.91,noise(wp.xz*vec2(.69,1.1))+.3*grit);
+     float reflection=pow(max(0.,dot(normalize(wp-eye)*vec3(1.,-1.,1.),dir)),20.);
+     c+=wet*(.045*hor+.42*reflection*sun)*min(1.,8./dist);
+   }
+  }
   float fog=1.-exp(-pow(max(0.,dist-3.)*fogD,1.6));
  gl_FragColor=vec4(mix(c,haze,fog*.96),1.);
  }`,{side:T.DoubleSide});
 }
 function render3D(t){
+ if(town?.tiles){updateChunks();drawRide()}
  uniforms.tm.value=t;uniforms.eye.value.copy(camera.position);sky.position.copy(camera.position);
  mirror.copy(camera);mirror.position.y=2*waterY-camera.position.y;mirror.rotation.set(-camera.rotation.x,camera.rotation.y,-camera.rotation.z,'YXZ');
- sea.visible=false;uniforms.flip.value=1;renderer.setRenderTarget(rt);renderer.render(scene,mirror);
+ if(!town||nearRiver()){sea.visible=false;uniforms.flip.value=1;renderer.setRenderTarget(rt);renderer.render(scene,mirror);}
  sea.visible=true;uniforms.flip.value=0;renderer.setRenderTarget(out);renderer.render(scene,camera);
  if(town?.hands?.children.length){
  renderer.autoClear=false;renderer.clearDepth();uniforms.held.value=1;

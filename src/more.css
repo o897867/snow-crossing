@@ -1,0 +1,69 @@
+#townPage.letters{width:min(868px,92vw);padding:28px 36px 33px}
+.leaves{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:11px 0}
+.leaves.plates{grid-template-columns:repeat(4,1fr);margin-bottom:18px}
+.leaves button{border:1px solid #cbba9e;border-radius:5px;display:flex;align-items:center;gap:11px;text-align:left;min-height:80px;padding:10px;background:#f4eddf}
+.leaves button:hover,.tube button:hover{background:#f5dcae}.leaves b{font-family:Georgia,serif;font-size:27px;color:#aa583d}.leaves .finished{background:#dfebdb;border-color:#7e9c80}.leaves .finished b{color:#2e6951}
+.leaves img{width:67px;height:49px;object-fit:cover;transform:rotate(-3deg);border:3px solid white;box-shadow:0 1px 5px #42403c38}
+.leaves span{font-size:14px;line-height:1.45;font-weight:bold}
+#townPage .leaves small{display:block;margin-top:4px;font-weight:400;letter-spacing:0;font-size:12px;color:#73614c}
+#trailStatus{position:absolute;top:calc(var(--space) + 108px);left:var(--space);font-size:13px;letter-spacing:.05em;text-shadow:0 1px 5px #160e26;background:#112a40a8;color:#fff2c5;padding:6px 13px;border-left:2px solid #ffcc79;pointer-events:none}
+#aimLens{position:absolute;inset:9%;border:1px solid #fff9;box-shadow:0 0 0 5000px #1e233669;pointer-events:none;z-index:5}
+#aimLens:before{content:'';position:absolute;inset:33%;border:2px solid #ffefc198}
+#aimLens.ready:before{border-color:#b5ffb3;box-shadow:0 0 20px #bcffac58}
+#aimLens i,#aimLens span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;top:4%;background:#132741b8;color:#ffecd4;padding:8px 14px;font:15px 'Microsoft YaHei'}
+#aimLens span{top:auto;bottom:5%}
+#aimLens button{pointer-events:auto;position:absolute;right:3%;bottom:16%;background:#a0482b;border-radius:22px;padding:11px 19px;color:white}
+#aimLens button:first-of-type{bottom:4%;background:#143044ad}
+.composing #bottom,.composing #townNav,.composing #navPoint,.composing #where,.composing #desktopHint{display:none}
+#townPage.wide{width:min(884px,92vw);grid-template-columns:1fr minmax(280px,44%);padding:22px 38px 26px}
+.wide .mapTabs{grid-column:1/-1;display:flex;gap:6px;margin-bottom:7px}
+.wide .mapTabs button{background:#e4d9c4;border-radius:3px;padding:6px 16px;font-size:14px}
+.wide .mapTabs .sel{color:#fff1da;background:#874227}
+.wide #answers kbd,.challenge #answers kbd{display:none}
+.wide .atlasArt{height:min(58vh,570px)}
+.wide #answers b{color:#a24d31;font-family:Georgia}
+.wide #answers button:hover b{color:white}
+.wide #answers button{padding:6px;font-size:13px;letter-spacing:.005em}
+#townPage.challenge{padding:24px 30px;width:min(627px,91vw)}
+.tube{display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(41vh,73vw,327px);margin:auto;gap:3px;position:relative}
+.tube:before,.tube:after{content:'▶';position:absolute;top:calc(50% / var(--n));transform:translateY(-50%);left:-24px;color:var(--on);font:20px Georgia}
+.tube:after{left:auto;top:auto;bottom:calc(50% / var(--n));transform:translateY(50%);right:-24px}
+.tube button{border-radius:5px;aspect-ratio:1;background:#dfd4be;color:#847d6e;position:relative}
+.tube .at{outline:2px solid #996846}
+.tube button svg{position:absolute;inset:0;width:100%;height:100%}
+.tube .live{color:var(--on);background:#fff6db}
+#trialLine{min-height:27px;font-size:14px;letter-spacing:.08em;color:#885034;margin:12px auto;text-align:center}
+.tune{display:flex;align-items:flex-start;justify-content:center;gap:10px}
+.tune button{padding-top:30px;width:14%;border-radius:31px 31px 8px 8px;background:linear-gradient(90deg,#86412b,#f1b957,#9c6740);box-shadow:inset 0 -8px 0 #552921;border:1px solid #94602c;font:24px Georgia;color:white;transition:filter .16s,transform .16s}
+.tune button.hit{filter:brightness(1.7);transform:translateY(7px)}
+.challenge canvas{touch-action:none;display:block;max-width:100%;max-height:42vh;margin:auto;border-radius:7px;cursor:crosshair}
+.town #townNav #trails{background:#1e514ccc}
+@media(max-width:790px),(max-height:590px){
+ #townPage.letters,#townPage.wide,#townPage.challenge{padding:17px 16px}
+ .leaves,.leaves.plates{grid-template-columns:repeat(2,1fr);gap:5px;margin:5px 0}
+ .leaves span{font-size:13px}.leaves b{font-size:17px}.leaves button{padding:6px;gap:5px}
+ .leaves img{width:42px;height:34px}
+ #trailStatus{top:99px;left:16px;font-size:11px;max-width:48%;padding:4px 8px}
+ #aimLens i,#aimLens span{font-size:12px;white-space:normal;text-align:center;width:max-content;max-width:75%}
+ .wide .atlasArt{height:39vh}.wide .mapTabs button{padding:6px 11px}
+ .wide #answers button{font-size:12px}
+}
+@media(max-width:550px){#townPage.wide{display:block}.town #townNav button{padding:6px 7px;font-size:11px}.town #townNav kbd{display:none}#aimLens span{bottom:27%}#aimLens button{padding:6px 13px}}
+@media(max-height:480px){#trailStatus{display:none}#townPage.challenge{padding:10px 23px}#sheet #townPage.challenge p{font-size:12px;margin:2px 0}#trialLine{margin:2px auto}.tune button{max-height:32vh}}
+#strip{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;background:#c4b496;padding:8px;margin-bottom:14px}
+#strip button{height:min(6vh,44px);display:grid;place-items:center;background:#f6ebce;border-radius:2px}
+#strip button:after{content:'';display:block;width:14px;height:14px;border:1px solid #aa9f84;border-radius:50%}
+#strip button.hole:after{background:#723523;border-color:#723523}
+#strip button.playing{background:#fab856}
+#swatch{height:116px;background-image:repeating-linear-gradient(90deg,transparent 0,transparent 19.5%,var(--paper) 19.5%,var(--paper) 20%);box-shadow:inset 0 -16px 0 #ffe8c62c}
+#townPage .dye{display:flex;align-items:center;gap:24px;margin:17px 0}
+.dye input{flex:1;accent-color:#a24d31}
+#trailStatus{cursor:pointer;pointer-events:auto}.sub{letter-spacing:.26em}.composing #toast{display:none}
+@media(max-width:650px){.town #townNav{bottom:8px}.town #trailStatus{top:88px}}
+
+@media(max-width:640px) and (min-height:481px){
+ #trailStatus{top:154px;max-width:87vw}#navPoint{top:max(192px,24%);max-width:97vw;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:375px){.town #townNav{right:5px}.town #townNav button{padding:5px;font-size:10px}.town #stick{left:10px;bottom:40px}}
+.wide svg{cursor:crosshair}
+

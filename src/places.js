@@ -1,10 +1,10 @@
 function mountains(){
  let snowcaps=snow||index===10;
  for(let j=0;j<3;j++){
- let radius=120-j*27,N=172-j*12;
+ let radius=town?218-j*15:120-j*27,N=172-j*12;
  let c=blend(P[2],lit(snow?'#405477':'#37595a'),.21+j*.26);
  function pt(i){let t=i*tau/N,ht=(.105+.042*cos(t*8+.6*j)+.025*sin(t*20-1.7*j)+.014*sin(t*39+j)+.02*cos(3*t)+.09*(index===3||index===4||index===2))*(1-.19*j);
- return [radius*sin(t),radius*ht,18+radius*cos(t)]}
+ return [radius*sin(t),radius*ht,town?59+radius*cos(t):18+radius*cos(t)]}
  for(let i=0;i<N;i++){let a=pt(i),b=pt(i+1),e=[a[0],-12,a[2]],f=[b[0],-12,b[2]];face(e,a,b,f,mul(c,range(.92,1.07)));
  if(snowcaps&&j<2){let color=blend(c,P[4],.32);tri(a,b,[a[0]*.968,min(a[1],b[1])-range(.3,4),18+(a[2]-18)*.968],color)}
  }

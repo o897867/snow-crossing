@@ -6,7 +6,7 @@ const locals=[
  ['直树','修表匠','#665387','#ffc265',[[-1.8,30],[-1,19.22],[-10.95,19.22],[-15.46,18],[-16.58,7],[-14.12,.59],[-4.11,.59],[-1.62,2.8]],'星钟堂的八音盒，是我跟弟弟轮流上发条的。','店里有一辆小火车。别急着买，先把它的曲子听完。'],
  ['雪枝','花店奶奶','#8b5472','#efb9a2',[[-14,26],[-15,29.2],[-16,24],[-15.7,14.7],[-14.8,6.4],[-14,1.5],[-12,-1],[-3,-.88],[.26,-.5],[-.4,1.44],[-14,1.12]],'从这边绕到店后，能看见朱红色的鸟居。那里的雪灯，据说会记得愿望。','年轻时我和先生总在后街见面。他来得早，就在雪里画一朵花。'],
  ['遥','咖啡师','#257975','#ffe4ae',[[18.21,31.37],[18.19,27.47],[17.3,21.37],[16.3,14.2],[18.01,9],[17.19,6.27],[16.5,10.21],[17,27.6]],'我休息的时候也会回灯船，要一杯热牛奶，坐到天黑。','咖啡馆靠窗放着一张小桌，在那儿可以望见河对岸。'],
- ['大地','巡桥员','#49757d','#cb4d31',[[11.81,40.52],[17.08,40.52],[16,33],[16.3,25.8],[16.82,20.18],[1.28,20.17],[.16,34.1],[.18,40.54]],'运河上有三座桥。你看中间这座，栏杆跟我围巾一个颜色。','我们每天把第一盏雪灯留给还没回家的人。'],
+ ['大地','巡桥员','#49757d','#cb4d31',[[11.81,40.52],[17.08,40.52],[16,33],[16.3,25.8],[16.82,20.18],[1.28,20.17],[.16,34.1],[.18,40.54]],'沿水走有好几座桥。你看这座，栏杆跟我围巾一个颜色。','我们每天把第一盏雪灯留给还没回家的人。'],
  ['葵','背包客','#dd7050','#fff2bd',[[-14.41,38.6],[-16.27,40.8],[-8.42,42.7],[-4.66,42],[-5.1,40.71],[-11.42,39.27]],'刚从车站过来，还是第一次看到这样安静的雪。','从店后那条路往南走，西边就是小樽站的灯笼。']
 ];
 function people(){
@@ -14,12 +14,12 @@ function people(){
  locals.forEach(([name,role,a,b,path],i)=>person(i,path,a,b,0));
  townCat()
 }
-function person(id,path,coat,scarf,angle){
+function person(id,path,coat,scarf,angle,job=null){
  let personal=town.kyo?kyotoLocals:locals;
- let indoor=id>=10,skin=['#ffc09a','#ec996b','#f5b57e','#ffcca5'][id%4],
+ let indoor=id>=10&&!job,skin=['#ffc09a','#ec996b','#f5b57e','#ffcca5'][id%4],
  hair=['#44292b','#392634','#6a3933','#3d2920','#cfc2b6','#492422'][id%6],
  root=nodeAt(scene),torso=nodeAt(root,0,.808),head=nodeAt(torso,0,.58),limbs=[],phase=id*4.7,skirt=[2,4,5,11,14,15].includes(id);
- root.userData.dynamic=true;root.scale.setScalar(indoor?1.04:[1.01,1.065,.974,1.05,.965,1.02,1.089,.96,1.097,.987][id]);
+ root.userData.dynamic=true;root.scale.setScalar(indoor?1.04:[1.01,1.065,.974,1.05,.965,1.02,1.089,.96,1.097,.987][id%10]);
  softDisc(root,1.24,.88,.74).position.y=indoor?.046:.032;
  separate(()=>{
  cyl(0,skirt?-.337:-.14,0,.309,.199,skirt?.785:.59,coat,12);cyl(0,.436,0,.192,.138,.071,coat);
@@ -63,18 +63,18 @@ function person(id,path,coat,scarf,angle){
  },leg);limbs.push({d,arm,leg})
  }
  let [x,z]=path[0],u=1,yaw=angle,wait=0,spd=0,last=0,hello=0;
- let a=indoor?null:spot(x,z,'交谈 · '+personal[id][0],()=>chat(id),2.87,1.45);
+ let a=job?spot(x,z,job.name,job.act,2.96,1.45):indoor?null:spot(x,z,'交谈 · '+personal[id][0],()=>chat(id),2.87,1.45);
  if(a){town.walkers.push(a);a.human=true;a.id=id}
  updates.push((t,dt)=>{
  let dist=hypot(player.x-x,player.z-z);
- let pause=!indoor&&(dist<1.42||dist<2.94&&town.target===a||wait>0);
+ let pause=!!job&&id<40||!indoor&&(dist<1.42||dist<2.94&&town.target===a||wait>0);
  if(hello<=0&&dist<2.14&&last>2.14){hello=2.48;if(!indoor)filteredNoise(.42,.036,570)}
  hello-=dt;last=dist;
  let target=angle;
  if(!indoor){
  let [tx,tz]=path[u],d=hypot(tx-x,tz-z);target=atan2(tx-x,tz-z);wait-=dt;
  let step=min(d,dt*(.73+(id%4)*.101));
- if(d<.1){u=(u+1)%path.length;if((u+id)%3===1)wait=1.1+id*.17}
+ if(d<.1){u=(u+1)%path.length;if((u+id)%3===1)wait=1.1+(id%10)*.17}
  else if(!pause){
  let nx=x+sin(target)*step,nz=z+cos(target)*step;
  if(!town.walkers.some(b=>b.id<id&&hypot(nx-b.x,nz-b.z)<.61)){x=nx;z=nz;phase+=step*5.58}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 小樽与京都</title><style>/*STYLE*/</style></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 街巷来信</title><style>/*STYLE*/</style></head>
 <body>
 <canvas id="world" aria-label="第一人称旅途"></canvas>
 <div id="cover">
@@ -6,7 +6,7 @@
 <div class="titleblock">
 <div class="eyebrow">北 海 道<span></span>关 西</div>
 <h1>雪渡<i>二月</i></h1>
-<div class="sub">小 樽　と　京 都</div>
+<div class="sub">小樽与京都　 /　 街巷来信</div>
 <nav>
 <button id="start"><b class="diamond"></b><span>漫游小樽</span><em>⟶</em></button>
 <button id="kyoto"><b class="diamond"></b><span>漫游京都</span></button>
@@ -18,7 +18,7 @@
 </div>
 <section id="game" hidden>
 <div id="hud"><div id="where"><small id="meta"></small><h2 id="place"></h2><span id="local"></span><button id="bells"></button></div>
-<aside id="townNav"><button id="festivalBook"><span id="journalTitle">雪灯祭</span> <kbd>J</kbd></button><button id="atlas">散步图 <kbd>M</kbd></button><button id="bag">旅行袋 <kbd>I</kbd></button></aside><div id="tide" hidden></div><div id="activity" hidden></div><button id="quitAct" hidden>结束　Q</button><div id="navPoint" hidden></div><div id="reticle"></div>
+<div id="trailStatus" hidden></div><div id="aimLens" hidden></div><aside id="townNav"><button id="trails">街坊 <kbd>N</kbd></button><button id="festivalBook"><span id="journalTitle">雪灯祭</span> <kbd>J</kbd></button><button id="atlas">散步图 <kbd>M</kbd></button><button id="bag">旅行袋 <kbd>I</kbd></button></aside><div id="tide" hidden></div><div id="activity" hidden></div><button id="quitAct" hidden>结束　Q</button><div id="navPoint" hidden></div><div id="reticle"></div>
 <div id="bottom"><span id="info"></span><div id="interaction"></div></div>
 <div class="bottomLeft">
 <button id="pauseGame" data-icon="pause" title="暂停 · Esc"></button><button id="view"><span data-icon="view"></span><span id="viewname"></span><kbd>C</kbd></button>
@@ -43,7 +43,7 @@
 <div id="sheet">
 <button class="close" data-icon="close" aria-label="关闭"></button>
 <div id="townPage" hidden></div><div id="options" hidden>
- <small>雪 渡　　/　　小 樽　と　京 都</small>
+ <small>雪 渡　　/　　小樽与京都　 /　 街巷来信</small>
  <h2 id="pauseTitle">游戏设置</h2>
  <div id="pad">
  <label>默认镜头<select id="camChoice"><option>第一人称</option><option>跟随旅人</option><option>俯瞰</option></select></label>
@@ -56,12 +56,12 @@
  <button class="solid" id="goBack">继续旅程</button>
 </div><div id="instructions" hidden>
 <small>雪 渡　 /　 旅 之 书</small>
-<h2>游玩方式</h2>
+<h2>游玩方式</h2><p>街巷来信　按 N 接送信、摄影或手艺委托，顺序自由。按 C 使用小樽雪橇或京都单车。W 加速，S 刹车，移动鼠标转向。进店前会自动停下。</p>
 <p>小樽雪灯祭　沿运河往南走，去码头钓鱼、坐船或逛夜市。靠近暖帘就能进店。按 J 查看活动、足迹和相册。</p>
 <p class="fine">京都漫游　沿石阶上东山，也可以过桥听竹声。在町屋里做抹茶、印明信片，在河畔放一盏灯。按 J 查看集印册。</p><div class="keylist">
 <div><b>W A S D</b>行走，按住 Shift 快走</div>
 <div><b>移动鼠标</b>转头，L 释放或锁定鼠标</div><div><b>E　/　左键</b>与眼前的人或物互动，右键拉近</div>
-<div><b>M　/　I</b>地图与指路 / 旅行袋和委托</div>
+<div><b>N　/　C</b>街坊手帖 / 上下车</div><div><b>M　/　I</b>地图与指路 / 旅行袋</div>
 <div><b>J　/　T</b>活动手册 / 切换时辰</div><div><b>G　/　Q</b>提灯或收起 / 结束当前活动</div><div><b>数字键</b>选择对话，E 确认，Esc 退出</div>
 <div><b>V　/　P</b>切换画风 / 保存眼前风景</div>
 <div><b>F　/　Esc</b>全屏 / 暂停与设置</div>

@@ -2,6 +2,7 @@ function switchStyle(){
  styleMode=(styleMode+1)%3;notifyUser(['随旅程切换','油画 · 笔触','清透 · 原景'][styleMode])
 }
 function takePhoto(){
+ if(town?.shot)return capturePlate();
  let c=document.createElement('canvas');c.width=viewW;c.height=viewH+round(viewW*.081);let ctx=c.getContext('2d');
  ctx.fillStyle='#fdf7e9';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage($('#world'),0,0);
  ctx.fillStyle='#2b3850';ctx.font='500 '+round(viewW*.028)+'px "Noto Serif SC",serif';ctx.fillText('雪渡　 /　'+D.name,viewW*.029,viewH+viewW*.052);
@@ -23,6 +24,7 @@ function tick(ms){
  requestAnimationFrame(tick)
 }
 function options(){
+ if(town?.shot)cancelPlate();
  $('#pauseTitle').textContent=playing?'旅途暂停':'游戏设置';
  $('#restart').textContent=town?.kyo?'回到东山入口':town?'回到运河桥头':'从本站起点出发';$('#goBack').textContent=town?'继续漫游':playing?'继续旅程':'回到标题';
  for(let k of ['quit','restart'])$('#'+k).hidden=!playing;
