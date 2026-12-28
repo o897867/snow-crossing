@@ -107,6 +107,29 @@ const surveyFinish=`
    vec4 m=scan(surfaceId<1.5?5.:4.,st,dFdx(st),dFdy(st));
    c=reliefLight(c,m,N,U,B,V,dir,.18+key,1.24,1.02,drizzle*.73);
   }
+  if(surfaceId>=3.5&&surfaceId<=8.5&&abs(surfaceId-7.)>.1){
+   bool post=surfaceId<4.5;
+   bool wood=surfaceId<5.5;
+   vec3 U=abs(N.x)>.66?vec3(0.,0.,1.):vec3(1.,0.,0.);
+   vec3 B=abs(N.y)>.68?vec3(0.,0.,-1.):vec3(0.,1.,0.);
+   if(!post&&wood){vec3 D=B;B=U;U=-D;}
+   vec2 st=vec2(dot(U,wp),-dot(B,wp))*(wood?vec2(.68,.41):vec2(.714));
+   float rain=drizzle*(.33+.52*smoothstep(.14,.72,noise(ground*.84)));
+   float id=wood?2.:surfaceId<6.5?6.:4.;
+   vec4 m=scan(id,st,dFdx(st),dFdy(st));
+   if(wood){
+    float age=smoothstep(.27,.777,noise(vec2(st.x*4.,st.y*.93))+.19*(1.-smoothstep(.0,.64,wp.y)));
+    c=mix(c,vec3(dot(c,vec3(.28,.56,.16)))*vec3(.927,.975,1.051),age*.38);
+    c*=1.-.15*age-.09*rain;
+   }
+   c=reliefLight(c,m,N,U,B,V,dir,.26+key,wood?2.12:1.54,wood?.873:1.051,rain);
+  }
+  if(surfaceId<.5&&abs(N.y)<.29&&shade.r>shade.b*1.24&&shade.r<.58&&shade.g<.44){
+   vec3 U=abs(N.x)>.66?vec3(0.,0.,1.):vec3(1.,0.,0.);
+   vec2 st=vec2(dot(U,wp),-wp.y)*vec2(.465,.6);
+   vec4 m=scan(3.,st,dFdx(st),dFdy(st));
+   c=reliefLight(c,m,N,U,vec3(0.,1.,0.),V,dir,.12+key,.626,.51,drizzle*.4);
+  }
   c=mix(old,c,fade);
  }
 `;

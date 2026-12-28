@@ -6,9 +6,10 @@ function backStreet(q,i,H){
  let front=ky?'#ac9070':stone?'#9d8872':'#734832';
  for(let d of [-1,1]){
   let t=d*4.044;
+  if(i%2===0||d===1)serviceBay(q,i,d);
   b(-3.499,.227,t,6.939,.424,.113,'#665c54');
   for(let y of [.499,2.755,3.137,H-.266])b(-3.471,y,t,7.007,.117,.127,beamC);
-  for(let k=0;k<=6;k++){
+  clad(stone?'tuff':'beam',()=>{for(let k=0;k<=6;k++){
    let u=-.1-k*1.134;
    b(u,(H-.33)*.5+.222,t,.104,H-.4,.143,stone?'#887568':dark);
    if(k===6)continue;
@@ -23,6 +24,7 @@ function backStreet(q,i,H){
     }
    }
   }
+  });
   // Eaves and a downspout that turns back towards the wall.
   let u=ky?-6.352:-.442;
   bar([u,.131,t+.076*d],[u,H-.282,t+.076*d],.042,metal,9);
@@ -47,7 +49,7 @@ function backStreet(q,i,H){
  for(let j=-4;j<=4;j++)b(-7.021,H*.5,j*.961,.12,H,.14,beamC);
  for(let y of [.311,.843,2.776,3.155,H-.19])b(-7.061,y,0,.166,.117,8.056,dark);
  b(-7.13,1.238,0,.141,2.459,1.513,dark);
- for(let k=0;k<10;k++)b(-7.218,1.252,-.61+.136*k,.061,2.275,.127,mul(beamC,.87+.22*sin(k+4.65)));
+ clad('cedar',()=>{for(let k=0;k<10;k++)b(-7.218,1.252,-.61+.136*k,.061,2.275,.127,mul(beamC,.87+.22*sin(k+4.65)))});
  for(let y of [.214,1.477,2.257])b(-7.271,y,0,.07,.069,1.364,dark);
  bar([-7.344,1.01,-.543],[-7.344,1.31,-.543],.028,'#b3a081');
  for(let k of [-1,1]){
