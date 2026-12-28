@@ -46,7 +46,7 @@ function mountShot(index){
  if(!t.kyo){
   if(index===1)t.trainShift=10.84-elapsed;
   if(index===4)t.launchOffset=-1.76-elapsed
- }else if(index===2)t.riverOffset=2.32-elapsed;
+ }else if(index===2)t.riverOffset=6.32-elapsed;
  $('#scenicTitle').getAnimations().forEach(a=>a.cancel());
  setReelPose(t,r)
 }
