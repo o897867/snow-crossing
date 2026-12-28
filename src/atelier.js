@@ -15,6 +15,7 @@ function figureSurface(){
   ${foundShade}
   ${streetBounce}
   ${complexion}
+  ${materialScan}
  void main(){
   if(flip>.5&&p.y<lake-.01)discard;
   if(flip>1.5&&p.y<(flip>2.5?3.254:.053))discard;
@@ -77,6 +78,17 @@ function figureSurface(){
     vec2 xy=vec2(local.x+.47*local.z+local.y*.15,local.y);
     vec4 g=texture2D(weave,xy*vec2(4.,5.6));
     c*=1.+(g.b-.5)*.334+(g.a-.5)*.11+(g.r-.5)*.21;
+    if(surveyOn>.5&&d<4.7){
+     // Keep the herringbone weave in each piece's local frame as joints turn.
+     vec2 grain=vec2(local.x+local.z*.793,local.y)*3.73;
+     vec4 m=scan(10.,grain,dFdx(grain),dFdy(grain));
+     vec3 H=normalize(key+look);
+     float lift=m.r*H.x+m.g*H.y;
+     float visibility=1.-smoothstep(1.6,4.7,d);
+     float fuzz=pow(1.-vn,2.74)*(.013+.031*soft);
+     c*=1.+visibility*(m.b*.937+lift*.331);
+     c+=visibility*fuzz*(.53+tint);
+    }
     if(type>4.5){
      float row=local.y*242.;
      float thread=local.x*430.+local.z*397.;
@@ -128,6 +140,12 @@ function tailoring(parent,work){
   patch(N,rows.length-1,(u,v,j)=>{
    let [y,a,b,z=0,x=0,g=1]=rows[j],t=u*tau;
    let fold=1+wave*(cos(7*t+y*4)+.48*sin(4*t-y*6));
+   if(K===0&&wave&&a>.038){
+    const pressure=sm((.27-abs(y+.109))/.164);
+    const crease=cos(79*y+1.83*sin(2*t)-.37*cos(5*t));
+    fold+=pressure*wave*(.83*crease+.42*sin(13*t+y*15));
+    g*=1.-pressure*(.037-.05*crease);
+   }
    return [x+sin(t)*a*fold,y,z+cos(t)*b*fold,mul(col,g*(1+.047*cos(t+1.2)))]
   },col,K,true)
  }

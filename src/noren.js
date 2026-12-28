@@ -29,23 +29,17 @@ function merchantCloth(q,i){
  });
  let material=shader(`
  varying vec2 uv0;varying vec3 wp;varying float gleam;
- uniform float tm,needlePush,gust;uniform vec3 needle;
+ uniform float tm;uniform vec3 needle;
  void main(){
   uv0=uv;vec3 p=position;
   float f=1.-uv.y;
   float a=uv.x*needle.z,k=floor(a);
   float phase=needle.y+k*.62;
   float ripple=sin(a*10.+f+phase*.277)*.018+.012*cos(a*21.-f*.7+tm);
-  float wind=.062*sin(2.26*tm+phase+f)+.038*sin(3.31*tm-2.7*a+f);
-  // Twist individual panels around the fixed rod. Shorten the projection
-  // as they lift so the free ends do not stretch during the gust.
-  float lift=f*f*gust*(.19+.076*sin(4.2*tm-3.6*a-3.3*f));
-  p.x+=lift;
-  p.y+=lift*lift*.94;
-  p.z+=lift*.23*sin(tm*3.3+k);
-  p.x+=needle.x*(ripple+.167*f*f*wind+f*(wind+needle.x*needlePush*max(0.,1.-abs(uv.x-.5)*1.83)));
-  p.y+=f*(.017*cos(k*15.)+.029*sin(phase+2.22*tm)+.15*abs(needlePush));
-  p.z+=f*(.013*cos(tm*1.102+phase));
+  // Gross movement comes from gravity and contact. These are the narrow folds.
+  p.x+=needle.x*ripple;
+  p.y+=f*.006*cos(k*15.);
+  p.z+=f*.011*cos(tm*1.102+phase);
   gleam=.89+.118*cos(a*10.+f+phase*.277)+.06*sin(a*21.-f*.7+tm)-.31*pow(uv.y,5.);
   wp=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`,`
@@ -55,7 +49,7 @@ function merchantCloth(q,i){
   c*=mix(vec3(1.1,1.026,.943),vec3(.962,.808,.733),nightMix);
   gl_FragColor=vec4(mix(c,haze,smoothstep(6.,65.,length(wp-eye))),1.);
  }`,{side:T.DoubleSide});
- let gust={value:0},needlePush={value:0};material.uniforms={...uniforms,gust,needlePush,cloth:{value:banner},needle:{value:xyz(s,z,n)}};
+ material.uniforms={...uniforms,cloth:{value:banner},needle:{value:xyz(s,z,n)}};
  let p=[],uv=[],ind=[];
  for(let k=0;k<n;k++)for(let j=0;j<=7;j++)for(let g=0;g<=13;g++){
   let u=(k+.018+g/13*.964)/n,v=j/7,o=p.length/3;
@@ -64,10 +58,7 @@ function merchantCloth(q,i){
  }
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ind);
  let m=new T.Mesh(g,material);m.userData.dynamic=true;scene.add(m);
- updates.push((t,dt)=>{
-  gust.value=streetGust(t,z);
-  let d=x-player.x;needlePush.value=lerp(needlePush.value,clamp((d+.487*s)*-1.34,-.29,.29)*sm((.94-abs(d+.487*s))/.48)*sm((1.05-abs(z-player.z))/.45),expEase(11,dt))
- });
+ drapePanels(m,q,W,H,n,top);
  beam([x+s*.487,top,z-W*.55],[x+s*.487,top,z+W*.55],.028,'#a37e54',9);
  for(let a of [-1,1])beam([x+s*.487,top,z+W*.492*a],[x+s*.487,2.925,z+W*.492*a],.011,'#65472b')
 }

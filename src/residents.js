@@ -96,10 +96,10 @@ function dressWalker(id,root,torso,head,coat,scarf,indoor,limbs){
   let arm=nodeAt(torso,d*(w-.012),.388),elbow=nodeAt(arm,0,-.284),leg=nodeAt(torso,d*.083,0),knee=nodeAt(leg,0,-.381),foot=nodeAt(knee,0,-.377);
   let glove=k||indoor?skin:blend(jacket,'#332935',.74),rad=f?.066:.074;
   tailoring(arm,({lathe})=>{
-   lathe([[-.31,rad-.013,.06],[-.274,rad,.069],[-.234,rad+.005,.075],[-.212,rad-.002,.071],[-.159,rad+.007,.078],[-.072,rad+.011,.082],[0,rad,.072],[.029,.05,.063],[.052,.011,.016]],jacket,robe?4:0,15,.031)
+   lathe([[-.31,rad-.013,.06],[-.274,rad,.069],[-.234,rad+.005,.075],[-.212,rad-.002,.071],[-.159,rad+.007,.078],[-.072,rad+.011,.082],[0,rad,.072],[.029,.05,.063],[.052,.011,.016]],jacket,robe?4:0,25,.031)
   });
   tailoring(elbow,({lathe,egg,cord})=>{
-   lathe([[-.244,.049,.046],[-.224,rad-.003,.061],[-.196,rad,.064],[-.186,rad-.004,.061],[-.15,rad+.003,.07],[-.087,rad+.006,.071],[-.06,rad-.002,.068],[-.048,rad+.004,.076],[.012,rad,.071],[.046,.05,.052],[.052,.018,.018]],jacket,robe?4:0,15,.036);
+   lathe([[-.244,.049,.046],[-.232,.058,.059],[-.224,rad-.003,.061],[-.196,rad,.064],[-.186,rad-.004,.061],[-.15,rad+.003,.07],[-.128,rad+.001,.071],[-.109,rad+.008,.075],[-.102,rad+.002,.069],[-.087,rad+.006,.071],[-.06,rad-.002,.068],[-.048,rad+.004,.076],[.012,rad,.071],[.046,.05,.052],[.052,.018,.018]],jacket,robe?4:0,24,.036);
    lathe([[-.257,.048,.046],[-.249,.062,.058],[-.224,.061,.063]],robe?trim:mul(jacket,.78),5,15);
    if(!robe){
     for(let n=0;n<2;n++)egg(d*(rad+.002),-.208+n*.023,.019,.005,.008,.008,'#9c754c',3,7);
@@ -157,8 +157,8 @@ function performWalker(t,dt,id,r,torso,head,limbs,phase,spd,hello,dist,indoor,um
  }
  hem.needsUpdate=true;
  let breeze=indoor?0:streetGust(t-.15,-torso.parent.position.z);
- if(r.pony){r.pony.rotation.x=-.209-.13*gait*sin(phase*2-.47);r.pony.rotation.z=.257*breeze+.11*sin(t*1.4)+.2*gait*s}
- if(r.scarf){r.scarf.rotation.x=.084+.081*gait*(1+.53*sin(phase*2-.5));r.scarf.rotation.z=.318*breeze-.081+.161*gait*s+.043*idle}
+ if(r.pony)followCloth(r,'ponySpring',r.pony,-.209-.13*gait*sin(phase*2-.47),.257*breeze+.11*sin(t*1.4)+.2*gait*s,dt,133);
+ if(r.scarf)followCloth(r,'scarfSpring',r.scarf,.084+.081*gait*(1+.53*sin(phase*2-.5)),.318*breeze-.081+.161*gait*s+.043*idle,dt,62);
  if(r.puff){
   let a=(t*.325+id*.316)%1;r.puff.visible=dist<6&&!opt.low&&a<.63;
   if(r.puff.visible){r.puff.position.set(.059*a,-.061+.21*a,-.143-.594*a);r.puff.scale.setScalar(.082+.62*a);r.puff.material.opacity=.163*sin(a*4.98)}
