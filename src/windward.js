@@ -78,14 +78,14 @@ function firBranches(){
  }
  let groups=[];
  for(let list of bins.values()){
- let mesh=new T.InstancedMesh(geo,mat,list.length*7*7),n=0;
+ let mesh=new T.InstancedMesh(geo,mat,list.length*8*10),n=0;
  for(let [x,y,z,h] of list){
   let salt=x*2.422-z*3.75;
-  for(let j=0;j<7;j++)for(let k=0;k<7;k++){
-   let a=salt+k*tau/7+j*2.178,s=sin(a),c=cos(a),height=y+h*(.332+.103*j+.028*sin(a*3.35));
-   let radius=h*(.253-.029*j)*(.892+.211*cos(k*2.41+salt));
+  for(let j=0;j<8;j++)for(let k=0;k<10;k++){
+   let a=salt+k*tau/10+j*2.178,s=sin(a),c=cos(a),height=y+h*(.316+.091*j+.028*sin(a*3.35));
+   let radius=h*(.247-.026*j)*(.892+.211*cos(k*2.41+salt));
    let droop=h*(.144+.043*cos(a*3.151)-.016*j);
-   let right=xyz(c,0,-s).multiplyScalar(radius*.97);
+   let right=xyz(c,0,-s).multiplyScalar(radius*1.17);
    let forward=xyz(radius*s,-droop,radius*c);
    let normal=xyz().crossVectors(forward,right).normalize().multiplyScalar(radius);
    local.makeBasis(right,forward,normal);local.setPosition(x,height,-z);

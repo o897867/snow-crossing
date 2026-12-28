@@ -1,6 +1,6 @@
 // One material index per triangle. The colour remains independent of the
 // surface, including in the canal reflection and the coarse street batches.
-const finishKind={tuff:1,brick:2,iron:3,cedar:4,beam:5,plaster:6,copper:7,slate:8};
+const finishKind={tuff:1,brick:2,iron:3,cedar:4,beam:5,plaster:6,copper:7,slate:8,sakura:9,fir:10,quay:11};
 function clad(name,work){
  const prev=G.finish;G.finish=finishKind[name];
  try{return work()}finally{G.finish=prev}

@@ -12,7 +12,7 @@ function mountains(){
 }
 function pine(x,y,z,h){
  if(town){
-  cyl(x,y,z,h*.024,h*.009,h*.892,'#493931',8);firCrown(x,y,z,h);
+  bole(x,y,z,h*.883,h*.021,0,true);firCrown(x,y,z,h);
   for(let i=0;i<(snow?9:5);i++)rand();
   return
  }
@@ -34,7 +34,7 @@ function tree(x,y,z,h){
 function drift(x,y,z,w,h,d){
  let col=mul(P[4],range(.8,1));
  if(!town){rock(x,y-.06,z,w,h,d,col);return}
- form(x,y-.08,z,[[0,w,d],[h*.39,w*.83,d*.85,0,w*.07],[h*.68,w*.61,d*.64,d*.039],[h*.859,w*.36,d*.38,d*.04,-w*.052],[h*.938,0,0]],col,13)
+ snowCap(x,y-.08,z,w,h,d,col)
 }
 function lamp(x,y,z,gas=true){
  registerLamp(x,y+(gas?2.95:1.16),z,gas?1.46:-.915);

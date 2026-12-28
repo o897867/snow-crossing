@@ -48,7 +48,7 @@ function roofAndSill(q,i,H){
  }
 }
 const timberFinish=`
- if(surfaceId>3.5&&dist<26.){
+ if(surfaceId>3.5&&surfaceId<8.5&&dist<26.){
   vec3 N=normalize(cross(dFdx(wp),dFdy(wp)));
   vec3 V=normalize(eye-wp);
   float fresnel=pow(1.-clamp(dot(N,V),0.,1.),2.);

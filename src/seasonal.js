@@ -3,17 +3,17 @@
 function umeSpray(x,y,z,r,c){
  let b=town.florets??={points:[],tints:[],sizes:[]};
  for(let j=0;j<7;j++){
-  let u=j*2.399+z*4.62;
-  let a=x+.65*r*sin(u),d=z+.69*r*cos(u),h=y+r*.559*cos(j*4.2);
-  b.points.push(a,h,-d);b.tints.push(...mul(c,.937+.083*cos(u*.68)));b.sizes.push(r*(.88+.347*cos(j+.24)+.25));
+  let u=j*2.399+z*4.62+x*.37;
+  let a=x+.765*r*sin(u),d=z+.779*r*cos(u),h=y+r*.682*cos(j*4.2+x);
+  b.points.push(a,h,-d);b.tints.push(...mul(c,.887+.113*cos(u*.68)+.116*(h-y)/r));b.sizes.push(r*(.944+.333*cos(j+.24)));
   if(j%3===0)beam([x,y-r*.76,z],[a,h,d],.018,'#594438',4)
  }
 }
 function cherryTexture(){
  return tex(256,256,c=>{
   let state=3131;const n=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
-  for(let k=0;k<225;k++){
-   let a=n()*tau,d=111*sqrt(n()),x=128+cos(a)*d,y=128+sin(a)*d*.836,f=4+9*n();
+  for(let k=0;k<151;k++){
+   let a=n()*tau,d=111*sqrt(n()),x=128+cos(a)*d,y=128+sin(a)*d*.836,f=3.3+8.2*n();
    c.save();c.translate(x,y);c.rotate(n()*tau);
    let l=59+31*n()+k*.028;
    c.fillStyle='hsl(16 52% '+l+'%)';
@@ -32,13 +32,13 @@ function makeBlooms(){
   void main(){
    vec3 pt=position;
    float sway=.76*sin(clock*1.42+pt.x*1.3+pt.z*.4)+.32*sin(clock*2.84+pt.z*1.7);
-   pt.x+=.047*sway;pt.y+=.016*sway;
+   pt.x+=.027*sway;pt.y+=.011*sway;
    vec4 v=modelViewMatrix*vec4(pt,1.);gl_Position=projectionMatrix*v;
    gl_PointSize=clamp(screenTall.y*.5*projectionMatrix[1][1]*width/max(1.,-v.z),1.,275.);
    shade=mix((tint*.81+vec3(.133,.193,.207))*vec3(1.068,1.103,1.136)*mix(vec3(1.),vec3(.51,.54,.74),night),mist,1.-exp(-pow(max(0.,-v.z)*.016,1.6)));
   }`,
   fragmentShader:`uniform sampler2D petals;varying vec3 shade;
-   void main(){vec4 b=texture2D(petals,gl_PointCoord);if(b.a<.53)discard;gl_FragColor=vec4(b.rgb*shade,1.);}`
+   void main(){vec4 b=texture2D(petals,gl_PointCoord);if(b.a<.37)discard;float l=1.12-.23*gl_PointCoord.y;gl_FragColor=vec4(b.rgb*shade*l,1.);}`
  });let blooms=new T.Points(g,m);scene.add(blooms);town.florets=null
 }
 function nightHarbor(){
@@ -135,12 +135,10 @@ function firCrown(x,y,z,h){
    function q(a,r,H){return [x+sin(av+a)*r*d,height+h*H+dy*r,z+cos(av+a)*r*d]}
    let root=q(0,0,.143),l=q(-.4,.651,.011),r=q(.4,.71,.013),tip=q(0,1.16,-.051);
    let tone=mul(green,.94+.24*sin(av));
-   face(root,l,tip,r,tone);tri(q(-.098,.33,.063),q(-.27,1.04,-.066),q(.25,.89,-.055),mul(tone,.86));
+   beam(root,q(0,.95,-.03),.004*h,tone,4);
    if(!town.kyo&&j%2===1){
-    let snow=blend('#adbed0','#fcf6e8',.53+.38*sin(av));
-    face(q(0,0,.169),q(-.46,.618,.049),q(0,1.038,-.009),q(.428,.691,.044),snow);
-    tri(q(-.46,.618,.049),q(0,1.038,-.009),q(0,1.034,-.033),mul(snow,.86));
-    tri(q(.428,.691,.044),q(0,1.038,-.009),q(0,1.034,-.033),mul(snow,.71))
+    const snow=blend('#adbed0','#fcf6e8',.49+.38*sin(av));
+    face(q(0,0,.154),q(-.183,.423,.08),q(0,.796,.019),q(.188,.479,.073),snow);
    }
   }
  }

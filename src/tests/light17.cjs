@@ -5,13 +5,14 @@ quiet(720,false,async p=>{
    if(town)leaveTown();opt.low=false;opt.steady=false;size3D();
    if(city)launchKyoto(false);else launchTown(false);
    let tags={},stats=[],frames=[],errors=[];
+   const maxMaterial=Math.max(...Object.values(finishKind));
    scene.traverse(o=>{
     if(o.material!==mat)return;
     const ids=o.geometry.attributes.finishId;
     if(ids.count!==o.geometry.attributes.position.count)errors.push('vertex count');
     for(let j=0;j<ids.count;j+=3){
      const tag=ids.array[j];tags[tag]=(tags[tag]||0)+1;
-     if(ids.array[j+1]!==tag||ids.array[j+2]!==tag||tag>8)throw Error('face index')
+     if(ids.array[j+1]!==tag||ids.array[j+2]!==tag||tag>maxMaterial)throw Error('face index')
     }
    });
    for(let id of city?[4,5,6,7,8]:[1,2,3])if(!tags[id])errors.push('material '+id);

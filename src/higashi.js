@@ -89,11 +89,11 @@ function plum(x,y,z,h=4.6,bloom='#faabb0'){
  let wood='#553630';
  function branch(p,a,b,len,r,depth){
  let q=[p[0]+len*sin(a)*cos(b),p[1]+len*cos(a),p[2]+len*sin(a)*sin(b)];
- beam(p,q,r,wood,6);
+ clad('sakura',()=>beam(p,q,r,wood,depth>1?9:5));
  if(depth>0)for(let j of [-1,1])branch(q,a+range(.12,.55)*j,b+range(.41,1.79)*j,len*.709,r*.68,depth-1);
  else for(let k=0;k<5;k++)umeSpray(q[0]+range(-.28,.28),q[1]+range(-.06,.27),q[2]+range(-.31,.31),range(.366,.623),blend(bloom,'#fff3d5',rand()*.73))
  }
- let p=[x,y+h*.32,z];beam([x,y,z],p,.137,wood,8);
+ let p=[x,y+h*.32,z];bole(x,y,z,h*.32,.137);
  for(let j=0;j<5;j++)branch(p,range(.37,1.34),j*tau/5,h*.246,.082,3);
  block(x,z,.39,.41);
  for(let j=0;j<19;j++)rock(x+range(-1.55,1.55),y+.011,z+range(-1.26,1.26),.055,.02,.032,bloom,4)

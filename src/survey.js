@@ -130,6 +130,16 @@ const surveyFinish=`
    vec4 m=scan(3.,st,dFdx(st),dFdy(st));
    c=reliefLight(c,m,N,U,vec3(0.,1.,0.),V,dir,.12+key,.626,.51,drizzle*.4);
   }
+  if(surfaceId>8.5){
+   vec3 U=abs(N.x)>.66?vec3(0.,0.,1.):vec3(1.,0.,0.);
+   vec3 B=vec3(0.,1.,0.);
+   float id=surfaceId-2.;
+   vec2 st=vec2(dot(U,wp),-wp.y)*(id<8.5?vec2(.972,.61):vec2(.57));
+   vec4 m=scan(id,st,dFdx(st),dFdy(st));
+   float moss=smoothstep(.37,.72,noise(st*3.6)+.14*m.b)*(1.-smoothstep(.0,.61,wp.y));
+   c=mix(c,c*vec3(.66,.891,.585),moss);
+   c=reliefLight(c,m,N,U,B,V,dir,.35+key,1.57,1.46,drizzle*.64);
+  }
   c=mix(old,c,fade);
  }
 `;

@@ -65,10 +65,19 @@ function upperKyoto(){
 }
 const brassK='#dea74d',vermilion='#c83e22',barkK='#442c29';
 function blossom(x,y,z,r,c='#f8a29a'){
- block(x,z,.54,.57);beam([x,y,z],[x+.22,y+r*.57,z],r*.047,'#493633',7);
+ block(x,z,.54,.57);bole(x,y,z,r*.57,r*.047,.22);
  for(let i=0;i<8;i++){
   let a=i*tau/8,xx=x+sin(a)*r*range(.19,.37),zz=z+cos(a)*r*range(.17,.39),h=y+r*range(.55,.95);
-  beam([x+.16,y+.39*r,z],[xx,h,zz],.101,barkK,5);
+  const fork=[lerp(x+.16,xx,.68),lerp(y+.39*r,h,.574),lerp(z,zz,.7)+.224*cos(i*2)];
+  clad('sakura',()=>{
+   beam([x+.16,y+.39*r,z],fork,.104,barkK,9);
+   beam(fork,[xx,h,zz],.058,barkK,7);
+   for(let s of [-1,1]){
+    let branch=[xx+.39*cos(a)*s,h-.22,zz+.4*sin(a)*s];
+    beam(fork,branch,.032,barkK,5);
+    for(let l of [-1,1])beam(branch,[branch[0]+.257*l,branch[1]+.339,branch[2]+s*.26],.012,barkK,4)
+   }
+  });
   for(let j=0;j<4;j++){
    let color=blend(c,'#ffecd2',rand()*.72);
    umeSpray(xx+range(-.132,.132)*r,h-r*.029+range(-.082,.085)*r,zz+range(-.114,.114)*r,r*.175,color)
@@ -77,7 +86,7 @@ function blossom(x,y,z,r,c='#f8a29a'){
 }
 function willow(x,z){
  block(x,z,.36,.39);
- beam([x,0,z],[x+.28,3.85,z],.163,'#494430',7);
+ bole(x,0,z,3.85,.163,.28);
  willowFringe(x,z)
 }
 function gionBank(){
