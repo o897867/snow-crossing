@@ -27,10 +27,10 @@ function init3D(){
  camera=new T.PerspectiveCamera(62,1,.045,280);mirror=camera.clone();
  rt=new T.WebGLRenderTarget(400,200);out=new T.WebGLRenderTarget(800,400,{samples:2});
  out.depthTexture=new T.DepthTexture(800,400);
- uniforms={fowl:{value:[new T.Vector4(),new T.Vector4()]},wake:{value:new T.Vector4()},castMap:{value:null},castVP:{value:new T.Matrix4()},castStrength:{value:0},starScreen:{value:new T.Vector3()},weave:{value:fibres()},zBuffer:{value:out.depthTexture},persp:{value:new T.Vector2()},detailed:{value:1},treadL:{value:xyz(0,1000)},treadR:{value:xyz(0,1000)},drizzle:{value:0},wetMap:{value:null},wetOn:{value:0},nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
+ uniforms={optics:{value:new T.Vector2()},fowl:{value:[new T.Vector4(),new T.Vector4()]},wake:{value:new T.Vector4()},castMap:{value:null},castVP:{value:new T.Matrix4()},castStrength:{value:0},starScreen:{value:new T.Vector3()},weave:{value:fibres()},zBuffer:{value:out.depthTexture},persp:{value:new T.Vector2()},detailed:{value:1},treadL:{value:xyz(0,1000)},treadR:{value:xyz(0,1000)},drizzle:{value:0},wetMap:{value:null},wetOn:{value:0},nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
  post=new T.Scene();flatCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  paint=shader(`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,`
- varying vec2 uv0;uniform sampler2D zBuffer;uniform vec3 starScreen;uniform vec2 persp;uniform float detailed;
+ varying vec2 uv0;uniform vec2 optics;uniform sampler2D zBuffer;uniform vec3 starScreen;uniform vec2 persp;uniform float detailed;
  ${contactPass}
  void main(){
  vec2 uv=uv0,px=1./res;
@@ -72,6 +72,29 @@ function init3D(){
   if(detailed>.5){
    float z=linearZ(uv);
    if(z<29.&&z>.079)col*=mix(1.,proximity(uv,z),.87*(1.-smoothstep(13.,29.,z)));
+   // Reciprocal depth keeps an out-of-focus background soft during a rack.
+   // Avoid pulling a near silhouette into a far sample at the edge of a frame.
+   if(optics.y>.001){
+    float plane=optics.x;
+    if(plane<=0.)plane=clamp(linearZ(vec2(.5)),.68,50.);
+    float coc=abs(1./max(.36,z)-1./plane);
+    float spread=smoothstep(.023,.646,coc)*optics.y;
+    if(spread>.025){
+     vec3 lensSum=col*1.35;
+     float mass=1.35;
+     for(int j=0;j<14;j++){
+      float idx=float(j)+.5;
+      float a=idx*2.39996;
+      vec2 sampleAt=uv+px*res.y*.0098*spread*sqrt(idx/14.)*vec2(cos(a),sin(a));
+      float d=linearZ(sampleAt);
+      float w=smoothstep(.26,.83,d/z);
+      vec3 c=texture2D(tex,sampleAt).rgb;
+      w*=1.+smoothstep(.71,.93,max(c.r,max(c.g,c.b)))*1.55;
+      mass+=w;lensSum+=c*w;
+     }
+     col=mix(col,lensSum/mass,smoothstep(.025,.34,spread));
+    }
+   }
    if(starScreen.z>.0){
      vec2 toStar=starScreen.xy-uv;
      float d=length(toStar*vec2(res.x/res.y,1.));
@@ -462,6 +485,9 @@ function render3D(t){
  star.set(star.x*.5+.5,star.y*.5+.5,sm((sunward-.66)/.23)*(1.-uniforms.nightMix.value)*(1.-uniforms.drizzle.value*.89));
  let tan=Math.tan(camera.fov*PI/360);
  uniforms.persp.value.set(tan*camera.aspect,tan);uniforms.detailed.value=+(!opt.low&&!overlay);
+ let focus=town?.reel?.focus;
+ let manual=town&&!town.event&&!town.food&&!town.shot&&!town.ride&&!opt.steady?town.zoom:0;
+ uniforms.optics.value.set(focus?.distance??0,focus?.strength??(manual*.51));
  renderer.setRenderTarget(null);renderer.render(post,flatCam)
 }
 function startBatch(){return {p:[],c:[]}}
