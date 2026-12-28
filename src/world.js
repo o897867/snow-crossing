@@ -280,8 +280,8 @@ function environment(){
  gl_FragColor=vec4(mix(water,haze,smoothstep(17.,112.,dist)),1.);
  }`,{side:T.DoubleSide}));
  sea.rotation.x=-PI/2;sea.position.set(0,waterY,-16);scene.add(sea);
- mat=shader(`attribute vec3 tint; varying vec3 shade,wp;void main(){shade=tint;wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,`
- varying vec3 shade,wp;
+ mat=shader(`attribute vec3 tint;attribute float finishId; varying float surfaceId;varying vec3 shade,wp;void main(){surfaceId=finishId;shade=tint;wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,`
+ varying vec3 shade,wp;varying float surfaceId;
  ${streetBounce}
  uniform sampler2D occlusion;uniform mat4 shadowVP;
  ${foundShade}
@@ -448,6 +448,7 @@ function environment(){
     ${fineDetail}
     ${streetRadiance}
     ${pavement}
+    ${mineralFinish}
     if(harbor>.1&&abs(wp.y-treadL.y)<.83&&dist<5.){
      float floorLight=max(0.,1.-min(abs(wp.y-treadL.y),abs(wp.y-treadR.y))*6.);
      float toe=min(distance(wp.xz,treadL.xz),distance(wp.xz,treadR.xz));
@@ -512,15 +513,19 @@ function render3D(t){
  measureFocus(town?.focal,!!town&&!town.reel&&!manual);
  renderer.setRenderTarget(null);renderer.render(post,flatCam)
 }
-function startBatch(){return {p:[],c:[]}}
+function startBatch(){return {p:[],c:[],tags:[],finish:0}}
 function mesh(batch,parent=scene){
  if(!batch.p.length)return;
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(batch.p,3));g.setAttribute('tint',new T.Float32BufferAttribute(batch.c,3));
+ const ids=new Uint8Array(batch.p.length/3);
+ if(batch.tags)for(let j=0;j<batch.tags.length;j++)if(batch.tags[j])ids.fill(batch.tags[j],3*j,3*j+3);
+ g.setAttribute('finishId',new T.BufferAttribute(ids,1));
  let m=new T.Mesh(g,mat);parent.add(m);return m
 }
 function separate(fn,parent){let old=G;G=startBatch();fn();let m=mesh(G,parent);G=old;return m}
 function tri(a,b,c,col){
  let p=G.p,q=G.c,[r,g,l]=rgb(col);
+ G.tags.push(G.finish);
  p.push(a[0],a[1],-a[2],b[0],b[1],-b[2],c[0],c[1],-c[2]);q.push(r,g,l,r,g,l,r,g,l)
 }
 function face(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}

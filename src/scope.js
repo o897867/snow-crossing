@@ -5,6 +5,7 @@ function splitTown(){
   let x=(p[i]+p[i+3]+p[i+6])/3,z=(p[i+2]+p[i+5]+p[i+8])/3;
   let key=(abs(p[i]-x)+abs(p[i+2]-z)>10||abs(p[i+3]-x)+abs(p[i+5]-z)>10)?'large':floor(x/16)*1000+floor(z/16);
   let b=bins.get(key);if(!b){b=startBatch();bins.set(key,b)}
+  b.tags.push(G.tags[i/9]);
   for(let j=i;j<i+9;j++){b.p.push(p[j]);b.c.push(c[j])}
  }
  G=startBatch();

@@ -53,7 +53,7 @@ const fineDetail=`
     c=mix(c,walked*(.81+.39*c),local*cover*.478);
     c*=1.0+mineral*.36*local;
     c+=vec3(.5,.338,.19)*gloss*(.13+boot.r)*local;
-   }else if(shade.r>shade.b*1.22&&shade.r<.899&&shade.b<.469&&shade.g<.62){
+   }else if(surfaceId<.5&&shade.r>shade.b*1.22&&shade.r<.899&&shade.b<.469&&shade.g<.62){
     vec2 axis=across>.64?tile:tile.yx;
     vec4 board=texture2D(weave,axis*vec2(.674,1.47));
     float grain=(board.g-.52)*.78+(grit.r-.5)*.54;

@@ -7,15 +7,17 @@ function storehouse(j){
  b(3.39,y*.5,0,6.71,y,8.23,'#5b5152');block(16.81,z,6.31,8.28);
  for(let d of [0,6.76])tri(at(d,y,-w),at(d,y,w),at(d,peak,0),rockC);
  b(-.041,.22,0,.3,.61,8.21,'#55474a');
+ clad('tuff',()=>{
  for(let i=0;i<19;i++){
   let Y=.513+i*.37,R=min(w,(peak-Y)*2.44);if(R<.07)break;
   for(let s=-R;s<R-.02;){
    let len=min(R-s,(i%2&&s===-R?.44:1.04)+.18*sin(i+s*49.59));
    let a=s+len*.5;s+=len;
    if(Y<2.69&&abs(a)<.67||Y>3.93&&Y<5.5&&abs(a)<.43)continue;
-   b(.007,Y,a,.106+.038*cos(i*3+a),.354,len-.017,mul(rockC,.899+.145*(.5+.5*sin(i*8.17+s*16))))
+   if(len>.018)hewn(x+.018,Y,z+a,-1,len-.017,.354,.091+.019*cos(i*3+a),mul(rockC,.899+.155*(.5+.5*sin(i*8.17+s*16))))
   }
  }
+ });
  for(let k of [-1,1]){
   let a=w*k;
   face(at(-.47,y,a),at(7,y,a),at(7,peak,0),at(-.47,peak,0),'#495062');

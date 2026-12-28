@@ -29,17 +29,18 @@ function archedBay(q,t,Y,R,H,brick,lightC){
 function northMerchant(q,i,H){
  let {x,z,s,jp,col}=q,{p,b,bar,board}=joinery(q),brick=i===3||i===4,stone=i===1||i===5;
  let wall=brick?'#834736':stone?'#938377':i===2?'#82806d':'#683b29',wood='#403231',bronze='#6d5340',ice='#e7edf6',lead='#425259';
- ironArcade(q,i,H);
+ ironArcade(q,i,H);dockSill(q,i);
  let peak=H+(stone?1.83:1.46),base=3.1;
  b(-3.5,(H+base)*.5,0,7,H-base,7.975,wall);
  for(let k of [0,-7.001])tri(p(k,H,-3.986),p(k,H,3.986),p(k,peak,0),wall);
  if(stone||brick){
+  clad(brick?'brick':'tuff',()=>{
   let size=brick?.162:.358;
   for(let r=0;r<42;r++){
    let y=base+(r+.5)*size,L=min(3.984,3.81*(peak-y)/(peak-H));if(L<.095)break;
    for(let u=-L;u<L-.02;){
     let n=min(L-u,(brick?.411:.924)*(r%2===1&&u===-L?.46:1)),m=u+.5*n;
-    b(.015+.01*cos(u*4.3),y,m,.087,size-.014,n-.011,mul(wall,.951+.105*sin(r*67.22+m*146.1)));u+=n
+    if(n>.012)hewn(x,y,z+m,s,n-.011,size-.014,.063+.012*cos(u*4.3),mul(wall,.943+.127*sin(r*67.22+m*146.1)),brick);u+=n
    }
   }
   for(let j of [-1,1]){
@@ -52,6 +53,7 @@ function northMerchant(q,i,H){
     b(.077,3.242+n*.155,j*3.627,.063,.132,.065,n%2?bronze:wood)
    }
   }
+  });
   let shade=i===1?'#95acaa':i===3?'#d59458':i===4?'#ecae70':'#bd9d76';
   let cnt=brick?4:3;
   for(let j=0;j<cnt;j++){

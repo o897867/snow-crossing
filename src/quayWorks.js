@@ -8,6 +8,7 @@ function ironArcade(q,i,H){
  for(let side of [-1,1]){
   let z=side*3.796;
   // Rainwater head, swan neck, cast collars and a bent outlet.
+  clad('iron',()=>{
   const stroke=[[.74,3.075,z],[.71,2.891,z],[.397,2.645,z],[.362,2.542,z],[.362,.42,z],[.398,.26,z],[.596,.17,z]];
   for(let j=1;j<stroke.length;j++)bar(stroke[j-1],stroke[j],.043,iron,9);
   for(let y of [.58,1.76,2.453]){
@@ -26,6 +27,7 @@ function ironArcade(q,i,H){
    if(j)bar(last,point,.011,iron,5);last=point
   }
   oval(...p(.68,2.86,t),.032,.034,.035,gold,7);
+  });
   if(masonry){
    for(let n=0;n<7;n++){
     let t=side*(1.377+n*.322);
