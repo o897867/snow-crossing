@@ -135,7 +135,10 @@ function snowPrint(d){
 }
 function eveningFX(){
  let map=tex(48,96,c=>{
- c.fillStyle='#425371';c.beginPath();c.ellipse(24,26,18,22,0,0,tau);c.fill();c.fillRect(10,26,28,26);c.fillRect(11,62,26,22)
+ c.translate(24,48);
+ c.fillStyle='#273244';c.beginPath();c.ellipse(0,-16,20,31,0,0,tau);c.fill();c.fillRect(-16,19,32,23);
+ c.strokeStyle='#dbdfef';c.lineWidth=3;
+ for(let j=-32;j<38;j+=9){c.beginPath();c.moveTo(-16,j);c.lineTo(0,j+5);c.lineTo(16,j);c.stroke()}
  });
  for(let j=0;j<43;j++){
  let m=new T.Mesh(new T.PlaneGeometry(.14,.293),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity:.32,side:T.DoubleSide}));

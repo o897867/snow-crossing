@@ -54,6 +54,28 @@ function person(id,path,coat,scarf,angle,job=null){
  let nx=x+sin(target)*step,nz=z+cos(target)*step;
  if(job?.timetable||!town.walkers.some(b=>b.id<id&&hypot(nx-b.x,nz-b.z)<.61)){x=nx;z=nz;phase+=step*5.58}
  }
+ // Moving passersby yield to a walking player. Preserve their route and avoid walls and oncoming people.
+  let stepAside=false;
+  if(!job&&!modal&&dist<1.97&&!town.mount){
+   let sp=hypot(town.vx,town.vz),fx=town.vx/max(sp,.01),fz=town.vz/max(sp,.01);
+   let dx=x-player.x,dz=z-player.z,along=fx*dx+fz*dz,side=dx*fz-dz*fx;
+   if(sp>.22&&along>-.05&&along<1.83&&abs(side)<.841){
+    let sign=abs(side)>.036?Math.sign(side):id%2?-1:1;
+    function can(X,Z){
+     return inStreet(X,Z)&&!town.blocks.some(([l,r,f,b])=>X>=l-.244&&X<=r+.244&&Z>=f-.244&&Z<=b+.244)
+       &&!town.walkers.some(b=>b!==a&&!b.away&&hypot(b.x-X,b.z-Z)<.565)
+    }
+    for(let dir of [sign,-sign]){
+     let space=.885-dir*side;
+     if(!can(x+fz*space*dir,z-fx*space*dir))continue;
+     let d=min(dt*1.549,space),X=x+d*fz*dir,Z=z-d*fx*dir;
+     if(!can(X,Z))continue;
+     x=X;z=Z;stepAside=true;pause=true;phase+=d*6.2;break
+    }
+   }
+  }
+
+if(stepAside)spd=lerp(spd,1,expEase(19,dt));
  if(pause&&dist<3)target=atan2(player.x-x,player.z-z);
  a.x=x;a.z=z;a.walking=!pause
  }

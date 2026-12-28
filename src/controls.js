@@ -127,7 +127,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForFoc
 addEventListener('keydown',e=>{
  let k=e.code;if(busy||e.metaKey||e.ctrlKey||e.altKey)return;
  if(lockBlocked){if(!e.repeat&&['KeyL','Enter'].includes(k))$('#retryLock').click();else if(k==='Escape')$('#gatePause').click();e.preventDefault();return}
- if(photoKeys(e,k))return;
+ if(pocketKeys(e,k)||photoKeys(e,k))return;
  if(town&&townKey(e,k))return;
  if(inFilm()){
  if(e.repeat)return;

@@ -140,6 +140,7 @@ function templeRoof(x,y,z,w,d,h,c='#393842',trim='#666272'){
  for(let k of [-1,1])cyl(x+k*w*.229,y+h,z,.337,.102,.837,trim,8)
 }
 function kiyomizu(){
+ cedarGarden();eavesBeyond();
  for(let x of [10,46]){
   for(let i=0;i<70;i++){
    let z=78+(i+.5)*34/70,y=3.2+(i+1)*.16;

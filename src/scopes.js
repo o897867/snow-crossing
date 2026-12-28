@@ -36,11 +36,13 @@ function applyWindow(i,custom){
  u.day.value=(c?[.68,.87,.31]:[.76,.96,.56,.48,.22])[h];u.nightMix.value=aSky[7];u.dir.value.set(...aSky[8]).normalize();
  if(!c)t.snowWind=0;
  t.room=c?kInside(x,z):atShop(x,z);
+ if(t.self){resetStride(t.self);Object.assign(t.self,{manual:false,drinking:false,up:0,spread:0,drinkAt:-20,heatAt:-20})}
+ beginRest(t.self||startFirstPerson(),custom?.[9]&&['seat','tea','rail','rain'].includes(custom[9])?custom[9]:null);
  setStillness(true);dropTape();
  document.body.classList.remove('silentHud');$('#toast').style.opacity=0;
  let label=$('#scenicTitle');
  label.innerHTML='<small>'+routeNames[c]+'　 /　'+area+'</small><b>'+title+'</b><span>O 选景　·　U 显示界面　·　P 拍照</span>';
- label.getAnimations().forEach(a=>a.cancel());
+ startSenses();label.getAnimations().forEach(a=>a.cancel());
  if(!opt.steady)label.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,offset:.21,transform:'translateY(0)'},{opacity:1,offset:.69},{opacity:0}],{duration:3990})
 }
 function startWindow(){
@@ -84,7 +86,7 @@ function keepThisView(){
 function scenicDesk(c=town?cityId():0,message=''){
  let sheet=$('#scenicDesk'),mine=c===2,views=save.views||[];
  let list=mine?views.map(([city,n,x,z,yaw,pitch,h,w,lens,pic])=>[n,routeNames[city],x,z,yaw,pitch,h,w,lens,pic,city]):viewpoints[c];
- let hint=mine?'保留站位、朝向、远近和天气。行人和落花每次都有些不同。':'选一处风景落脚，转头或步行都由你。按 O 换景，U 恢复界面。';
+ let hint=mine?'保留站位、朝向、远近和天气。行人和落花每次都有些不同。':'先挑一个地方散步。按 O 换景或收藏，U 恢复界面。';
  let nav=[...routeNames,'收藏'].map((n,j)=>'<button class="'+(c===j?'on':'')+'" data-city="'+j+'">'+n+'</button>').join('');
  let tiles=list.map(([n,b,,,,,h,w,,pic,city=c],i)=>{
   let weather=city?w?'细雨':'':w===1?'小雪':w?'大雪':'';
@@ -93,7 +95,9 @@ function scenicDesk(c=town?cityId():0,message=''){
  }).join('');
  let empty='<div class="noViews">散步时按 O，点「收藏眼前风景」。<br>这里能收下八个你喜欢的角度。</div>';
  let pin=town&&(mine||cityId()===c)&&!town.seat&&!town.mount&&!town.shot;
- sheet.innerHTML='<small>雪 渡　/　1.1</small><header><h2>风景漫游</h2><div>'+nav+'</div></header><p>'+(message||hint)+'</p>'+(tiles?'<div class="frameShelf">'+tiles+'</div>':empty)+'<footer><span>拍照 P　　切画风 V　　滚轮变焦　　[ ] 同城换景</span><div>'+(pin?'<button id="pinView">收藏眼前风景</button>':'')+(town?'<button id="keepPlace">'+(peace?'原地恢复界面':'原地静游')+'</button>':'')+'</div></footer>';
+ let first=mine?'':'<div class="frontStops">'+stops[c].map(([title,,,,,,,,,kind],i)=>'<button data-pick="'+i+'"><em>'+['01','02','03'][i]+'</em>'+title+'</button>').join('')+'</div>';
+ sheet.innerHTML='<small>雪 渡　/　1.2</small><header><h2>风景漫游</h2><div>'+nav+'</div></header><p>'+(message||hint)+'</p>'+first+(tiles?'<div class="frameShelf">'+tiles+'</div>':empty)+'<footer><span>1 纸伞　2 热饮　3 小口喝　4 暖手　5 推窗　Q 蹲低　P 照片</span><div>'+(pin?'<button id="pinView">收藏眼前风景</button>':'')+(town?'<button id="keepPlace">'+(peace?'原地恢复界面':'原地静游')+'</button>':'')+'</div></footer>';
+ $$('[data-pick]').forEach((b,j)=>b.onclick=()=>chooseWindow(c,null,stops[c][j]));
  $$('[data-city]').forEach((b,j)=>b.onclick=()=>scenicDesk(j));
  $$('[data-view]').forEach((b,j)=>b.onclick=()=>mine?chooseWindow(views[j][0],null,list[j]):chooseWindow(c,j));
  $$('[data-remove]').forEach((b,j)=>b.onclick=()=>{
@@ -120,7 +124,7 @@ function photoKeys(e,k){
  if(k==='KeyU'){if(!e.repeat){setStillness(!peace);if(peace)notifyUser('U 恢复界面　·　O 选景　·　P 拍照',1780)}return true}
  if(!peace)return false;
  if(k==='BracketRight'||k==='BracketLeft'){if(!e.repeat)chooseWindow(cityId(),((town.isView??(k==='BracketRight'?-1:0))+(k==='BracketRight'?1:7))%8);return true}
- if(['KeyE','Enter','Space','KeyY','KeyK','KeyZ','KeyJ','KeyM','KeyN','KeyC','KeyG','KeyI','Tab'].includes(k))setStillness(false);
+ if(['KeyY','KeyK','KeyZ','KeyJ','KeyM','KeyN','KeyC','KeyG','KeyI','Tab'].includes(k))setStillness(false);
  return false
 }
 $('#scenicStart').onclick=()=>scenicDesk(0);

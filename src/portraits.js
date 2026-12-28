@@ -172,8 +172,8 @@ function performWalker(t,dt,id,r,torso,head,limbs,phase,spd,hello,dist,indoor,um
   leg.rotation.x=(swing*.383+.119)*stride*spd;knee.rotation.x=-.51*max(0,-d*sin(phase))*spd*stride-.051;
   let greet=d>0&&hello>0&&!indoor&&!umbrella?.visible?sm(hello*3)*sm((2.48-hello)*3):0;
   arm.rotation.x=(indoor?.196+.109*sin(t*1.5+d):-.226*swing*spd)-.065;
-  arm.rotation.z=d*(.106+greet*(1.2+.19*sin(t*9)));
-  elbow.rotation.x=.206+.131*spd+greet*1.59+(indoor?.83+.15*cos(t*2+d):conversing&&d<0?.81+.28*cos(t*4.3):0);
+  arm.rotation.z=d*(.106+greet*(.511+.094*sin(t*6)));
+  elbow.rotation.x=.206+.131*spd+greet*1.18+(indoor?.83+.15*cos(t*2+d):conversing&&d<0?.81+.28*cos(t*4.3):0);
   if(umbrella?.visible&&d>0){arm.rotation.x=.33;elbow.rotation.x=1.72}
  }
 }

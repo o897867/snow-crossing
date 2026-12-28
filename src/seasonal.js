@@ -97,6 +97,7 @@ function drizzle(){
    let k=i*6,X=x+((i*3.237+u*.78-x+2500)%21)-10.5,Z=z+((i*.751+u*.046-z+2500)%21)-10.5;
    let y=kHeight(X,Z)+((i*1.144-u*6.48)%10+10)%10;
    if(y<3.97&&(kInside(X,Z)>=0||artisanRoom(X,Z)))y=-42;
+   if(t.self?.spread>.68&&y<kHeight(x,z)+2.13&&(x-X)**2+(z-Z)**2<.538)y=-42;
    p[k]=X;p[k+1]=y;p[k+2]=-Z;p[k+3]=X-.023;p[k+4]=y+.135+.077*(i%3);p[k+5]=-Z
   }
   map.needsUpdate=true
@@ -104,7 +105,7 @@ function drizzle(){
 }
 function cityAtmosphere(){
  uniforms.drizzle.value=0;
- if(town.kyo){makeBlooms();drizzle()}
+ if(town.kyo){liftCanopy();makeBlooms();drizzle()}
  else nightHarbor()
 }
 let streetMirror;

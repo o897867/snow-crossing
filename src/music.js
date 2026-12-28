@@ -1,7 +1,7 @@
 const recordings=[/*ROOMSCORE*/],mixBeds=[];
 let cue=null,loading=null,scoreOut=null;
 function loadTownScore(){
- if(!audio||loading)return loading;
+ if(!audio||loading)return loading;loadSurroundings();
  scoreOut=audio.createGain();scoreOut.gain.value=opt.music;scoreOut.connect(bus);
  loading=Promise.all(recordings.map(async (s,i)=>{
   try{

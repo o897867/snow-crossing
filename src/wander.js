@@ -1,5 +1,6 @@
 // States: walk, seated, sampling a dish, or talking with the cursor released.
 function leaveTown(){
+ fadeSurroundings();if(uniforms)uniforms.treadL.value.y=uniforms.treadR.value.y=1000;
  setStillness(false);
  if(uniforms)uniforms.drizzle.value=0;
  fadeScore();
@@ -23,7 +24,7 @@ function launchTown(resume){
  mountains();canal();townEdges();shops.forEach((q,i)=>i===6?ryokan(q):shopHouse(q,i));bay();festivalStreet();splitTown();expandWorld();G=null;
  for(let [x,z] of locks)block(x,z,.245,.245);people();townWeather();skyFlock();bayCast();G=startBatch();setupLife();splitTown();G=null;finishWorld();bake();eveningFX();
  document.body.classList.add('town');$('#meta').textContent='OTARU　 /　 02.13　 ·　18:42';
- $('#desktopHint').textContent='WASD 行走　C 雪橇　E 互动';$('#book').onclick=townMap;$('#book').title='小樽地图 · M';
+ $('#desktopHint').textContent='O 选景　Q 蹲低　E 互动';$('#book').onclick=townMap;$('#book').title='小樽地图 · M';
  musTime=clock+1.12;melody=0;
  uniforms.brush.value=styleMode===1?.93:styleMode===2?0:.16;startWindow();townFrame(0);
  note(69,0,.081);note(76,.32,.07);
@@ -59,24 +60,22 @@ function moveTown(dt){
  side=(keys.KeyD?1:0)-(keys.KeyA?1:0)+touch.x;
  if(t.seat&&(abs(f)+abs(side)>.05))stand();
  if(t.mount&&needWalk())switchRide(false);
- let speed=(holdingFocus?1.52:keys.ShiftLeft||keys.ShiftRight?5.24:peace?1.94:2.65)/max(1,hypot(f,side));
+ let speed=(keys.KeyQ?.89:holdingFocus?1.12:keys.ShiftLeft||keys.ShiftRight?4.74:peace?1.54:2.01)/max(1,hypot(f,side));
  if(t.mount){
  speed=(f<0?1.78:holdingFocus?2.1:t.kyo?7.6:8.1)/max(1,hypot(f,side));
  side*=.34;t.steer=lerp(t.steer,clamp(wrap(p.yaw-(t.facing??p.yaw))*5+side,-.51,.51),expEase(7,dt));t.facing=p.yaw
  }
+ if(t.self?.touch>.21&&t.self.post){
+   let door=t.self.post;
+   if(abs(p.x-door.x)<1.16&&abs(p.z-door.z)<.99)speed*=.26+.74*sm((.54-t.self.touch)/.24)
+  }
  if(t.seat||t.food||t.event)speed=0;
- let ease=expEase(t.mount?(f<0?9:f?4:6):21,dt);
+ let ease=expEase(t.mount?(f<0?9:f?4:6):f||side?9.5:12.8,dt);
  t.vx=lerp(t.vx,(sin(p.yaw)*f+cos(p.yaw)*side)*speed,ease);
  t.vz=lerp(t.vz,(cos(p.yaw)*f-sin(p.yaw)*side)*speed,ease);
  let x=p.x,z=p.z,steps=max(1,Math.ceil(dt*90));
  for(let i=0;i<steps;i++){walkAxis('x',t.vx*dt/steps);walkAxis('z',t.vz*dt/steps)}
- let dist=hypot(x-p.x,z-p.z),before=floor(t.travel/.863);
- if(dist>.0001&&!t.kyo)snowPrint(dist);t.travel+=dist;t.bob=lerp(t.bob,clamp(dist/max(.0001,dt*2.67)),expEase(14,dt));
- if(!t.mount&&before<floor(t.travel/.863)){
- let wood=t.room>=0||(t.kyo?p.x<-3&&p.x>-10:p.x>3.23&&p.x<13.2),pan=before%2?.18:-.18;
- filteredNoise(.15,wood?.18:.13,wood?319:447,pan);
- if(wood)note(41,0,.036,.148);else filteredNoise(.31,.078,1769,pan,.019,'bandpass',.23);
- }
+ let dist=hypot(x-p.x,z-p.z);t.travel+=dist;t.bob=lerp(t.bob,clamp(dist/max(.0001,dt*2.67)),expEase(14,dt));
  if(t.follow){let v=t.trail.at(-1);if(!v||hypot(v[0]-p.x,v[1]-p.z)>.36)t.trail.push([p.x,p.z]);if(t.trail.length>300)t.trail.shift()}
 }
 function townFrame(dt,speaking=false){
@@ -99,11 +98,11 @@ function townFrame(dt,speaking=false){
  if(t.seat){camera.position.x=lerp(p.x,t.seat.x,t.sit);camera.position.z=-lerp(p.z,t.seat.z,t.sit)}
  camera.rotation.set(p.pitch,-p.yaw,0,'YXZ');
  camera.fov=max(innerWidth<innerHeight?75:27,t.frameWidth??opt.fov)-t.zoom*min(23,(t.frameWidth??opt.fov)-18);
- actionFrame(dt,speaking);cityCamera(dt);dialogFraming(dt,speaking);camera.updateProjectionMatrix();
+ actionFrame(dt,speaking);cityCamera(dt);naturalView(dt,speaking);soundscape(t,dt);dialogFraming(dt,speaking);camera.updateProjectionMatrix();
  if(t.food)mealMotion();
  uniforms.brush.value=lerp(uniforms.brush.value,[t.room<0?.18:.035,.963,0][styleMode],expEase(4,dt));
  if(floor(elapsed/48)>floor((elapsed-dt)/48))breeze(4.3,.144,223);
- score(clock,false);townSound(dt);render3D(elapsed);if(!speaking){if(t.ride)return rideHUD();townHUD();trailHUD();cityHUD()}
+ score(clock,false);townSound(dt);render3D(elapsed);if(!speaking){if(t.ride)return rideHUD();townHUD();trailHUD();cityHUD();softHint()}
 }
 function townHUD(){
  let p=player,t=town,h=save.harbor,best=null,score=-1;
@@ -122,7 +121,7 @@ function townHUD(){
  }
  t.target=best;
  let guide=shops.find(q=>abs(p.x-q.x)<3.52&&abs(p.z-q.z)<2.78&&t.room<0);
- let msg=best?'':t.food?'':guide?'靠近暖帘，走进'+guide.name:t.room===6?'看看矮桌上的茶，也可以在窗边休息':t.room>=0?'走近柜台或沿墙的陈列架':elapsed<13?(matchMedia('(pointer:coarse)').matches?'左侧摇杆行走 · 轻触雪灯祭查看活动':'Y 雪国日记　·　K 日常　·　M 全城地图'):'';
+ let msg=best?'':t.food?'':guide?'靠近暖帘，走进'+guide.name:t.room===6?'看看矮桌上的茶，也可以在窗边休息':t.room>=0?'走近柜台或沿墙的陈列架':elapsed<13?(matchMedia('(pointer:coarse)').matches?'左侧摇杆行走 · 轻触雪灯祭查看活动':'2 热饮　·　3 喝一口　·　4 暖手　·　O 选景'):'';
  let label=best?.name||'';$('#reticle').hidden=!!t.food;$('#reticle').classList.toggle('hit',!!best);
  if(!targetPlate(best))hint('otaru'+label,msg,best?[[label+'　 E',interact]]:[]);
  let pin=$('#navPoint');pin.hidden=!t.aim;
@@ -132,9 +131,9 @@ function townHUD(){
  else{let html='<b style="transform:rotate('+delta.toFixed(2)+'rad)">↑</b> '+name+'　'+Math.ceil(meters)+' m';if(pin.dataset.htm!==html){pin.innerHTML=html;pin.dataset.htm=html}}
  }
 }
-function interact(){if(peace)setStillness(false);document.body.classList.remove("silentHud");if(town?.ride)return;if(town?.mount){switchRide(false);if(!town.target)return}if(town?.shot&&!busy&&!modal)return capturePlate();if(!busy&&!modal&&!town.food){if(town.event){if(town.kyo)teaStroke();else eventTap()}else town.target?.act()}}
+function interact(){if(firstInteraction())return;if(peace&&!town?.target)return;if(peace&&!town.target.stool&&!town.target.window)setStillness(false);document.body.classList.remove("silentHud");if(town?.ride)return;if(town?.mount){switchRide(false);if(!town.target)return}if(town?.shot&&!busy&&!modal)return capturePlate();if(!busy&&!modal&&!town.food){if(town.event){if(town.kyo)teaStroke();else eventTap()}else town.target?.act()}}
 function sitHere(x,z,side){
- town.seat={x,z};player.yaw=side*PI/2;player.pitch=-.064;town.vx=town.vz=0;addStamp('临窗歇脚');note(71,0,.035)
+ town.seat={x,z};if(town.self){town.self.parasol=false;town.self.wake=elapsed}player.yaw=side*PI/2;player.pitch=-.117;town.vx=town.vz=0;addStamp('临窗歇脚');note(71,0,.035)
 }
 function stand(){town.seat=null;town.target=null}
 function townKey(e,k){
@@ -209,32 +208,76 @@ function playBox(id){
  musTime=clock+5.4;let tune={music:[79,83,86,88,86,83,79,74,76,79,83,81,79],train:[74,78,81,74,78,81,83,86,81,78,74,73,69],moon:[81,85,88,92,90,88,83,86,90,88,85,81]}[id];tune.forEach((n,i)=>note(n,i*.292,.092,1.96))
 }
 function isDrink(id){return ['tea','coffee','matcha','milk'].includes(id)}
+// Meal models live with the traveler's wrists in the street, behind the same depth buffer as the counter.
 function serve(id,name,desc){
- let g=nodeAt(town.hands);g.userData.dynamic=true;let cup=isDrink(id),noodle=['ramen','shoyu'].includes(id);
- let bowl=separate(()=>{
- miniature(id,0,0,0,1);
- for(let k of [-1,1]){
- beam([k*.32,-.27,-.21],[k*.169,-.049,.013],.072,'#1c4852',9);beam([k*.25,-.137,-.112],[k*.177,-.056,-.001],.078,'#e7cca3',9);
- rock(k*.14,-.087,0,.088,.117,.082,'#b3392e');rock(k*(cup?.084:.148),-.028,.026,.044,.093,.061,'#d04b33')
- }},g);
- let utensil=cup?null:separate(()=>{
- for(let j of [-1,1])beam([.01,.029,j*.008],[.335,.178,j*.032],.0065,'#ad6331',8);
- if(noodle){for(let j=0;j<6;j++)beam([.006*j,.028,0],[.006*j,-.155,.015*cos(j)],.004,'#ffcc70')}
- else rock(0,.006,0,.037,.055,.033,'#fdb06d')
- },g);
- town.food={g,bowl,utensil,cup,noodle,start:elapsed,msg:name+'　·　'+(cup?'暖一暖手':'趁热尝一口'),desc,played:false};
- town.vx=town.vz=0;filteredNoise(.38,.077,720);note(78,0,.051,.46)
+ let t=town,r=t.self||startFirstPerson(),g=attachTo(r.group);
+ let cup=isDrink(id),noodle=['ramen','shoyu'].includes(id);
+ let bowl=cup?hotCup(g,id==='matcha'||id==='tea'):null;
+ if(!cup){
+  let meal=separate(()=>miniature(id,0,0,0,.774),g);
+  if(noodle)tailor(g,({lathe,loop})=>{
+   lathe([[.067,.02],[.08,.028],[.115,.046],[.144,.086],[.148,.117]],id==='ramen'?'#a6432c':'#304f71',2);
+   loop([0,.112,0],.146,.0038,'#f2d3a1',3);
+   loop([0,.088,0],.142,.0024,'#f2d3a1',3)
+  })
+ }
+ let tool=cup?null:attachTo(r.group);
+ if(tool){
+  tailor(tool,({pipe,orb})=>{
+   for(let j of [-1,1]){
+    pipe([[0,0,j*.002],[.103,.042,.03+j*.009],[.242,.095,.079+j*.015]],.0037,'#c68649',2,8);
+    pipe([[.162,.065,.052+j*.012],[.255,.10,.085+j*.015]],.0044,'#552521',2,8)
+   }
+  })
+ }
+ let morsel=tool&&attachTo(tool);
+ if(morsel)tailor(morsel,({pipe,orb})=>{
+  if(noodle){
+   for(let i=0;i<6;i++){
+    let a=2.1*i;
+    pipe(Array.from({length:10},(_,j)=>[i*.004+sin(j*1.77+a)*.006,.004-j*.019,.006*cos(j*.91+a)]),.0023,'#f5c57e')
+   }
+  }else{
+   orb([0,-.015,0],[.037,.021,.024],['tuna','berry'].includes(id)?'#b94232':'#e88456',1);
+   orb([0,-.036,0],[.033,.019,.021],'#fff0d7')
+  }
+ });
+ t.food={g,id,bowl,tool,morsel,cup,noodle,start:elapsed,msg:name+'　·　'+(cup?'暖一暖手':'趁热尝一口'),desc,played:false};
+ r.up=0;r.spread=0;t.vx=t.vz=0;handleSound('cup')
+}
+function tastePose(t,above){
+ let a=t.food,age=elapsed-a.start,u=sm(age/.65)-sm((age-2.712)/.623),sip=sm((age-1.122)/.879)-sm((age-2.243)/.48);
+ let main=xyz(-.066,above-.322-(1-u)*.521,-.581),left,right;
+ let low=t.sit>.3?.118:0;
+ main.y+=low;
+ if(a.cup){
+  main.x=-.052;main.y+=.073;main.lerp(xyz(-.012,above-.114,-.258),sip);
+  a.g.rotation.x=.128+.443*sip;animateDrink(a.bowl,elapsed,sip);
+  left=main.clone().add(xyz(-.092,-.026,.018));right=main.clone().add(xyz(.091,-.029,.021))
+ }else{
+  main.y-=a.noodle?.058:.013;
+  main.z+=t.sit*.084;main.x=-.049;
+  left=main.clone().add(xyz(a.noodle?-.146:-.137,.05,.063));
+  let at=main.clone().add(xyz(.03,a.noodle?.136:.088,.003));
+  at.lerp(xyz(-.021,above-.075,-.2),sip);
+  a.tool.position.copy(at);a.tool.rotation.x=-sip*.219;a.tool.rotation.z=.104-.674*sip;
+  right=at.clone().add(xyz(.166,.067,.051).applyQuaternion(a.tool.quaternion));
+  a.morsel.visible=age<2.041;
+  if(a.noodle)a.morsel.scale.y=.12+min(1,sip*2.34)*(1-sm((age-1.678)/.323));
+ }
+ a.g.position.copy(main);return {left,right,u}
 }
 function mealMotion(){
- let a=town.food,t=elapsed-a.start,up=sm(t/.67)-sm((t-2.72)/.62),sip=sm((t-1.17)/.83)-sm((t-2.18)/.49);
- let d=.596-(a.cup?.388:.128)*sip,offset=Math.tan(camera.fov*PI/360);
- a.g.quaternion.copy(camera.quaternion);
- a.g.position.copy(v(0,(-1.79+(a.cup?1.33:a.noodle?1.13:1.28)*up)*offset+(a.cup?-.015:.021)*sip,d).applyQuaternion(camera.quaternion)).add(camera.position);
- a.bowl.rotation.x=.35+(a.cup?.41:.089)*sip;
- if(a.utensil){a.utensil.position.set(.084*(1-sip),.145+.22*sip,.028+.41*sip);a.utensil.visible=sip<.98}
- if(t>=1.84&&!a.played){a.played=true;filteredNoise(.71,.172,a.cup?580:a.noodle?1560:930,.14,0,'bandpass',.44);note(72,.55,.035,.74)}
- if(t>3.38){a.g.traverse(o=>o.geometry?.dispose());town.hands.remove(a.g);town.food=null;notifyUser(a.desc,3600)}
+ const t=town,a=t.food,age=elapsed-a.start;
+ if(age>=1.932&&!a.played){a.played=true;handleSound(a.cup||a.noodle?'sip':'coat')}
+ if(age>3.38){
+  for(let o of [a.g,a.tool])if(o){
+   o.traverse(m=>{if(m.isSprite)m.material.dispose();else m.geometry?.dispose()});o.removeFromParent()
+  }
+  t.food=null;notifyUser(a.desc,3600)
+ }
 }
+
 function guideTo(x,z,name){
  town.aim={x,z,name};closeModal();notifyUser('已标记 · '+name+'　跟着上方箭头走')
 }

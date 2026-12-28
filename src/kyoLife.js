@@ -28,7 +28,7 @@ function kyotoFrame(dt,speaking){
  if(t.seat){camera.position.x=lerp(p.x,t.seat.x,t.sit);camera.position.z=-lerp(p.z,t.seat.z,t.sit)}
  camera.rotation.set(p.pitch,-p.yaw,0,'YXZ');
  camera.fov=max(innerWidth<innerHeight?75:27,t.frameWidth??opt.fov)-t.zoom*min(23,(t.frameWidth??opt.fov)-18);
- dialogFraming(dt,speaking);camera.updateProjectionMatrix();
+ naturalView(dt,speaking);soundscape(t,dt);dialogFraming(dt,speaking);camera.updateProjectionMatrix();
  if(t.food)mealMotion();if(t.event)teaMove();
  uniforms.brush.value=lerp(uniforms.brush.value,[room>=0?.068:.247,.95,0][styleMode],expEase(4,dt));
  score(clock,false);
@@ -37,7 +37,7 @@ function kyotoFrame(dt,speaking){
  if(p.x<-15){filteredNoise(2.7,.131,2600,.36,.08,'bandpass',.34);if(rand()<.29)note(87,0,.024,1.65)}
  else if(abs(p.x+9)<7)filteredNoise(2.67,.144,753,-.27,.13,'bandpass',.41)
  }
- render3D(elapsed);if(!speaking){kyotoHud();trailHUD();cityHUD()}
+ render3D(elapsed);if(!speaking){kyotoHud();trailHUD();cityHUD();softHint()}
 }
 function kyotoHud(){
  let t=town,p=player,h=t.f,f=kTimes[h.sun];
@@ -58,7 +58,7 @@ function kyotoHud(){
  t.target=best;
  $('#reticle').hidden=!!t.food;$('#reticle').classList.toggle('hit',!!best);
  let q=kStores.find(q=>abs(q.x-p.x)<3.2&&abs(q.z-p.z)<2.88);
- let msg=best||t.food?'':t.room>=0?'走近柜台，或看看架上的小物':q?'走进'+q.name:elapsed<12?'Y 花见手帐　·　K 山城日常　·　M 地图':'';
+ let msg=best||t.food?'':t.room>=0?'走近柜台，或看看架上的小物':q?'走进'+q.name:elapsed<12?'1 纸伞　·　2 热饮　·　3 喝一口　·　O 选景':'';
  if(!targetPlate(best))hint('kyoto'+(best?.name||''),msg,best?[[best.name+'　 E',interact]]:[]);
  let pin=$('#navPoint');pin.hidden=!t.aim;
  if(t.aim){

@@ -62,7 +62,7 @@ function kGrove(){
  let a=m*.931;
  tri(p,[p[0]+.161*cos(a),p[1]+.116,p[2]+.184*sin(a)],[p[0]+.58*cos(a),p[1]-.271+.084*m,p[2]+.464*sin(a)],mul(c,range(.73,1.26)))}
  }
- if(j%2===0)rock(x,h-.73,z,1.93,.973,1.84,c,6)
+ if(j%2===0)sasaCrown(x+dx,h,z,c,j)
  }}
  for(let j of [-1,1]){
  let x=-18.16+j*2.27;

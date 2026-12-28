@@ -71,8 +71,7 @@ function shopHouse(q,i){
  for(let g of [2.24,4.58]){b(g,1.81,j*4.025,1.78,1.44,.076,'#ffac58');for(let m=-3;m<=3;m++)b(g+m*.283,1.81,j*4.076,.056,1.54,.07,trim);for(let h of [1.12,1.89,2.52])b(g,h,j*4.079,1.87,.067,.063,inkWood)}
  wall(0,.345,j*2.47,.26,.69,3.06,trim);
  b(0,2.666,j*2.47,.27,.64,3.06,inkWood);
- for(let a=0;a<6;a++)b(0,1.492,j*(.97+a*.58),.164,1.725,a?.062:.156,inkWood);
- for(let h of [.7,1.98,2.315])b(0,h,j*2.47,.28,.088,3.05,inkWood);
+ streetWindow(q,i,j);
  b(0,1.51,j*3.911,.33,3.03,.21,inkWood);
  for(let d of [1.14,3.56])b(-.147,1.51,j*d,.094,2.94,.16,trim);
  b(-.12,.718,j*2.45,.46,.087,2.92,paper);
@@ -83,10 +82,18 @@ function shopHouse(q,i){
  for(let h of [.33,.935,1.84,2.26])b(-.008,h,j*.456,.12,.072,.904,inkWood);
  b(-.066,1.27,j*.158,.073,.39,.044,gold)
  });door.userData.dynamic=true;
- let open=0;updates.push((t,dt)=>{
- let near=abs(player.x-x)<1.97&&abs(player.z-z)<1.71;
+ let open=0,latch=0;updates.push((t,dt)=>{
+ let delta=(player.x-x)*s;
+ let near=abs(delta)<(open>.04?1.44:town.self?.speed>2.82?1.42:.983)&&abs(player.z-z)<1.15;
+ if(near&&!open&&dt){
+  if(j>0)reachDoor(q,delta>0?1:-1);
+  if(!latch&&town.self?.speed<2.7)latch=.145
+ }
+ if(latch>0){latch-=dt;if(latch>0)return;latch=-1}
+ if(!near)latch=0;
+ 
  if(near&&open===0&&j>0&&dt){filteredNoise(.41,.065,830);note(87,0,.037,.92)}
- open=clamp(open+(near?1:-1)*dt*(near?3.4:1.84));door.position.z=-j*.94*sm(open)
+ open=clamp(open+(near?1:-1)*dt*(near?(town.self?.speed>2.82?5.39:2.594):1.54));q._slide=sm(open);door.position.z=-j*.94*q._slide
  });
  // Posts, glowing rear windows and cast iron pendant lights
  b(6.78,1.74,2.8*j,.12,1.864,1.57,trim);b(6.69,1.74,2.8*j,.06,1.75,1.41,'#ffba67');
@@ -167,9 +174,19 @@ function shopHouse(q,i){
  }else{
  wall(1.33,.43,2.58,.16,.816,.17,inkWood);b(1.33,.873,2.58,1.39,.088,1.31,'#ac5e37');block(X(1.33),z+2.58,1.4,1.31);
  for(let u of [.5,2.39]){cyl(X(u),.02,z+2.58,.193,.121,.441,trim);cyl(X(u),.45,z+2.58,.327,.322,.097,col);block(X(u),z+2.58,.557,.56)}
- miniature(menu[2][2],X(1.39),.92,z+2.59,1.16);steamAt(X(1.39),1.13,z+2.59);
- spot(X(1.39),z+2.59,'靠窗坐一会儿',()=>sitHere(X(2.39),z+2.58,s),2.17,.96,i)
+ // The same glazed cup transfers between the saucer and the walking rig.
+ let cupX=X(1.646),cupZ=z+2.471,cupY=1.024;
+ cyl(cupX,.944,cupZ,.114,.121,.014,'#dfcaa2',20);
+ cyl(cupX,.958,cupZ,.089,.103,.003,'#6b5041',22);
+ let groundCup=separate(()=>{cyl(0,0,0,.035,.059,.102,blueCup(),20);cyl(0,.1,0,.061,.064,.009,'#dfcda4',20);cyl(0,.105,0,.057,.057,.004,town.kyo?'#566035':'#503026',19)});
+ function blueCup(){return town.kyo?'#417a72':'#325984'}
+ groundCup.position.copy(v(cupX,.961,cupZ));
+ let loc={x:cupX,z:cupZ,y:cupY,mesh:groundCup,id:i};(town.tableware??=[]).push(loc);
+ updates.push(()=>{groundCup.visible=!(town.room===i&&town.seat&&town.sit>.12&&!town.food)&&hypot(player.x-cupX,player.z-cupZ)<24});
+ rand();
+ spot(X(1.39),z+2.59,'靠窗坐一会儿',()=>sitHere(X(2.39),z+2.58,s),2.33,.96,i).stool=true
  }
+ roomCraft(q,i,store);
  spot(X(4.61),z,store?'和'+q.host+'聊聊 · 挑选':'找'+q.host+'点餐',()=>shopPage(i),3.24,1.48,i);
  for(let d of [-1.96,1.96])spot(X(4.53),z+d,store?'看看店里的珍藏':'看看菜单',()=>shopPage(i),2.21,1.17,i);
 }

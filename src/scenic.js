@@ -158,8 +158,8 @@ function machiyaTop(q,i,H){
   }
   // Timber lattice is set in front of a lower panel with narrow vertical boards.
   for(let j=0;j<16;j++)b(-.147,.359,r*(1.125+j*.177),.059,.613,.16,mul(wood,.9+.24*(j%3)));
-  for(let j=0;j<19;j++)b(-.141,1.388,r*(1.086+j*.152),.091,1.374,j%3===0?.045:.024,wood);
-  for(let h of [.712,1.119,1.842,2.045])b(-.208,h,r*2.491,.089,.049,2.891,wood);
+  for(let j=0;j<19;j++)if(j<2||j>16)b(-.141,1.388,r*(1.086+j*.152),.091,1.374,j%3===0?.045:.024,wood);
+  for(let h of [.712,2.045])b(-.208,h,r*2.491,.089,.049,2.891,wood);
   for(let j=0;j<12;j++){
    let a=r*(1.653+j*.172);
    beam(p(-.468,.042,a),p(-.392,.356,a),.015,'#ab8859',5);

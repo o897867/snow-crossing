@@ -5,6 +5,7 @@ function westName(x,z){return x<-187?z<60?'天狗山 · 展望台':z<115?'天狗
 function coveredWest(x,z){return (x< -80&&x> -92.7&&z>11&&z<34)||(x< -79&&x>-86&&z>=39&&z<=70)}
 function slopeQuad(x,u,z,v,h,c){face([x,westY(x)+h,z],[x,westY(x)+h,v],[u,westY(u)+h,v],[u,westY(u)+h,z],c)}
 function inaho(){
+ hillSnow();
  let t=town;
  wall(-212,-70,-32,-22.89);soil(-101,-74,-23,154,-.008,'#c4d1e2');soil(-74,-42,68,154,-.011,'#c3ccdf');
  for(let [a,b] of [[-213,-188],[-188,-158],[-158,-155],[-155,-101]]){
@@ -81,6 +82,7 @@ function snowHome(x,z,w,d,i){
  let y=westY(x-w*.5),h=range(4.93,7.19),base=westY(x+w*.5),stone=pick(['#99766c','#94765d','#b3a696','#778a8a','#a96858','#547783']);
  box(x,(base+y)/2+.26,z,w,y-base+.6,d,'#736e72');box(x,y+h*.5+.4,z,w,h,d,stone);block(x,z,w+.18,d+.181);
  for(let k of [-1,1]){
+  winterHome(x,y,z,w,d,h,k,i);
   let zz=z+k*(d/2+.041),X=x+k*(w/2+.05);
   for(let j=0;j<floor(h/.259);j++)box(x,y+.51+j*.259,zz,w,.021,.032,mul(stone,.76));
   for(let j of [-1,1])for(let f of [1.65,4.12]){

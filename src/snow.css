@@ -103,3 +103,14 @@ body:not(.quietTour) #scenicTitle,body.quietTour #hud,body.quietTour #tools,body
 @media(max-width:840px){#scenicDesk footer{flex-wrap:wrap}}
 @media(max-width:500px){#scenicDesk header{flex-direction:column;align-items:flex-start}#pinView,#keepPlace{padding:7px 10px;font-size:12px}}
 
+
+#travelNote{pointer-events:none;position:fixed;bottom:5.8vh;text-align:center;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#12232aaa 27%,#12232aaa 72%,transparent);letter-spacing:.11em;font-size:15px;padding:11px 52px;color:#fff6df;opacity:0;z-index:4}
+body:not(.quietTour) #travelNote{display:none}
+.frontStops{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 15px}
+.frontStops button{flex:1;background:#305353;color:#fff6df;white-space:nowrap;padding:12px 8px;font:500 16px "Noto Serif SC",serif;letter-spacing:.12em}
+.frontStops button em{font:italic 14px Georgia,serif;margin-right:18px;color:#ffc88b}
+.frontStops button:hover,.frontStops button:focus-visible{background:#80422f;color:#fff}
+#scenicDesk .frameShelf img{aspect-ratio:1.92}
+@media(max-width:650px){.frontStops{gap:5px}.frontStops button{font-size:13px;letter-spacing:0}.frontStops button em{display:none}}
+@media(max-height:775px) and (min-width:871px){#scenicDesk{padding:14px 33px 19px}#scenicDesk header{margin:0 30px 6px 0}#scenicDesk p{margin:3px 0 10px}#scenicDesk footer{margin-top:11px}.frameShelf b{margin:6px 0 3px}.frontStops button{padding:9px}.frameShelf{gap:12px}.frontStops{margin-bottom:10px}}
+
