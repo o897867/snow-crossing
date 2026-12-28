@@ -109,6 +109,7 @@ function board(x,z,text,y=0,a=0){
  sign(x,y+1.63,z+.08,2.75,.57,text,'#234347','#ffedbb',PI,false)
 }
 function streetLamp(x,z,y=0){
+ registerLamp(x,y+3.19,z,1.49);
  let iron='#262631';
  cyl(x,y,z,.11,.06,3.05,iron,7);cyl(x,y,z,.2,.12,.6,iron,7);
  cyl(x,y+2.61,z,.11,.32,.29,iron,6);cyl(x,y+2.9,z,.21,.29,.61,'#ffdf9a',6);

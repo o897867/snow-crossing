@@ -58,6 +58,8 @@ function shopHouse(q,i){
  wall=(u,y,d,w,h,l,c)=>{b(u,y,d,w,h,l,c);block(X(u),z+d,w,l)},
  signHere=(u,y,d,w,h,t,bg,fg)=>sign(X(u),y,z+d,w,h,t,bg,fg,s*PI/2,false),
  trim=town.kyo?i%2?'#432923':'#613a2e':['#6e3922','#2d4c48','#514135','#603129','#493027','#58433b'][i],paper=town.kyo?'#bb9771':'#d79b61',gold='#ffcc7a',slate='#22354c',W=4,store=i===1||i===3;
+ registerLamp(X(2.654),2.37,z,-.82);
+ if(store)registerLamp(X(-.41),2.06,z,-.858);
  // Front and rear elevations, framed open windows and two sliding doors.
  b(3.5,.005,0,7,.034,8,inkWood);
  for(let j=0;j<23;j++)b(.159+j*.303,.022,0,.297,.016,7.93,pick(['#ae6841','#c57d49','#b17447','#aa5e39']));

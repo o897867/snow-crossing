@@ -75,6 +75,7 @@ function paperLight(q,i,j){
  let {x,z,s}=q,ky=town.kyo;
  let base=x+s*(ky?.684:.618),a=z+j*(ky?1.449:1.521),Y=ky?1.963:2.044;
  let w=ky?.178:.215,H=i%2?.338:.404;
+ registerLamp(base,Y,a,-.981);
  let clay=ky?(i===0?'#df5837':i===1?'#f4cf92':i===2?'#be382b':'#ffce87'):i===0?'#e33926':i===2?'#f0d197':'#ffc378';
  let ink=ky?['茶寮','版画','甘味','風鈴','初花'][i]:['拉麺','硝子','鮨','音楽','珈琲','菓子'][i];
  let root=nodeAt(scene,base,Y+.708,a);root.userData.dynamic=true;

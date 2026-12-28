@@ -13,6 +13,7 @@ function figureSurface(){
  varying vec4 ink;varying vec3 worldN,p,local;
  uniform sampler2D occlusion;uniform mat4 shadowVP;
   ${foundShade}
+  ${streetBounce}
  void main(){
   if(flip>.5&&p.y<lake-.01)discard;
   if(flip>1.5&&p.y<(flip>2.5?3.254:.053))discard;
@@ -110,6 +111,10 @@ function figureSurface(){
     float highlight=length(a-vec2(-.035-.109*tint.b,.139));
     c+=vec3(.971,.899,.756)*(1.-smoothstep(.028,.078,highlight));
     c+=vec3(.243,.264,.334)*(1.-smoothstep(.012,.058,length(a-vec2(.126*tint.b,-.106))));
+  }
+  if(d<12.&&lanterns>.001){
+   vec3 practical=warmKey(p,n,look,.124+gloss*.51+skin*.22);
+   c+=practical*(.56+.47*tint)*(.86+rim*.43)*(1.-smoothstep(8.,12.,d));
   }
   c=mix(c,haze,1.-exp(-pow(d*(fogD+drizzle*.006),2.)));
   gl_FragColor=vec4(c,1.);

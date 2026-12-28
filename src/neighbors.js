@@ -19,8 +19,12 @@ function person(id,path,coat,scarf,angle,job=null){
  let indoor=id>=10&&!job,
  root=nodeAt(scene),torso=nodeAt(root,0,.808),head=nodeAt(torso,0,.58),limbs=[],phase=id*4.7,skirt=[2,4,5,11,14,15].includes(id);
  root.userData.dynamic=true;root.scale.setScalar(indoor?1.04:[1.01,1.065,.974,1.05,.965,1.02,1.089,.96,1.097,.987][id%10]);
- softDisc(root,1.24,.88,.74).position.y=indoor?.046:.032;
+ const contact=softDisc(root,1.24,.88,.74);contact.position.y=indoor?.046:.032;
  const rig=dressWalker(id,root,torso,head,coat,scarf,indoor,limbs);
+ if(!indoor){
+  const m=rig.shade=contact.clone();m.material=contact.material.clone();
+  m.userData.keep=true;m.visible=false;scene.add(m)
+ }
  let umbrella=null;
  if(!indoor&&(town.kyo?id%3!==2&&id<10||[75,77,79].includes(id):id%3===1||job?.timetable)){
  umbrella=nodeAt(root);

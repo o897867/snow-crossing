@@ -37,6 +37,7 @@ function drift(x,y,z,w,h,d){
  form(x,y-.08,z,[[0,w,d],[h*.39,w*.83,d*.85,0,w*.07],[h*.68,w*.61,d*.64,d*.039],[h*.859,w*.36,d*.38,d*.04,-w*.052],[h*.938,0,0]],col,13)
 }
 function lamp(x,y,z,gas=true){
+ registerLamp(x,y+(gas?2.95:1.16),z,gas?1.46:-.915);
  locks.push([x,z,.493]);
  const iron=lit('#253037'),c='#ffdb88';
  if(gas){

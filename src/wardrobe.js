@@ -14,6 +14,7 @@ function travelFabric(){
  }`,`
  varying vec3 albedo,N,wp,loc;varying float kind;
  uniform float warmth;
+ ${streetBounce}
  void main(){
  vec3 n=normalize(N),V=normalize(cameraPosition-wp);
  if(dot(n,V)<0.)n=-n;
@@ -37,6 +38,7 @@ function travelFabric(){
   c+=light*.49+side*.19+.11*max(0.,reflect(-V,n).y);
  }
  c+=vec3(.161,.071,.021)*(.26+warmth)*(.16+top)*(.2+side);
+ c+=warmKey(wp,n,V,.41)*(.39+.61*albedo);
  gl_FragColor=vec4(c,1.);
  }`,{side:T.DoubleSide});
  a.uniforms.warmth??={value:0};

@@ -27,7 +27,7 @@ function init3D(){
  camera=new T.PerspectiveCamera(62,1,.045,280);mirror=camera.clone();
  rt=new T.WebGLRenderTarget(400,200);out=new T.WebGLRenderTarget(800,400,{samples:2});
  out.depthTexture=new T.DepthTexture(800,400);
- uniforms={previousFrame:{value:null},dissolve:{value:0},optics:{value:new T.Vector2()},fowl:{value:[new T.Vector4(),new T.Vector4()]},wake:{value:new T.Vector4()},castMap:{value:null},castVP:{value:new T.Matrix4()},castStrength:{value:0},starScreen:{value:new T.Vector3()},weave:{value:fibres()},zBuffer:{value:out.depthTexture},persp:{value:new T.Vector2()},detailed:{value:1},treadL:{value:xyz(0,1000)},treadR:{value:xyz(0,1000)},drizzle:{value:0},wetMap:{value:null},wetOn:{value:0},nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
+ uniforms={lightsNear:{value:Array.from({length:4},()=>new T.Vector4())},lanterns:{value:0},previousFrame:{value:null},dissolve:{value:0},optics:{value:new T.Vector2()},fowl:{value:[new T.Vector4(),new T.Vector4()]},wake:{value:new T.Vector4()},castMap:{value:null},castVP:{value:new T.Matrix4()},castStrength:{value:0},starScreen:{value:new T.Vector3()},weave:{value:fibres()},zBuffer:{value:out.depthTexture},persp:{value:new T.Vector2()},detailed:{value:1},treadL:{value:xyz(0,1000)},treadR:{value:xyz(0,1000)},drizzle:{value:0},wetMap:{value:null},wetOn:{value:0},nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
  post=new T.Scene();flatCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  paint=shader(`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,`
  uniform sampler2D previousFrame;uniform float dissolve;
@@ -273,6 +273,7 @@ function environment(){
  sea.rotation.x=-PI/2;sea.position.set(0,waterY,-16);scene.add(sea);
  mat=shader(`attribute vec3 tint; varying vec3 shade,wp;void main(){shade=tint;wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,`
  varying vec3 shade,wp;
+ ${streetBounce}
  uniform sampler2D occlusion;uniform mat4 shadowVP;
  ${foundShade}
  void main(){
@@ -446,6 +447,12 @@ function environment(){
      float shadow=length((at+light*clamp(dot(at,-light),0.,1.32))*vec2(.9,1.1));
      c*=1.-floorLight*(.44*exp(-toe*8.)+.23*exp(-length(at)*2.57)+.287*exp(-shadow*3.51)*day);
     }
+    if(harbor>.1&&dist<13.&&lanterns>.001){
+      vec3 n0=normalize(cross(dFdx(wp),dFdy(wp)));
+      vec3 toEye=normalize(eye-wp);
+      vec3 light=warmKey(wp,n0,toEye,.121+.72*drizzle*abs(n0.y));
+      c+=light*(.36+.44*shade)*(1.-smoothstep(8.,13.,dist));
+    }
     float depthFog=fogD+drizzle*.0066;
     if(harbor>.1&&harbor<.5&&eye.y>11.&&wp.y<13.){
      float h=smoothstep(11.,15.5,eye.y);
@@ -471,7 +478,7 @@ function environment(){
 }
 function render3D(t){
  if(town?.tiles){updateChunks();drawRide()}
- uniforms.tm.value=t;uniforms.eye.value.copy(camera.position);sky.position.copy(camera.position);updateSunPatch(t);reflectWindows(t);
+ uniforms.tm.value=t;uniforms.eye.value.copy(camera.position);sky.position.copy(camera.position);lightStreet();updateSunPatch(t);reflectWindows(t);
  mirror.copy(camera);mirror.position.y=2*waterY-camera.position.y;mirror.rotation.set(-camera.rotation.x,camera.rotation.y,-camera.rotation.z,'YXZ');
  if(waterInFrame()){sea.visible=false;uniforms.flip.value=1;renderer.setRenderTarget(rt);renderer.render(scene,mirror);}
  renderStreetMirror();sea.visible=true;uniforms.flip.value=0;renderer.setRenderTarget(out);renderer.render(scene,camera);
