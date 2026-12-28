@@ -12,7 +12,7 @@ function bake(){
  lightCam=new T.OrthographicCamera(-42,42,42,-42,1,162);
  depthMaterial=new T.MeshBasicMaterial({side:T.DoubleSide});
  }
- let hidden=[];scene.traverse(o=>{if(o.visible&&(o.isSprite||o.isPoints||o===sky||o===sea||o.material?.transparent||o===crane||steps.some(s=>s.m===o)||folds.includes(o))){o.visible=false;hidden.push(o)}});
+ let hidden=[];scene.traverse(o=>{if(o.visible&&(o.isSprite||o.isPoints||o===sky||o===sea||o.material?.transparent||o===crane||o.userData.dynamic||steps.some(s=>s.m===o)||folds.includes(o))){o.visible=false;hidden.push(o)}});
  lightCam.position.set(38,53,-42);lightCam.lookAt(0,0,-17);lightCam.updateMatrixWorld();
  uniforms.shadowVP.value=new T.Matrix4().multiplyMatrices(lightCam.projectionMatrix,lightCam.matrixWorldInverse);
  scene.overrideMaterial=depthMaterial;
@@ -25,7 +25,7 @@ function init3D(){
  renderer.outputColorSpace=T.LinearSRGBColorSpace;
  camera=new T.PerspectiveCamera(62,1,.045,280);mirror=camera.clone();
  rt=new T.WebGLRenderTarget(400,200);out=new T.WebGLRenderTarget(800,400,{samples:2});
- uniforms={occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
+ uniforms={roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
  post=new T.Scene();flatCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  paint=shader(`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,`
  varying vec2 uv0;
@@ -33,6 +33,14 @@ function init3D(){
  vec2 uv=uv0,px=1./res;
  float n=hash(gl_FragCoord.xy)-.5;
  vec3 col=texture2D(tex,uv).rgb;
+ if(iris>0.001){
+   vec2 delta=uv-.5;
+   float spread=iris*(1.-iris)*.45;
+   vec3 rays=vec3(0.);
+   for(int i=0;i<7;i++)rays+=texture2D(tex,uv+delta*float(i)*spread*.16).rgb;
+   col=mix(col,rays/7.,.76);
+ }
+ 
  if(brush>.005){
    vec2 p=uv*res*.75;
    float a=noise(p*.014)*4.+.5;
@@ -59,20 +67,29 @@ function init3D(){
  col+=bloom*.044;
  col=mix(vec3(dot(col,vec3(.25,.63,.12))),col,1.09);
  col=col*(1.08-.30*pow(length(uv-.5),2.))-.017+n*.022;
+ if(iris>0.){
+  vec2 k=vec2(res.x/res.y,1.);
+  float r=length((uv-.5)*k)/length(.5*k);
+  float corr=.01*noise(uv*26.)+.02*n;
+  float t=mix(r,1.-r,entering)+corr;
+  float h=1.48*iris-.233;
+  col+=vec3(.72,.39,.088)*exp(-abs(h-t)*13.)*min(iris*5.,1.);
+  col=mix(col,vec3(1.,.959,.863)+.018*n,smoothstep(t-.21,t+.19,h));
+ }
  gl_FragColor=vec4(col,1.);
  }`);
  post.add(new T.Mesh(new T.PlaneGeometry(2,2),paint));size3D()
 }
 function size3D(){
  if(!renderer)return;
- let w=innerWidth,h=innerHeight,d=min(devicePixelRatio||1,1.5,2000/w,1400/h);
+ let w=innerWidth,h=innerHeight,d=min(devicePixelRatio||1,1.5,2100/w,1440/h)*(opt.low?.68:1);
  viewW=round(w*d);viewH=round(h*d);
  camera.aspect=w/h;camera.fov=w/h<1?76:62;camera.updateProjectionMatrix();
  renderer.setSize(viewW,viewH,false);out.setSize(viewW,viewH);rt.setSize(round(viewW*.52),round(viewH*.52));uniforms.res.value.set(viewW,viewH);
 }
 function shader(vert,frag,opts={}){
  return new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:`
- uniform float tm,day,brush,lake,flip,fogD;
+ uniform float tm,day,brush,lake,flip,fogD,iris,entering,cut,roof;uniform vec3 playerEye;
  uniform vec2 res;uniform vec3 zen,hor,sun,haze,ocean,eye,dir;uniform sampler2D ref,tex;
  float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
@@ -126,6 +143,17 @@ function environment(){
  uniform sampler2D occlusion;uniform mat4 shadowVP;
  void main(){
  if(flip>.5&&wp.y<lake-.01)discard;
+ if(roof>.5&&abs(wp.x)<3.49&&wp.y>3.53&&wp.z<9.&&wp.z>-46.)discard;
+ if(cut>.003&&flip<.5){
+  vec3 ray=playerEye-cameraPosition;
+  float k=dot(wp-cameraPosition,ray)/max(.0001,dot(ray,ray));
+  if(k<.94&&wp.y>playerEye.y-1.18&&(length(wp.xz-playerEye.xz)>.74||wp.y>playerEye.y+.88)){
+   float d=length(wp-cameraPosition-ray*k);
+   float w=mix(.7,2.85,cut)*mix(1.,.45,k);
+   if(d<w*(.84+hash(floor(gl_FragCoord.xy*.75))*.16))discard;
+   if(cameraPosition.y>playerEye.y+4.&&wp.y>playerEye.y+1.36&&k<.66)discard;
+  }
+ }
  float dist=length(wp-cameraPosition);
  vec2 uv=(wp.xz+wp.y*vec2(.48,.89));
  float n=(noise(uv*4.)-.5)*.052+(noise(uv*32.)-.5)*.043;
@@ -150,7 +178,7 @@ function environment(){
 }
 function render3D(t){
  uniforms.tm.value=t;uniforms.eye.value.copy(camera.position);sky.position.copy(camera.position);
- mirror.copy(camera);mirror.position.y=2*waterY-camera.position.y;mirror.rotation.set(-camera.rotation.x,camera.rotation.y,0,'YXZ');
+ mirror.copy(camera);mirror.position.y=2*waterY-camera.position.y;mirror.rotation.set(-camera.rotation.x,camera.rotation.y,-camera.rotation.z,'YXZ');
  sea.visible=false;uniforms.flip.value=1;renderer.setRenderTarget(rt);renderer.render(scene,mirror);
  sea.visible=true;uniforms.flip.value=0;renderer.setRenderTarget(out);renderer.render(scene,camera);
  renderer.setRenderTarget(null);renderer.render(post,flatCam)

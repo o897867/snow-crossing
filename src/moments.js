@@ -109,8 +109,8 @@ function prepareMoment(){
 function setMoment(){
  if(!experience)return;
  if(index===4&&experience.seen){facePath();actionTime=-100;experience.seen=false;experience.group.visible=false;zone='';return}
- if(index===13&&experience.seen){facePath();actionTime=-100;experience.seen=false;zone='';return}
- toggleAuto(false);actionTime=elapsed;experience.group.visible=true;experience.seen=true;zone='';
+ if(index===13&&experience.seen){endWheel();return}
+ hero.kick=1;body.halt();toggleAuto(false);actionTime=elapsed;experience.group.visible=true;experience.seen=true;zone='';
  notifyUser(moments[index][1],3100);
  if(index===5){note(76,0,.146,.48);note(52,.16,.14,.31)}
  if(index===3){speedRun=1.1;player.yaw=0;player.pitch=-.465}
@@ -127,22 +127,23 @@ function stepMoment(dt,walking){
  let a=elapsed-actionTime;
  if(experience.group.visible)experience.update(a);
  if(index===3){
- cameraDip=lerp(cameraDip,speedRun?.43:0,.17);
+ cameraDip=lerp(cameraDip,speedRun?.43:0,expEase(10.3,dt));
  if(speedRun&&!pointer&&clock>lookUntil){
- player.yaw=lerp(player.yaw,atan2(center(player.z+5)-player.x,5),.113);
- player.pitch=lerp(player.pitch,-.458+atan2(height(player.z+3)-height(player.z),3),.135);
+ player.yaw+=wrap(atan2(center(player.z+5)-player.x,5)-player.yaw)*expEase(6.92,dt);
+ player.pitch=lerp(player.pitch,-.458+atan2(height(player.z+3)-height(player.z),3),expEase(7.87,dt));
  }}
  if(index===4){
  if(walking&&a>.28){actionTime=-100;experience.seen=false;experience.group.visible=false;zone=''}
  cameraDip=lerp(cameraDip,experience.seen?.69:0,1-Math.exp(-dt*3))
  }
- if(experience.look&&a>=0&&a<1.55&&!pointer&&!walking&&experience.seen){
+ if(index!==13&&experience.look&&a>=0&&a<1.55&&!pointer&&!walking&&experience.seen){
  let [X,Y,Z]=experience.look,x=X-player.x,y=Y-1.62,z=Z-player.z,k=(1-Math.exp(-dt*4))*sm((1.55-a)*2);
  player.yaw+=wrap(atan2(x,z)-player.yaw)*k;player.pitch=lerp(player.pitch,atan2(y,hypot(x,z)),k)
  }
 }
 function wheelRide(){
  if(index!==13||!experience?.seen)return;
+ if(experience.leaving){let u=sm((elapsed-experience.leaving.t)/1.46);camera.position.lerp(experience.leaving.eye,1-u);camera.quaternion.slerp(experience.leaving.q,1-u);if(u===1){experience.seen=false;experience.leaving=null;zone=''}return}
  let t=clamp((elapsed-actionTime)/19),a=sm(t)*tau;
  let x=-12+7.1*sin(a),y=10-7.1*cos(a),s=23.7,u=sm(t*7)*sm((1-t)*7);
  let p=v(x,y,s);

@@ -28,6 +28,7 @@ function tree(x,y,z,h){
 }
 function drift(x,y,z,w,h,d){rock(x,y-.06,z,w,h,d,mul(P[4],range(.8,1)))}
 function lamp(x,y,z,gas=true){
+ locks.push([x,z,.493]);
  const iron=lit('#253037'),c='#ffdb88';
  if(gas){
  cyl(x,y,z,.2,.16,.21,iron);cyl(x,y+.18,z,.12,.063,.7,iron);cyl(x,y+.8,z,.062,.044,1.8,iron);
@@ -53,6 +54,7 @@ function wire(a,b,slack=.55,r=.015,c=lit('#282332')){
  let pts=[];for(let i=0;i<=12;i++){let t=i/12;pts.push(a.map((x,j)=>lerp(x,b[j],t)-(j===1?slack*4*t*(1-t):0)))}line(pts,r,c)
 }
 function railing(x,y,a,b,red=false){
+ if(dockDays.includes(index)&&x>0&&a<dockZ-1.28&&b>dockZ+1.28){railing(x,y,a,dockZ-1.28);railing(x,y,dockZ+1.28,b);return}
  let c=red?'#a63420':lit('#293945'),n=Math.ceil((b-a)/2.4),d=(b-a)/n;
  for(let i=0;i<=n;i++){let z=a+i*d;
  box(x,y+.42,z,.18,.84,.18,c);box(x,y+.85,z,.25,.1,.25,c);if(snow)drift(x,y+.945,z,.16,.095,.16);

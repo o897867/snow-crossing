@@ -9,7 +9,7 @@ function setupMusic(){
  air=audio.createBufferSource();air.buffer=buffer;air.loop=true;wind=audio.createBiquadFilter();wind.type='lowpass';wind.frequency.value=510;let gain=audio.createGain();gain.gain.value=.13;air.connect(wind);wind.connect(gain);gain.connect(bus);air.start()
 }
 function setMusic(on){
- try{setupMusic();if(audio.state!=='running')audio.resume();enabled=on;bus.gain.setTargetAtTime(on?.57:0,audio.currentTime,.12);icon($('#sound'),on?'volume':'mute');$('#sound').title=on?'关闭声音 · B':'开启声音 · B'}catch{notifyUser('此浏览器暂时无法播放声音')}
+ try{setupMusic();if(audio.state!=='running')audio.resume();enabled=on;bus.gain.setTargetAtTime(on?opt.volume:0,audio.currentTime,.12);icon($('#sound'),on?'volume':'mute');$('#sound').title=on?'关闭声音 · B':'开启声音 · B'}catch{notifyUser('此浏览器暂时无法播放声音')}
 }
 function note(midi,delay=0,volume=.13,duration=3){
  if(!enabled)return;let t=audio.currentTime+delay;
@@ -34,3 +34,20 @@ function score(t,walked){
  musTime=t+(index===13?.58:.912);melody++
  }
 }
+function filteredNoise(seconds,volume,frequency,pan=0,delay=0,type='lowpass',tail=.08){
+ if(!enabled||!audio||audio.state!=='running')return;
+ let t=audio.currentTime+delay,g=audio.createGain(),src=audio.createBufferSource(),filter=audio.createBiquadFilter(),stereo=audio.createStereoPanner();
+ src.buffer=air.buffer;src.loop=true;filter.frequency.value=frequency;filter.type=type;stereo.pan.value=clamp(pan,-1,1);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(volume,t+seconds*tail);g.gain.exponentialRampToValueAtTime(.00011,t+seconds);
+ src.connect(filter);filter.connect(g);g.connect(stereo);stereo.connect(bus);src.start(t,Math.random());src.stop(t+seconds)
+}
+function surfaceStep(j){
+ if(!enabled||clock-lastFoot<.13)return;
+ lastFoot=clock;
+ let wood=[2,4,10,12].includes(index)||inDock(player.z,player.x),pan=.23*j,run=body.speed>3;
+ filteredNoise(.146,wood?.23:.18,wood?286:350,pan);
+ filteredNoise(snow?.31:.15,snow?.081:.042,snow?1540:970,pan,.017,'bandpass',.22);
+ if(wood)note(run?41:39,0,.061,.174)
+}
+function breeze(s,v,f){filteredNoise(s,v,f,0,0,'lowpass',.39)}
+function ting(i){note([81,85,88][i],0,.115,2.81);note([93,97,100][i],.09,.046,1.68)}

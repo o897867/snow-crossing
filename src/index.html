@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 二月的日本</title><style>/*STYLE*/</style></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 风铃篇</title><style>/*STYLE*/</style></head>
 <body>
 <canvas id="world" aria-label="第一人称旅途"></canvas>
 <div id="cover">
@@ -6,20 +6,20 @@
 <div class="titleblock">
 <div class="eyebrow">北 海 道<span></span>关 西</div>
 <h1>雪渡<i>二月</i></h1>
-<div class="sub">ゆ き わ た り</div>
+<div class="sub">風　鈴　篇</div>
 <nav>
 <button id="start"><b class="diamond"></b><span>开始旅程</span><em>⟶</em></button>
 <button id="openbook"><b class="diamond"></b>旅行手记</button>
-<button id="how"><b class="diamond"></b>游玩方式</button></nav>
+<button id="how"><b class="diamond"></b>游玩方式</button><button id="settings"><b class="diamond"></b>游戏设置</button></nav>
 </div>
 <div id="date">2027 . 02 . 13 <span></span> 02 . 28</div>
 </div>
 <section id="game" hidden>
-<div id="hud"><div id="where"><small id="meta"></small><h2 id="place"></h2><span id="local"></span></div>
+<div id="hud"><div id="where"><small id="meta"></small><h2 id="place"></h2><span id="local"></span><button id="bells"></button></div>
 <div id="reticle"></div>
 <div id="bottom"><span id="info"></span><div id="interaction"></div></div>
 <div class="bottomLeft">
-<button id="help" data-icon="help" title="游玩方式 · H"></button>
+<button id="pauseGame" data-icon="pause" title="暂停 · Esc"></button><button id="view"><span data-icon="view"></span><span id="viewname"></span><kbd>C</kbd></button>
 <span id="desktopHint">WASD 行走　拖动环顾</span>
 </div>
 <button id="auto"><span data-icon="walk"></span><span>随行</span></button>
@@ -34,23 +34,37 @@
 <button id="sound" title="声音 · B" data-icon="mute"></button>
 <button id="full" title="切换全屏 · F" data-icon="full"></button>
 </div>
+<div id="visor" hidden><i></i><i></i><i></i><i></i><b></b></div>
+<div id="film"><div id="caption"><small id="sceneDate"></small><h2 id="sceneTitle"></h2><div id="sceneLine"></div></div><button id="skip" hidden>跳过　⏭</button></div>
 <div id="veil"></div>
 <div id="dialog" hidden>
 <div id="sheet">
 <button class="close" data-icon="close" aria-label="关闭"></button>
-<div id="instructions" hidden>
+<div id="options" hidden>
+ <small>雪 渡　　/　　風 鈴 篇</small>
+ <h2 id="pauseTitle">游戏设置</h2>
+ <div id="pad">
+ <label>默认镜头<select id="camChoice"><option>第一人称</option><option>跟随旅人</option><option>俯瞰</option></select></label>
+ <label>视野角度<input type="range" min="49" max="86" id="fov"><output id="field"></output></label>
+ <label>转向灵敏度<input type="range" id="sensitivity" min=".4" max="2.2" step=".1"><output id="sens"></output></label>
+ <label>声音大小<input id="volume" type="range" min="0" max="1" step=".01"><output id="loud"></output></label>
+ <label>稳定镜头　<small>减少晃动，略过开场与车程</small><input id="steady" type="checkbox"></label>
+ <label>节能画质　<small>降低渲染分辨率</small><input id="low" type="checkbox"></label></div>
+ <div class="optLinks"><button id="help">游玩方式</button><button id="restart">从本站起点出发</button><button id="quit">回到标题</button></div>
+ <button class="solid" id="goBack">继续旅程</button>
+</div><div id="instructions" hidden>
 <small>雪 渡　 /　 旅 之 书</small>
 <h2>游玩方式</h2>
-<p>沿着红纸鹤走向光门，收下每一天的纪念照。旅途中没有倒计时，可以随时停下来。</p>
+<p>跟随红纸鹤，接起散落的台阶，走入光门。每天有三枚金色风铃，走近即可拾取。集齐后，手记里会多一封短笺。</p>
 <div class="keylist">
 <div><b>W A S D</b>行走，按住 Shift 快走</div>
-<div><b>拖动鼠标</b>环顾四周，也可用方向键</div>
+<div><b>拖动鼠标</b>环顾四周，按 L 自由转头</div><div><b>C　/　右键</b>切换视角 / 按住拉近</div>
 <div><b>E　/　Q</b>沿途互动 / 望向前路</div>
 <div><b>空格</b>开始或暂停随行，纸鹤会替你解谜</div>
 <div><b>V　/　P</b>切换画风 / 保存眼前风景</div>
-<div><b>M　/　Esc</b>旅行手记 / 暂停、返回</div>
+<div><b>M　/　Esc</b>旅行手记 / 暂停与设置</div>
 </div>
-<p class="fine">触屏可用左下摇杆走动，滑动画面转头。点击路面也可以往前走一段。日期可自由选择，进度保存在当前浏览器。</p>
+<p class="fine">点击路面移动，也可以直接点击桥段和风铃。触屏用左下摇杆，滑动转头。走进别处后点击左上方的风铃标记，就能望向最近一枚。进度保存在当前浏览器。</p>
 <button class="solid" id="understood">知道了</button>
 </div>
 <div id="album" hidden><div class="bookTop"><small>2027　 /　 FEBRUARY</small><h2>旅行手记</h2><span id="count"></span></div>
@@ -58,7 +72,7 @@
 <div id="card" hidden>
 <div class="memory"></div><div class="letter">
 <small id="postdate"></small><h2 id="chapter"></h2>
-<p id="prose"></p><div id="itinerary"></div>
+<p id="prose"></p><div id="haiku"></div><div id="itinerary"></div>
 <div class="mark" id="stamp"></div>
 <div id="cardactions"><button id="backbook">全部手记</button><button id="next" class="solid"></button></div></div>
 </div>

@@ -102,13 +102,13 @@ function origami(){
  wings.push([m,j])
  }
  glow(0,.04,0,1.67,'#ff6822',.34,false,crane);
- updates.push(t=>{
- for(let [m,j] of wings)m.rotation.z=j*.32*sin(t*3.4);
- let z=solved?min(39,max(16,player.z+5.8)):min(14.2,player.z+5.8),x=center(z)+.31*sin(t*.88);
+ updates.push((t,dt)=>{
+ for(let [m,j] of wings)m.rotation.z=j*(.31+.082*sin(.84*t))*sin(t*3.96+sin(t*1.37));
+ let z=solved?min(39,max(D.puzzle==='free'?-1:16,player.z+5.8)):min(14.2,player.z+5.8),x=center(z)+.31*sin(t*.88);
  if(!solved&&D.puzzle==='fold'&&player.z>10){x=targetX;z=16.65}
  if(!solved&&player.z>10){z=17.8;if(D.puzzle==='music')x=2.45}
  let p=v(x,height(z)+(z>15&&!solved?.69:1.42)+.095*sin(t*2),z);
- crane.scale.setScalar(.68-(solved?0:sm((player.z-10)*.2)*.26));if(crane.position.z===0)crane.position.copy(p);crane.position.lerp(p,.075);crane.rotation.y=1.02+.56*sin(t*.67);crane.rotation.z=.061*cos(t*1.2)
+ crane.scale.setScalar(.68-(solved?0:sm((player.z-10)*.2)*.26));if(crane.position.z===0)crane.position.copy(p);crane.position.lerp(p,expEase(5.65,dt));crane.rotation.y=.43+.73*sin(t*.67);crane.rotation.z=.123*cos(t*1.2);crane.rotation.x=.12*sin(t*1.42);if(solved&&reveal>0&&t-reveal<2.37){let u=sm((t-reveal)/2.37);crane.position.y+=2.23*dt*cos(PI*u);crane.rotation.y+=tau*u}
  })
 }
 function driftFX(){
@@ -122,15 +122,15 @@ function driftFX(){
  attr.needsUpdate=true})
 }
 function makeScene(){
- destroy();scene=new T.Scene();P=skies[D.sky];light=P[5];night=light<=.65;snow=D.north;waterY=index===3?-6:index===4?-.31:-1.05;
+ destroy();locks=[];scene=new T.Scene();P=skies[D.sky];light=P[5];night=light<=.65;snow=D.north;waterY=index===3?-6:index===4?-.31:-1.05;
  G=startBatch();objects={};texes=[];updates=[];seed=1729+index*392;
- makeGlow();environment();mountains();path();mapFeatures();mesh(G);G=null;origami();driftFX();bake()
+ makeGlow();environment();mountains();path();mapFeatures();sidePier();mesh(G);G=null;origami();driftFX();bake();skyFlock();for(let j of [-1,1])locks.push([D.offset+1.53*j,40,.49])
 }
 function updateBridge(t,dt){
  let f=solved?sm((t-reveal)/2.25):0;
- folds.forEach((m,j)=>{let k=1-f;if(D.puzzle==='music'){m.rotation.z=sin(t*1.7+j)*.072+(flashKey===j?.33:0);m.position.y=2.08+.11*sin(j+t*2)}m.scale.setScalar(max(.001,k));m.visible=k>.01});
+ folds.forEach((m,j)=>{let k=1-f;if(D.puzzle==='music'){m.rotation.z=sin(t*1.7+j)*.072+(flashKey===j?.46*sin((flashUntil-t)*18)*sm((flashUntil-t)/.34):0);m.position.y=2.08+.11*sin(j+t*2)}m.scale.setScalar(max(.001,k));m.visible=k>.01});
  for(let {m,x,y,z,i,a,dx,dy} of steps){
- let u=solved?1-sm((t-reveal-i*.031)/1.15):1;
+ let snap=clamp((t-reveal-i*.031)/1.15),u=solved?1-sm(snap):1;
  if(D.puzzle==='free')u=0;
  let n=floor(i/12),dir=angles[n],theta=dir*PI/2;
  if(D.puzzle==='rotate'){
@@ -143,7 +143,7 @@ function updateBridge(t,dt){
  let z0=21+14*t0-2.4*cos(a+.46);
  m.rotation.y=-u*curved*.94*cos(a+.56);m.rotation.z=u*.032*sin(a+t);
  m.scale.x=1-.47*u;
- m.position.copy(v(lerp(x,x0,u),lerp(y,y0,u),lerp(z,z0,u)))
+ m.position.copy(v(lerp(x,x0,u),lerp(y,y0,u)+(solved?.54*sin(PI*snap):0),lerp(z,z0,u)))
  }
  }
  goal.material.opacity=.54+.105*sin(t*1.78);for(let fn of updates)fn(t,dt)
