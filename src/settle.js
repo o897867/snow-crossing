@@ -32,6 +32,12 @@ function walkingPose(torso,limbs,r,phase,speed,umbrella,dist){
    let step=ankle.clone().multiplyScalar(scale).applyQuaternion(root.quaternion).add(root.position);
    winterTread(r,d,step,-root.rotation.y)
   }
+  if(town.kyo&&town.wet>.3&&!opt.low&&dist<7&&!r.indoor&&speed>.41&&!swing&&u<.161&&r.rainFoot!==d){
+   r.rainFoot=d;
+   const spot=ankle.clone().multiplyScalar(scale).applyQuaternion(root.quaternion).add(root.position);
+   if(streetSurface(spot.x,-spot.z)==='wet'&&kInside(spot.x,-spot.z)<0)
+    town.impacts.step(spot.x,-spot.z,-root.rotation.y,1.43,'wet',d,true)
+  }
   let goal=ankle.sub(torso.position).applyQuaternion(inv);
   reachTwo(leg.position,goal,xyz(d*.19,0,-1),leg,knee,.381,.377);
   let roll=rise*(.21-.49*(u-1)),heel=xyz(0,1,0);

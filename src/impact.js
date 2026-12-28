@@ -56,6 +56,7 @@ function impactSystem(){
   const force=clamp(speed*.42,.37,1.5);
   const count=round((other?13:29)*force);
   system.burst++;
+  if(wet)town.waterFilm?.hit(x,z,.523*force,true);
   for(let j=0;j<count;j++){
    let a=yaw+PI+2.4*(random()-.5)+side*.441;
    let u=(.48+random()*1.46)*force,fog=!wet&&j%5===0;
@@ -90,6 +91,7 @@ function impactSystem(){
     p.x+=h*p.vx;p.y+=h*p.vy;p.z+=h*p.vz;
     if(p.y<=p.ground){
      system.landings++;p.y=p.ground;
+     if(water&&p.ttl>1.)rainContact(p.x,p.z,p.ground);
      if(p.bounced||water||fog){p.life=0;break}
      p.vy*=-.226;p.vx*=.51;p.vz*=.51;p.bounced=true;
      p.life=min(p.life,leaf?.38:.161)
@@ -105,5 +107,6 @@ function impactSystem(){
  }
 }
 function stepWeather(t,dt){
- t.powder?.update(elapsed,dt);t.impacts?.update(elapsed,dt)
+ t.powder?.update(elapsed,dt);t.impacts?.update(elapsed,dt);
+ if(t.waterFilm&&!opt.low&&t.room<0&&t.wet>.01)t.waterFilm.update(dt)
 }

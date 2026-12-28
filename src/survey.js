@@ -32,11 +32,14 @@ function useSurvey(u){
  const use=!!(town&&reliefAtlas&&!opt.low&&cloudPlates.every(p=>p.value.image?.complete));
  u.surveyOn.value=+use;
  u.surveyMap.value=use?reliefAtlas:null;
+ u.rainField.value=use&&town.waterFilm?town.waterFilm.map:null;
+ if(town?.waterFilm)u.rainOrigin.value.set(town.waterFilm.x,town.waterFilm.z);
  u.heelMap.value=use&&town.powder?town.powder.map:null;
  if(town?.powder)u.snowOrigin.value.set(town.powder.x,town.powder.z)
 }
 const materialScan=`
  uniform highp sampler2DArray surveyMap;
+ uniform sampler2D rainField;uniform vec2 rainOrigin;
  uniform sampler2D heelMap;uniform vec2 snowOrigin;
  uniform float surveyOn;
  // The two derivatives are for the material's local tangent plane in metres.

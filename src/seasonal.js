@@ -1,6 +1,7 @@
 // A single draw for clusters across the valley. Branches stay in world space,
 // and small petal sprays flutter with a height-dependent gust.
 function umeSpray(x,y,z,r,c){
+ if(r>.51)(town.boughs??=[]).push([x,y,z]);
  let b=town.florets??={points:[],tints:[],sizes:[]};
  for(let j=0;j<7;j++){
   let u=j*2.399+z*4.62+x*.37;
@@ -80,33 +81,10 @@ function nightHarbor(){
  }));m.frustumCulled=false;scene.add(m);
  updates.push(()=>m.visible=player.x< -141&&uniforms.nightMix.value>.07)
 }
-function drizzle(){
- let t=town,n=1700,g=new T.BufferGeometry(),p=new Float32Array(n*6);
- let map=new T.BufferAttribute(p,3);g.setAttribute('position',map);
- let lineMat=new T.LineBasicMaterial({color:0xcdd8ed,transparent:true,opacity:.16,depthWrite:false});
- let rain=new T.LineSegments(g,lineMat);rain.frustumCulled=false;rain.visible=false;scene.add(rain);
- let wet=0,last=0;
- updates.push((u,dt)=>{
-  wet=lerp(t.wet??wet,+!!t.f.rain,expEase(1.5,dt));t.wet=wet;uniforms.drizzle.value=wet;
-  rain.visible=wet>.05&&!opt.low;
-  if(wet<.01)return;
-  let x=player.x,z=player.z;lineMat.opacity=.192*wet;
-  if(last<u&&!modal){last=u+1.34;filteredNoise(3.35,t.room>=0?.035:.078,3493,.08,0,'bandpass',.324);filteredNoise(3.31,.061,693,-.11,.09,'lowpass',.39)}
-  if(!rain.visible)return;
-  for(let i=0;i<n;i++){
-   let k=i*6,X=x+((i*3.237+u*.78-x+2500)%21)-10.5,Z=z+((i*.751+u*.046-z+2500)%21)-10.5;
-   let y=kHeight(X,Z)+((i*1.144-u*6.48)%10+10)%10;
-   if(y<3.97&&(kInside(X,Z)>=0||artisanRoom(X,Z)))y=-42;
-   if(t.self?.spread>.68&&y<kHeight(x,z)+2.13&&(x-X)**2+(z-Z)**2<.538)y=-42;
-   p[k]=X;p[k+1]=y;p[k+2]=-Z;p[k+3]=X-.023;p[k+4]=y+.135+.077*(i%3);p[k+5]=-Z
-  }
-  map.needsUpdate=true
- })
-}
 function cityAtmosphere(){
  firBranches();smallWeather();impactSystem();if(!town.kyo)snowField();
  uniforms.drizzle.value=0;
- if(town.kyo){liftCanopy();makeBlooms();drizzle()}
+ if(town.kyo){liftCanopy();makeBlooms();fallingWater();leafFlight()}
  else nightHarbor()
 }
 let streetMirror;

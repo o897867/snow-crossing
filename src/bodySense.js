@@ -95,7 +95,7 @@ function stepImpact(f,r){
   o.mesh.position.copy(v(x,westY(x)+.046,z));o.mesh.rotation.set(-PI/2,-r.angle-side*.087,0,'YXZ')
  }
  if(x< -101&&x> -155&&kind==='snow')t.smudges[(t.foot-1)%t.smudges.length]?.mesh.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(xyz(0,0,1),-.217));
- if(t.kyo&&kind==='wet')makeRipple(x,z)
+ if(t.kyo&&kind==='wet'&&(opt.low||!t.waterFilm))makeRipple(x,z)
 }
 function naturalView(dt,speaking=false){
  if(town.reel)return filmEye(town);

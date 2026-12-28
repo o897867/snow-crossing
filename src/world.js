@@ -27,7 +27,7 @@ function init3D(){
  camera=new T.PerspectiveCamera(62,1,.045,280);mirror=camera.clone();
  rt=new T.WebGLRenderTarget(400,200);out=new T.WebGLRenderTarget(800,400,{samples:2});
  out.depthTexture=new T.DepthTexture(800,400);
- uniforms={heelMap:{value:null},snowOrigin:{value:new T.Vector2()},westLight:cloudPlates[0],highLight:cloudPlates[1],violetLight:cloudPlates[2],rainLight:cloudPlates[3],surveyOn:{value:0},surveyMap:{value:null},developed:{value:null},eyeStop:{value:null},useFilm:{value:0},focusRead:{value:null},probing:{value:0},anchor:{value:new T.Vector2()},footprint:{value:.04},airLight:{value:new T.Vector4()},eyeAxes:{value:new T.Matrix3()},lensShift:{value:new T.Vector2()},lightsNear:{value:Array.from({length:4},()=>new T.Vector4())},lanterns:{value:0},previousFrame:{value:null},dissolve:{value:0},optics:{value:new T.Vector2()},fowl:{value:[new T.Vector4(),new T.Vector4()]},wake:{value:new T.Vector4()},castMap:{value:null},castVP:{value:new T.Matrix4()},castStrength:{value:0},starScreen:{value:new T.Vector3()},weave:{value:fibres()},zBuffer:{value:out.depthTexture},persp:{value:new T.Vector2()},detailed:{value:1},treadL:{value:xyz(0,1000)},treadR:{value:xyz(0,1000)},drizzle:{value:0},wetMap:{value:null},wetOn:{value:0},nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
+ uniforms={rainField:{value:null},rainOrigin:{value:new T.Vector2()},heelMap:{value:null},snowOrigin:{value:new T.Vector2()},westLight:cloudPlates[0],highLight:cloudPlates[1],violetLight:cloudPlates[2],rainLight:cloudPlates[3],surveyOn:{value:0},surveyMap:{value:null},developed:{value:null},eyeStop:{value:null},useFilm:{value:0},focusRead:{value:null},probing:{value:0},anchor:{value:new T.Vector2()},footprint:{value:.04},airLight:{value:new T.Vector4()},eyeAxes:{value:new T.Matrix3()},lensShift:{value:new T.Vector2()},lightsNear:{value:Array.from({length:4},()=>new T.Vector4())},lanterns:{value:0},previousFrame:{value:null},dissolve:{value:0},optics:{value:new T.Vector2()},fowl:{value:[new T.Vector4(),new T.Vector4()]},wake:{value:new T.Vector4()},castMap:{value:null},castVP:{value:new T.Matrix4()},castStrength:{value:0},starScreen:{value:new T.Vector3()},weave:{value:fibres()},zBuffer:{value:out.depthTexture},persp:{value:new T.Vector2()},detailed:{value:1},treadL:{value:xyz(0,1000)},treadR:{value:xyz(0,1000)},drizzle:{value:0},wetMap:{value:null},wetOn:{value:0},nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
  resetPool();
  post=new T.Scene();flatCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  paint=shader(`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,`
@@ -426,6 +426,7 @@ function environment(){
    float waterlines=noise(tile*3.1)*.67+noise(tile*10.4)*.33;
    vec2 uvr=gl_FragCoord.xy/res;
    vec2 m=vec2(uvr.x,1.-uvr.y)+vec2(.008*(noise(tile*37.)-.5),.036*(waterlines-.5)+.016*(noise(tile*54.)-.5));
+   ${rippleNormal}
    vec3 mir=texture2D(wetMap,clamp(m,.002,.998)).rgb;
    vec2 cell=tile*3.8;
    float seed=hash(floor(cell));
@@ -434,7 +435,8 @@ function environment(){
    float wave=abs(length(fract(cell)-.5-jitter*.42)-timer*.31);
    float puddle=.23+.44*smoothstep(.33,.61,waterlines);
    c=mix(c*.85,mir*vec3(1.1,1.06,1.),drizzle*puddle);
-   c+=min(.123,.151*(1.-timer))*(1.-smoothstep(.004,.026,wave))*drizzle*smoothstep(.31,.73,seed);
+   c+=length(waveSlope)*vec3(.43,.53,.61)*drizzle;
+   c+=min(.046,.097*(1.-timer))*(1.-smoothstep(.004,.026,wave))*drizzle*smoothstep(.31,.73,seed);
   }
   if(harbor>.5&&wp.z< -225.&&wp.z> -237.){
     float ring=distance(wp.xz,vec2(-34.,-232.));
