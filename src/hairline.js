@@ -12,8 +12,9 @@ function combHair(r,tools){
   const full=sign!==side;
   for(let j=0;j<13;j++){
    let q=j/12,root=part+sign*.67*q;
-   const bottom=brim?.048+.005*sin(5*q+id):combed?.073+.016*cos(6*q+id*.71):.043+.018*cos(4.7*q+id*.73);
+   const bottom=brim?.043+.009*sin(5*q+id):combed?.073+.016*cos(6*q+id*.71):.049+.015*cos(4.7*q+id*.73);
    let low=bottom+.0021*cos(j*1.08+id)-.071*sm((q-.51)/.51);
+   low+=.0061*sin(j*8.72+id)+.0033*cos(j*2.23);
    low+=swept?.025*(1.-q)-.018*sin(q*3.64):.006*sin(3.26*q+id*.48);
    if(brim)low-=.009*sm(sin(id+j*1.39));
    let count=full?1.943:1.684;
@@ -22,30 +23,30 @@ function combHair(r,tools){
    function strand(u,t,offset=0){
     const k=sm(t),g=sin(PI*t);
     let arc=lerp(root,tip,k)+sign*(full?.142:.058)*g-side*(swept?.317:.115)*sin(PI*t*.86);
-    let width=(.176+.138*k)*(1.-.94*sm((t-.835)/.165));
+    let width=(.162+.096*k)*(1.-.985*sm((t-.694)/.306));
     arc+=sign*(u-.5)*width;
     let y=lerp(last+.004*cos(j),low,t)+.013*g+.008*(u-.5)*t+.0043*cos(PI*u)*sm((t-.812)/.188);
     let rad=sqrt(max(.021,1-((y-.025)/.15)**2));
-    let height=.0038*sin(PI*u)+.00137*cos(2.4*j)+(.0058+.0012*cos(j))*g;
-    height-=sm((t-.889)/.111)*.0085;
+    let height=.0024*sin(PI*u)+.00137*cos(2.4*j)+(.0058+.0012*cos(j))*g;
+    height-=sm((t-.889)/.111)*.0046;
     let x=(.113*rad+height+offset)*sin(arc);
     let z=-.009+(.136*rad+height+offset)*cos(arc);
     return [x,y,z]
    }
    const color=mul(hair,.82+.202*abs(sin(21*j+sign)));
-   patch(6,16,(u,t)=>{
+   patch(6,20,(u,t)=>{
     let point=strand(u,t);
     return [...point,mul(color,.92+.23*sin(PI*u)+.111*cos(18.9*u+t))]
    },color,2);
-   for(let n=0;n<3;n++){
-    let line=[],offset=n===0?.12:n===1?.53:.78;
+   for(let n=0;n<4;n++){
+    let line=[],offset=n===0?.12:n===1?.39:n===2?.67:.89;
     for(let a=0;a<=10;a++){
      let t=.035+.096*a;
      let p=strand(offset+.073*sin(6.*t+j),t,.00062);
-     p[1]-=.0067*sm((t-.67)/.33)*sin(j*4.14+3*n);
+     p[1]-=.0076*sm((t-.55)/.45)*(.66+.34*sin(j*4.14+3*n));
      line.push([...p,.037+.963*sin(PI*t)**.59])
     }
-    cord(line,n===0?.00054:.00068,n===0?mul(hair,.618):blend(hair,'#e6b184',n===1?.195:.109),2,4)
+    cord(line,n===0?.00051:.00058,n===0?mul(hair,.618):blend(hair,'#e6b184',n===1?.134:.064),2,4)
    }
   }
   // Flyaways around the ears have their own, much finer silhouettes.
@@ -59,7 +60,7 @@ function combHair(r,tools){
     let z=.052+.107*cos(a)-.027*sm(t)+.015*sin(t*4.61+n*.216);
     path.push([x,y,z,.066+.88*(1-t*t)])
    }
-   cord(path,.00169,mul(hair,.853+.243*sin(n)),2,5)
+   cord(path,.00103,mul(hair,.853+.243*sin(n)),2,5)
   }
  }
  if(robe){

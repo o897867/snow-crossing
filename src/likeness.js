@@ -10,10 +10,10 @@ function sculptPortrait(r,head){
  let cheek=blend(skin,'#c86c61',f?.363:.269);
  let jaw=M.mandible,nose=1.021+.1*cos(id*1.22)+(f?-.06:.098);
  const profile=[
- [-.124,.002,.002,.057],[-.121,.024,.024,.049],[-.112,.042*jaw,.053,.037],
- [-.099,.061*jaw,.073,.021],[-.079,.076*jaw,.089,.008],[-.056,.086*(.41+.59*jaw),.097,.004],
+ [-.124,.002,.002,.057],[-.121,.023,.023,.056],[-.112,.041*jaw,.056,.039],
+ [-.099,.059*jaw,.077,.02],[-.079,.074*jaw,.092,.006],[-.056,.086*(.41+.59*jaw),.097,.004],
  [-.037,.0915*(.82+.18*jaw),.102,.002],[-.021,.094,.105,.001],[-.004,.095,.106,.001],
- [.016,.096,.109,.001],[.035,.097,.113,0],[.059,.098,.111,-.004],
+ [.016,.094+.002*M.temple,.109,.001],[.035,.097,.113,0],[.059,.098,.111,-.004],
  [.081,.094,.102,-.008],[.108,.081,.088,-.013],[.131,.052,.056,-.013],[.142,.004,.004,-.02]];
  const cheekY=-.023-.003*(id%3),chin=M.chin,lipY=-.071+.0024*cos(key);
  const mouthWidth=M.mouth;
@@ -33,32 +33,46 @@ function sculptPortrait(r,head){
   let chinPad=G(0,-.102,.031,.014),blush=G(M.cheek,cheekY,.028,.019);
   let bridge=G(0,-.018,.0108,.034),tip=G(0,M.tip,.0123,.0094),ala=G(M.flare,M.tip-.003,.0078,.0061);
   let muzzle=G(.003,-.068,.033,.016),fold=G(.023,-.056,.005,.014);
-  z+=M.malar*blush-.0064*eye+.0049*orb+.005*chinPad*chin+.0059*muzzle+.0015*G(.004,-.059,.0028,.01);
-  z+=nose*(.0169*bridge+.0153*tip+.0107*ala)-.0018*G(0,-.088,.026,.007);
+  z+=M.malar*blush-.0079*eye+.0064*orb+.0064*chinPad*chin+.0059*muzzle+.0015*G(.004,-.059,.0028,.01);
+  z+=nose*(.0176*bridge+.0164*tip+.0121*ala)-.0018*G(0,-.088,.026,.007);
   let cheekPlane=G(.066,-.056,.022,.018),underside=G(.01,-.047,.018,.0037);
   z-=.00167*cheekPlane+.0023*underside+.00126*fold;
   z+=.0016*G(eyeGap,-.008,.018,.0037)+.00127*G(.032,.009,.015,.0046);
   const bag=G(eyeGap,-.013,.022,.005),crease=G(.023-.36*(y+.055),-.058,.0034,.014);
   z+=.0026*bag*M.age-.0016*crease*M.age+.0017*G(.064,-.075,.016,.023)*M.age;
+  // Subtle asymmetry between the two sides of the face. Every attached
+  // curve samples the same surface including the alar and nasolabial folds.
+  const sign=x<0?-1:1;
+  const jawTurn=G(.069,-.074,.019,.016);
+  const buccal=G(.058,-.062,.019,.022);
+  const tear=G(.024-.68*(y+.007),-.017,.013,.0039);
+  const smileLine=G(.022-.492*(y+.053),-.061,.0046,.016);
+  const philtrum=G(.001,-.06,.003,.0068);
+  z+=.00184*M.asymmetry*sign*(blush+orb*.56+jawTurn*.39);
+  z+=.0021*jawTurn-(.0026+.0017*M.age)*buccal-.00084*tear-.00143*philtrum;
+  z-=(.00114+.00052*M.fold+.0013*M.age)*smileLine;
+  z+=.00119*G(.023,-.066,.013,.012)-.0012*G(.014,-.047,.0044,.006);
   let col=blend(skin,cheek,.89*blush+.48*tip+.44*ala+.21*orb);
   col=blend(col,'#724237',.19*orb+.127*cheekPlane+.34*underside+.148*G(.031,.005,.019,.006));
   col=blend(col,'#ffe0b9',.125*G(.003,-.019,.005,.027)+.112*G(.063,-.019,.021,.012));
   col=blend(col,'#813d35',.221*eye+.231*G(0,-.051,.017,.004)+.141*G(0,-.084,.02,.004)+.112*G(.043,-.009,.023,.009)+(old?.146:.044)*fold);
   col=blend(col,'#753836',M.age*(.129*bag+.228*crease+.05*eye)+.161*G(.006,-.06,.005,.007));
+  col=blend(col,'#673839',(.06+.106*M.age)*smileLine+.08*tear+.072*philtrum+.046*buccal);
   let beard=!f&&(id===1||id%5===3||old)?sm((-y-.056+.016*l)/.041)*mask:0;
   col=blend(col,'#645559',beard*(r.k&&id===1?.088:.224));
+  if(beard>.02)col=blend(col,'#353034',beard*.106*(.5+.5*sin(x*2e3+y*731)));
   return [z,mul(col,(.774+.226*mask)*(1-.18*G(.098,.025,.027,.105)-.112*G(.01,.069,.089,.02)-.127*G(.025,-.117,.058,.01)))]
  }
  function surface(x,y){
   let [w,d,c]=section(y);
   return relief(x,y,c+d*sqrt(max(.001,1-(x/w)**2)))[0]
  }
- let slim=f?.889:.897;
+ let slim=f?.844:.86;
  head.position.set(0,(f?.628:.634)+(old?-.01:0),-.018);
- head.scale.set(slim*width,(old?.86:.91)*length,.934);
+ head.scale.set(slim*width,(old?.833:.891)*length,.902);
  const faceObject=r.portrait=nodeAt(head);
  const visage=tailoring(faceObject,({patch,lathe,egg,cord})=>{
-  patch(88,74,(u,h,j)=>{
+  patch(118,96,(u,h,j)=>{
    let y=h<.68?-.124+h*.216:lerp(.02288,.142,(h-.68)/.32);
    let [w,d,c]=section(y),a=tau*u-.72*sin(tau*u),x=w*sin(a);
    let [z,shade]=relief(x,y,c+d*cos(a),sm(cos(a)*3.3));
@@ -98,10 +112,10 @@ function sculptPortrait(r,head){
   let smile=(old?.00046:f?.00189:.00113)+.00093*cos(key);
   for(let s of [-1,1]){
    patch(22,5,(u,t)=>{
-    let k=2*u-1,x=k*mouthWidth,y=lipY+smile*k*k-.00062*cos(k*6.14)+.00059*k*sin(key);
+    let k=2*u-1,x=k*mouthWidth,y=lipY+smile*k*k-.00048*cos(k*6.14)+.00059*k*sin(key);
     let r=(1-k*k)*t;
-    y+=s*r*M.lip*(s<0?.00744:.00627-.00117*cos(8*k));
-    let z=surface(x,y)+.00144+.00187*(1-k*k)*sin(PI*t);
+    y+=s*r*M.lip*(s<0?.00837:.00677-.00117*cos(8*k));
+    let z=surface(x,y)+.00156+.00256*(1-k*k)*sin(PI*t);
     let color=blend('#682e2b',s<0?blend(lip,skin,.285):lip,.194+.791*sm(t*3));
     return [x,y,z,blend(color,skin,.877*t*t+.19*k*k*(1-t))]
    },lip,1)
@@ -119,7 +133,7 @@ function sculptPortrait(r,head){
 
   // Hairline sweeps down from the parting into the nape. Locks lie on curved
   // ribbons so the fringe has tapered ends rather than a rigid helmet edge.
-  patch(34,12,(u,v)=>{
+  patch(56,21,(u,v)=>{
    let a=u*tau,edge=-.096+.18*sm((cos(a)+.16)/1.006)+.0042*cos(8.42*a+key)+.0026*cos(a*24.);
    let lat=lerp(Math.asin(clamp((edge-.026)/.144,-.98,.98)),1.57,v),R=cos(lat);
    return [.1138*R*sin(a),.026+.144*sin(lat),-.013+.139*R*cos(a),mul(hair,.77+.22*v+.074*cos(a*13))]
@@ -134,10 +148,10 @@ function sculptPortrait(r,head){
     let q=[s*(.092+.009*cos(t*2)),Math.min(.014,-L*.193),.063-.088*t];
     let tip=[s*(.085+.017*t+.007*cos(j*4.1)),-L-.015*sin(j*3.663),.039-.063*t];
     let col=mul(hair,.929+.17*cos(j*3.11));
-    patch(4,10,(a,u)=>{
+    patch(6,15,(a,u)=>{
      let k=1-u,pt=root.map((v,i)=>v*k**3+3*k*k*u*mid[i]+3*k*u*u*q[i]+u**3*tip[i]);
      pt[0]+=s*(.0056*sin(a*PI)+.009*sqrt(sin(u*PI)));
-     pt[2]+=(a-.5)*.039*(1.-u**4);
+     pt[2]+=(a-.5)*.042*(1.-u**2.7);
      return [...pt,mul(col,.92+.162*sin(a*PI))]
     },col,2)
    }
@@ -183,29 +197,29 @@ function sculptPortrait(r,head){
    function eye(u,v,off=0){
     let a=2*u-1,x=(eyeGap+a*w)*s,arc=1-a*a;
     let y=slope*a+arc*h*(1.965*v-.727+.058*a);
-    let z=surface(x,y)+.00136+.00394*arc*(1.-.39*(2*v-1)**2);
+    let z=surface(x,y)+.00109+.00315*arc*(1.-.39*(2*v-1)**2);
     return [x,y,z+off]
    }
    orbitalFold({cord,patch},M,s,skin,eye,surface);
    patch(24,9,(u,v)=>[...eye(u,v),[u,v,s]],skin,7);
    let lash=[],lower=[],crease=[];
    for(let j=0;j<=18;j++){
-    let t=j/18,x=eye(t,1)[0],y=eye(t,1)[1]+.0039;
+    let t=j/18,x=eye(t,1)[0],y=eye(t,1)[1]+.00346;
     lash.push([...eye(t,1,.00071),.252+.769*sin(t*PI*.823)]);
     lower.push([...eye(t,0,.00041),.061+.928*sin(t*PI)]);
     crease.push([x,y,surface(x,y)+.00074,sin(t*PI)])
    }
    let xx=(eyeGap+.0201)*s;
    lash.push([xx,.0031,surface(xx,.0031)+.0008,.095]);
-   cord(lash,f?.00137:.00112,'#372425',2,5);
-   cord(lower,.00087,blend(skin,lip,.69),1,5);
+   cord(lash,f?.00107:.00074,'#372425',2,5);
+   cord(lower,.00073,blend(skin,lip,.69),1,5);
    cord(crease,.00076,blend(skin,'#773428',.46),1,4);
    // Short lashes grow along the outer rim. A tiny tear line catches the sky.
    for(let j=0;j<9;j++){
     let u=.47+j*.058,[x,y,b]=eye(u,1,.0009),l=.00162+j*.0002;
     cord([[x,y,b],[x+s*l*.56,y+.00084,b+.0013],[x+s*l,y+l*.77,b+.002,.09]],f?.00056:.00037,brow,2,4)
    }
-   cord(Array.from({length:11},(_,i)=>[...eye(.157+.065*i,0,.00112),sin(PI*i/10)]),.00043,'#f4ceba',3,4)
+   cord(Array.from({length:11},(_,i)=>[...eye(.157+.065*i,0,.00112),sin(PI*i/10)]),.00031,'#dcab94',3,4)
   }
  });
  prepareExpression(r,lids,eyeGap,slope);

@@ -7,7 +7,7 @@ function figureSurface(){
  void main(){
   ink=fibre;local=position;
   p=(modelMatrix*vec4(position,1.)).xyz;
-  worldN=normalize(mat3(modelMatrix)*normal);
+  worldN=normalize(vec3(vec4(normalMatrix*normal,0.)*viewMatrix));
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`,`
  varying vec4 ink;varying vec3 worldN,p,local;
@@ -64,7 +64,13 @@ function figureSurface(){
      float silk=pow(max(0.,1.-abs(n.y-.34)),9.);
      float brushLine=.76*fibreMap.g+.24*fibreMap.b;
      c*=.836+.347*brushLine;
-     c+=vec3(.083,.061,.045)*silk*(.45+brushLine)*soft;
+     vec3 tangent=normalize(vec3(.001,1.,.002)-n.y*n);
+     vec3 H=normalize(dir+look);
+     float orient=dot(H,tangent);
+     float tilt=orient-.076-.103*(fibreMap.b-.5);
+     float scatter=exp(-tilt*tilt*33.)+.27*exp(-43.*(orient+.17)*(orient+.17));
+     c+=vec3(.047,.041,.037)*silk*(.45+brushLine)*soft;
+     c+=scatter*(.33+brushLine)*mix(vec3(.029,.025,.023),sun*.113,soft*(1.-occ)*(1.-nightMix));
     }
   }
   if(d<7.&&(type<.5||(type>3.5&&type<5.5))){
@@ -98,8 +104,9 @@ function figureSurface(){
    c+=practical*coating*(.86+rim*.43)*(1.-smoothstep(8.,12.,d));
   }
   if(skin>.5){
-   vec3 hot=max(c-.682,0.);
-   c=min(c,vec3(.682))+hot/(1.+2.128*hot);
+   vec3 hot=max(c-.566,0.);
+   c=min(c,vec3(.566))+hot/(1.+2.28*hot);
+   c*=vec3(.979,.976,.967);
   }
   c=mix(c,haze,1.-exp(-pow(d*(fogD+drizzle*.006),2.)));
   gl_FragColor=vec4(c,1.);

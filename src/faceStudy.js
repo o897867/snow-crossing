@@ -6,15 +6,15 @@ function faceStudy(r){
  const age=r.old?1:clamp(.296+sample(2)*.296+(r.indoor?.137:0));
  const cheek=.051+.006*sample(3);
  return {
-  age,cheek,chin:1+.227*sample(4),malar:.0046+.0015*sample(5),
+  age,cheek,asymmetry:sample(11),temple:sample(15),fold:sample(18),chin:1+.227*sample(4),malar:.0046+.0015*sample(5),
   mandible:(f?.928:1.046)+.064*sample(1)+.035*age,
   mouth:(f?.0264:.0284)+.0023*sample(7),lip:(f?1.04:.934)+.123*sample(12),
-  gap:.035+.0021*sample(13),span:.0169+.0012*sample(8),
-  aperture:(f?.00642:.00583)*(1-.21*age)+.00079*sample(14),
+  gap:.0356+.0021*sample(13),span:.0166+.0013*sample(8),
+  aperture:(f?.00583:.00508)*(1-.21*age)+.00059*sample(14),
   arch:.0048+.0021*sample(16),slant:.00033+.00086*sample(6)-.00059*age,
   tip:-.043+.0024*sample(17)-.0018*age,flare:.0119+.0015*sample(19),
   brow:.0186+.0021*sample(20)-.0032*age+(f?.0018:0),
-  browWeight:(f?.0034:.0051)+.0009*sample(21),canted:.00124*sample(11)
+  browWeight:(f?.0041:.0058)+.0009*sample(21),canted:.00124*sample(11)
  }
 }
 function earAndBrow(cut,s,m,brow,skin,cheek,surface){

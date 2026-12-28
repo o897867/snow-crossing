@@ -39,9 +39,22 @@ const complexion=`
    surface*=1.-.127*exp(-dot(groove,groove))*facing;
    surface+=vec3(.018,.018,.019)*smoothstep(.23,.88,wrap)*facing;
    surface+=vec3(.016,.008,.003)*scatter*under;
+   // Anchored pore roughness, lid shadow, and the notch under the lower lip.
+   vec2 side=vec2(abs(local.x),local.y);
+   vec2 orbit=(side-vec2(.036,.004))*vec2(46.,76.);
+   vec2 suborbital=(side-vec2(.037,-.012))*vec2(52.,172.);
+   float fold=exp(-dot(orbit,orbit))+.54*exp(-dot(suborbital,suborbital));
+   surface*=1.-.165*fold*facing;
+   float pit=exp(-length(vec2(side.x*42.,(side.y+.084)*241.)));
+   surface*=1.-.179*pit*facing;
+   float capillary=smoothstep(.52,.807,pores.g)*smoothstep(.49,.71,variation.r);
+   surface+=vec3(.025,-.023,-.017)*capillary*warmth;
+   float oil=.61+.67*variation.b;
+   sheen*=oil;
+   nose*=oil;
    float tZone=1.-smoothstep(.006,.022,abs(local.x));
    float lipLine=exp(-abs(local.y+.071)*109.)*facing;
-   surface+=vec3(1.,.87,.763)*(.037*sheen+lightGate*.089*nose)*(.52+.381*tZone+.42*warmth)*(1.-lipLine);
+   surface+=vec3(1.,.87,.763)*(.057*sheen+lightGate*.132*nose)*(.52+.381*tZone+.42*warmth)*(1.-lipLine);
    surface*=1.-detail*warmth*.109*smoothstep(.737,.833,pores.b);
   }
   return surface;
@@ -59,14 +72,14 @@ const complexion=`
   float pupil=.128+.061*nightMix;
   iris=mix(vec3(.051,.032,.039),iris,smoothstep(pupil-aa*.5,pupil+aa*.5,r));
   iris=mix(iris,vec3(.073,.039,.042),smoothstep(.284,.371,r));
-  vec3 sclera=mix(vec3(.82,.76,.716),vec3(.548,.318,.262),smoothstep(.52,1.,abs(a.x)));
+  vec3 sclera=mix(vec3(.774,.711,.655),vec3(.548,.318,.262),smoothstep(.52,1.,abs(a.x)));
   vec3 col=mix(iris,sclera,smoothstep(.356-aa*.56,.369+aa*.55,r));
   col*=skyLight*(1.-.331*smoothstep(.53,.94,profile.g)-.109*abs(a.x));
   vec3 R=reflect(-V,N);
   col+=mix(hor,zen,.63)*(.113*smoothstep(.04,.49,R.y));
   vec2 glint=vec2(-.048-.12*profile.b+.056*R.x,.111+.056*R.y);
   vec2 pt=(a-glint)*vec2(.876,1.13);
-  col+=vec3(.938,.876,.765)*(1.-smoothstep(.026,.09+aa*.38,length(pt)))*(.93-.336*nightMix);
+  col+=vec3(.938,.876,.765)*(1.-smoothstep(.019,.072+aa*.3,length(pt)))*(.93-.336*nightMix);
   col+=vec3(.266,.306,.364)*(1.-smoothstep(.008,.064,length(a-vec2(.114*profile.b,-.091))));
   return col;
  }`;
