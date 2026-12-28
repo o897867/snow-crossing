@@ -90,7 +90,7 @@ function fallingWater(){
   p.wind=.47+.41*rand()
  }
  updates.push((u,dt)=>{
-  const wet=t.wet=lerp(t.wet||0,+!!t.f.rain,expEase(1.5,dt));
+  const wet=t.wet=lerp(t.wet??0,+!!t.f.rain,expEase(1.5,dt));
   uniforms.drizzle.value=wet;
   rain.visible=wet>.045&&!opt.low;
   if(wet<.01)return;
@@ -156,6 +156,6 @@ const rippleNormal=`
     waveSlope=texture2D(rainField,grid).rg-.502;
     float range=1.-smoothstep(3.69,5.48,length((grid-.5)*12.));
     waveSlope*=range;
-    m+=waveSlope*vec2(.083,.144);
+    m+=waveSlope*vec2(.107,.174);
    }
 `;

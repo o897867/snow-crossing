@@ -12,13 +12,15 @@ function snowField(){
    for(let i=max(0,floor(ax)-13);i<min(n,floor(ax)+14);i++){
     const x=i-ax,z=j-az;
     let h=x*a+z*b,w=x*b-z*a;
-    const toe=h>-.94;
-    const r=toe?hypot(w/4.37,(h-3.77)/5.83):hypot(w/3.76,(h+5.64)/4.04);
+    w+=.43*sin(h*.423+1.9);
+    const sole=hypot(w/3.97,(h-3.82)/5.67),heel=hypot(w/3.3,(h+5.72)/3.58);
+    const arch=hypot((w-.51)/2.97,(h+1.48)/4.08);
+    const r=min(sole,arch,heel);
     if(r>1.48)continue;
-    let tread=sm((.322-abs(sin(1.23*h+.44*abs(w))))*3.6);
+    let tread=sm((.737-abs(sin(1.04*h+.49*abs(w))))*2.3);
     let rim=sm((r-.82)/.32)*(1-sm((r-1.14)/.34));
-    let pit=(1.-sm((r-.72)/.36))*(.81+.19*tread);
-    let m=j*n+i,k=round(fade*(61*rim-118*pit));
+    let pit=(1.-sm((r-.72)/.36))*(.61+.39*tread)*(.87+.13*sm((abs(h+1.83)-.83)/1.84));
+    let m=j*n+i,k=round(fade*(44*rim-109*pit));
     bytes[m]=k>0&&bytes[m]>=128?max(bytes[m],128+k):min(bytes[m],128+k)
    }
   }

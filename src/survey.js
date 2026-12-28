@@ -83,12 +83,12 @@ const surveyFinish=`
    vec2 pan=vec2(.091*sin(wp.z*.84),.129*sin(wp.x*1.381));
    vec4 tracks=scan(0.,(ground+pan)*.452,gx*.452,gy*.452);
    vec4 fresh=scan(1.,ground*.371,gx*.371,gy*.371);
-   vec4 m=mix(fresh,tracks,lane);
+   vec4 m=mix(fresh,tracks,.686*lane);
    ${printRelief}
    float worn=lane*smoothstep(.34,.8,noise(ground*1.27)-m.b*.55);
    vec3 ice=mix(vec3(.47,.512,.571),vec3(.255,.318,.433),nightMix);
    c=mix(c,ice*(.77+.35*c),worn*.42);
-   c=reliefLight(c,m,N,vec3(1.,0.,0.),vec3(0.,0.,-1.),V,dir,.236+key,.81,1.24,.22+.71*worn);
+   c=reliefLight(c,m,N,vec3(1.,0.,0.),vec3(0.,0.,-1.),V,dir,.208+key,.714,1.11,.22+.71*worn);
    c+=sun*(.06+.08*worn)*pow(max(.0,dot(reflect(-V,normalize(N+vec3(m.x,.0,-m.y)*.41)),dir)),46.)*castStrength;
   }
   if(!port&&N.y>.9&&((wp.x>4.26&&wp.x<11.61&&abs(wp.y)<.04&&-wp.z<23.&&wp.z<11.94)
