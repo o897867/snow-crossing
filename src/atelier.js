@@ -65,12 +65,20 @@ function figureSurface(){
     vec2 xy=vec2(local.x+.47*local.z+local.y*.15,local.y);
     vec4 g=texture2D(weave,xy*vec2(4.,5.6));
     c*=1.+(g.b-.5)*.334+(g.a-.5)*.11+(g.r-.5)*.21;
-    if(type>4.5)c*=.947+.053*sin(local.y*360.);
+    if(type>4.5){
+     float row=local.y*242.;
+     float thread=local.x*430.+local.z*397.;
+     float woven=sin(thread+2.*cos(row))*.047+cos(row)*.043;
+     float bands=smoothstep(.72,.86,abs(sin(40.*local.y+local.z*1.97)));
+     c*=.943+(.47*bands-.26)*.185+(.57+g.a*.69)*woven*(1.-smoothstep(1.3,3.1,d));
+    }
     if(robe>.5){
       vec2 st=vec2(atan(local.x,-local.z)*1.48,local.y*9.);
       st.x+=.49*floor(st.y);float seed=hash(floor(st));
       vec2 a=fract(st)-.5;float rho=.15+.046*cos(atan(a.y,a.x)*5.+seed*7.);
-      float petal=1.-smoothstep(.009,.039,abs(length(a)-rho));
+      float petal=1.-smoothstep(.008,.038,abs(length(a)-rho));
+      float wave=abs(fract(6.*length(vec2(a.x,a.y+.49)))-.5);
+      c*=1.+.114*(1.-smoothstep(.041,.14,wave))*step(.24,seed);
       float bud=1.-smoothstep(.013,.079,length(a));
       c=mix(c,c*.87+vec3(.36,.27,.158)*f,(petal+bud)*.8*step(.49,seed));
     }

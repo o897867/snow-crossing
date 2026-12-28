@@ -7,6 +7,7 @@ function dressWalker(id,root,torso,head,coat,scarf,indoor,limbs){
  let badge='#dbae70',silk='#fceace';
  torso.position.y=.858;sculptPortrait(r,head);
  tailoring(torso,({lathe,egg,patch,cord})=>{
+  finishCollar(r,{lathe,egg,patch,cord},w);
   lathe([[.425,.087,.074,0,0,.79],[.464,.062,.054,0,0,.83],[.497,.052,.05,.003,0,.82],[.55,.05,.053,.008,0,.72],[.591,.06,.061,.009,0,.7]],skin,1,21);
   lathe([[.007,w+.004,.126],[.058,w,.114],[.159,w-.028,.099],[.245,w-.017,.112],[.308,w-.005,.131,.004],[.38,w,.111],[.417,w+.013,.093],[.439,w-.006,.077],[.452,w-.038,.081],[.471,.095,.07],[.488,.061,.063]],jacket,robe?4:0,26,.016);
   for(let s of [-1,1]){
@@ -90,6 +91,10 @@ function dressWalker(id,root,torso,head,coat,scarf,indoor,limbs){
   tailoring(elbow,({lathe,egg,cord})=>{
    lathe([[-.244,.049,.046],[-.224,rad-.003,.061],[-.196,rad,.064],[-.186,rad-.004,.061],[-.15,rad+.003,.07],[-.087,rad+.006,.071],[-.06,rad-.002,.068],[-.048,rad+.004,.076],[.012,rad,.071],[.046,.05,.052],[.052,.018,.018]],jacket,robe?4:0,15,.036);
    lathe([[-.257,.048,.046],[-.249,.062,.058],[-.224,.061,.063]],robe?trim:mul(jacket,.78),5,15);
+   if(!robe){
+    for(let n=0;n<2;n++)egg(d*(rad+.002),-.208+n*.023,.019,.005,.008,.008,'#9c754c',3,7);
+    lathe([[-.226,rad+.002,.064],[-.22,rad+.002,.065]],mul(jacket,1.21),0,18)
+   }
    if(robe)egg(d*.014,-.108,-.071,.072,.153,.089,jacket,4,12);
    egg(0,-.281,.001,.034,.052,.044,glove,k||indoor?1:0,11);
    for(let j=0;j<4;j++){
@@ -162,6 +167,7 @@ function performWalker(t,dt,id,r,torso,head,limbs,phase,spd,hello,dist,indoor,um
   elbow.rotation.z=-d*(.111+greet*.25+busy*.35);
   if(umbrella?.visible&&d>0){arm.rotation.x=.11;arm.rotation.z=.153;elbow.rotation.x=1.73}
  }
+ settleWeight(r,torso,head,dt,t,spd,bow);
  shoulderAction(r,t,spd,bow,limbs,head,torso);
  walkingPose(torso,limbs,r,phase,spd,umbrella,dist);clearKnees(r,limbs,dist);
  passingGesture(r,t,dt,head,torso,limbs,spd,hello,dist,indoor,umbrella,talking);
