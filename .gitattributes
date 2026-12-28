@@ -1,0 +1,6 @@
+# Keep archived source bytes intact. Line endings affect the standalone build.
+* -text
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.min.js -diff

@@ -1,0 +1,7 @@
+const fs=require('fs');
+const read=n=>fs.readFileSync(n,'utf8').replace(/^\uFEFF/,''),pic=n=>'data:image/png;base64,'+fs.readFileSync(n+'.png').toString('base64');
+const source=['days','world','places','details','road','sound','moments','game'].map(n=>read(n+'.js')).join('\n');
+fs.mkdirSync('../outputs',{recursive:true});
+const dest='../outputs/雪渡.html';
+const result=read('index.html').replace('/*STYLE*/',()=>read('style.css').replace('/*ART*/',()=>pic('art'))).replace('/*LIB*/',()=>'/*\n'+read('three.license')+'\n*/\n'+read('three.min.js')).replace('/*IMAGES*/',()=>JSON.stringify([0,1,2,3].map(i=>pic('pic'+i)))).replace('/*CODE*/',()=>source);
+fs.writeFileSync(dest,result); console.log(result.length);

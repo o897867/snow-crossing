@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 二月的日本</title><style>/*STYLE*/</style></head>
+<body>
+<canvas id="world" aria-label="第一人称旅途"></canvas>
+<div id="cover">
+<div class="art"></div><canvas id="snow"></canvas>
+<div class="titleblock">
+<div class="eyebrow">北 海 道<span></span>关 西</div>
+<h1>雪渡<i>二月</i></h1>
+<div class="sub">ゆ き わ た り</div>
+<nav>
+<button id="start"><b class="diamond"></b><span>开始旅程</span><em>⟶</em></button>
+<button id="openbook"><b class="diamond"></b>旅行手记</button>
+<button id="how"><b class="diamond"></b>游玩方式</button></nav>
+</div>
+<div id="date">2027 . 02 . 13 <span></span> 02 . 28</div>
+</div>
+<section id="game" hidden>
+<div id="hud"><div id="where"><small id="meta"></small><h2 id="place"></h2><span id="local"></span></div>
+<div id="reticle"></div>
+<div id="bottom"><span id="info"></span><div id="interaction"></div></div>
+<div class="bottomLeft">
+<button id="help" data-icon="help" title="游玩方式 · H"></button>
+<span id="desktopHint">WASD 行走　拖动环顾</span>
+</div>
+<button id="auto"><span data-icon="walk"></span><span>随行</span></button>
+<div id="stick"><b></b></div>
+</div>
+</section>
+<div id="tools">
+<button id="home" title="返回标题" data-icon="home" hidden></button>
+<button id="mode" title="切换画风 · V" data-icon="paint" hidden></button>
+<button id="photo" title="拍照保存 · P" data-icon="camera" hidden></button>
+<button id="book" title="旅行手记 · M" data-icon="book" hidden></button>
+<button id="sound" title="声音 · B" data-icon="mute"></button>
+<button id="full" title="切换全屏 · F" data-icon="full"></button>
+</div>
+<div id="veil"></div>
+<div id="dialog" hidden>
+<div id="sheet">
+<button class="close" data-icon="close" aria-label="关闭"></button>
+<div id="instructions" hidden>
+<small>雪 渡　 /　 旅 之 书</small>
+<h2>游玩方式</h2>
+<p>沿着红纸鹤走向光门，收下每一天的纪念照。旅途中没有倒计时，可以随时停下来。</p>
+<div class="keylist">
+<div><b>W A S D</b>行走，按住 Shift 快走</div>
+<div><b>拖动鼠标</b>环顾四周，也可用方向键</div>
+<div><b>E　/　Q</b>沿途互动 / 望向前路</div>
+<div><b>空格</b>开始或暂停随行，纸鹤会替你解谜</div>
+<div><b>V　/　P</b>切换画风 / 保存眼前风景</div>
+<div><b>M　/　Esc</b>旅行手记 / 暂停、返回</div>
+</div>
+<p class="fine">触屏可用左下摇杆走动，滑动画面转头。点击路面也可以往前走一段。日期可自由选择，进度保存在当前浏览器。</p>
+<button class="solid" id="understood">知道了</button>
+</div>
+<div id="album" hidden><div class="bookTop"><small>2027　 /　 FEBRUARY</small><h2>旅行手记</h2><span id="count"></span></div>
+<div id="entries"></div></div>
+<div id="card" hidden>
+<div class="memory"></div><div class="letter">
+<small id="postdate"></small><h2 id="chapter"></h2>
+<p id="prose"></p><div id="itinerary"></div>
+<div class="mark" id="stamp"></div>
+<div id="cardactions"><button id="backbook">全部手记</button><button id="next" class="solid"></button></div></div>
+</div>
+<div id="ending" hidden><div id="collage"></div><div class="last"><small>02 . 13　—　02 . 28</small>
+<h2>下次，还是一起吧。</h2>
+<p id="finishline"></p><button id="toalbum">翻看手记</button><button class="solid" id="again">回到标题</button></div></div>
+</div>
+</div>
+<div id="toast"></div><div id="flash"></div>
+<script>/*LIB*/</script>
+<script>'use strict'; const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const pictures=/*IMAGES*/;
+/*CODE*/</script>
+</body></html>

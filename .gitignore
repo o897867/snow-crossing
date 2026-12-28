@@ -1,0 +1,19 @@
+# Local builds, release archives, recordings and scratch projects
+/outputs/
+/work/
+/src/before.html
+/src/*.jpg
+/src/*.webm
+/src/*.mp4
+/src/*.part
+
+# Local tools and settings
+node_modules/
+__pycache__/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+desktop.ini
