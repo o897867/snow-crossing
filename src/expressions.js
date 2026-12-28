@@ -2,7 +2,7 @@
 // the lower lid. The iris coordinates follow the gaze independently of the lids.
 function prepareExpression(r,mesh,gap,slope){
  let {position,fibre}=mesh.geometry.attributes;
- r.lids={position,fibre,base:position.array.slice(),color:fibre.array.slice(),gap,slope};
+ r.lids={position,fibre,base:position.array.slice(),color:fibre.array.slice(),gap,slope,span:r.face.span};
  position.setUsage(T.DynamicDrawUsage);fibre.setUsage(T.DynamicDrawUsage)
 }
 function glanceAt(r,head,root,t,dt,dist,bearing,engaged,hello,indoor){
@@ -38,7 +38,7 @@ function faceMotion(r,dt,t,dist,hello){
  if(dist<5.6||r.lids.live){
   for(let i=0;i<position.count;i++){
    let j=3*i,k=i*4;
-   let a=clamp((abs(base[j])-gap)/.0179,-1,1);
+   let a=clamp((abs(base[j])-gap)/r.lids.span,-1,1);
    let edge=slope*a-.00155*(1-a*a);
    let lift=base[j+1]>.0087?.29:1;
    position.array[j+1]=lerp(base[j+1],edge,closure*lift);
