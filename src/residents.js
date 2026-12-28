@@ -42,14 +42,14 @@ function dressWalker(id,root,torso,head,coat,scarf,indoor,limbs){
    egg(-.068,.418,.117,.065,.059,.056,trim,5,14);
    }else{
     const yarn=blend(trim,'#997758',.22);
-    lathe([[.4,.094,.084],[.47,.081,.081],[.492,.078,.077],[.506,.074,.073],[.513,.063,.062]],yarn,5,28);
+    lathe([[.39,.091,.087],[.47,.081,.081],[.492,.078,.077],[.506,.074,.073],[.513,.063,.062]],yarn,5,28);
     // Knit front continues under the lapels without a gap at the shoulder.
     patch(12,12,(u,t)=>{
-     let x=(2*u-1)*(.027+.064*t);
-     return [x,.324+.137*t+.017*abs(u-.5),.139-.052*t+.008*sin(PI*t)-3.17*x*x,mul(yarn,.907+.066*cos(11*t))]
+     let x=(2*u-1)*(.016+.048*t);
+     return [x,.324+.137*t+.017*abs(u-.5),.139-.058*t+.009*sin(PI*t)-4.27*x*x,mul(yarn,.907+.066*cos(11*t))]
     },yarn,5);
     for(let s of [-1,1]){
-     const edge=(u,t)=>[s*(.057+.088*u-.043*t-.052*u*t),.48-.205*t-.048*u,.087+.067*t+.019*sin(t*PI)-.037*u+.009*sin(PI*u)];
+     const edge=(u,t)=>[s*(.057+.088*u-.043*t-.052*u*t),.48-.205*t-.048*u,.091+.067*t+.019*sin(t*PI)-.029*u+.009*sin(PI*u)];
      patch(7,10,(u,t)=>[...edge(u,t),mul(jacket,1.25+.077*sin(PI*u)-.168*u)],jacket);
      cord(Array.from({length:13},(_,i)=>edge(.935,i/12)),.00176,seam,0,4)
     }

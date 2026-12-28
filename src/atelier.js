@@ -57,6 +57,15 @@ function figureSurface(){
     c+=vec3(.078,.067,.062)*(band*(.44+.56*soft)+shine*.396);
     vec2 uv=vec2(local.y*2.47,atan(local.x,-local.z)*.751+.37*local.y);
     c*=.924+.199*texture2D(weave,uv).g;
+    if(d<4.){
+     vec2 strand=vec2(atan(local.x,-local.z),local.y);
+     float flow=strand.x+.41*sin(strand.y*8.+strand.x*.448);
+     vec4 fibreMap=texture2D(weave,vec2(strand.y*1.61,flow*.31));
+     float silk=pow(max(0.,1.-abs(n.y-.34)),9.);
+     float brushLine=.76*fibreMap.g+.24*fibreMap.b;
+     c*=.836+.347*brushLine;
+     c+=vec3(.083,.061,.045)*silk*(.45+brushLine)*soft;
+    }
   }
   if(d<7.&&(type<.5||(type>3.5&&type<5.5))){
     vec2 xy=vec2(local.x+.47*local.z+local.y*.15,local.y);

@@ -3,43 +3,49 @@
 function combHair(r,tools){
  const {patch,cord,egg}=tools;
  const {female,robe,beret,cap,chef,old,id,hair}=r;
- const side=(id%2?1:-1),part=side*(.13+.319*(.5+.5*sin(id*3.68)));
+ const side=(id%2?1:-1),part=side*(.097+.379*(.5+.5*sin(id*3.68)));
  const brim=cap||beret||chef,short=!female||old||robe;
  const combed=robe||old||(!brim&&id%4===2);
- let last=brim?.103:.167;
+ const swept=!brim&&(robe&&id%3!==2||!female&&id%3===1||id%7===0);
+ let last=brim?.104:.166;
  for(let sign of [-1,1]){
   const full=sign!==side;
   for(let j=0;j<13;j++){
    let q=j/12,root=part+sign*.67*q;
    const bottom=brim?.048+.005*sin(5*q+id):combed?.073+.016*cos(6*q+id*.71):.043+.018*cos(4.7*q+id*.73);
-   let low=bottom+.0041*cos(j*1.08+id)-.072*sm((q-.54)/.51);
+   let low=bottom+.0021*cos(j*1.08+id)-.071*sm((q-.51)/.51);
+   low+=swept?.025*(1.-q)-.018*sin(q*3.64):.006*sin(3.26*q+id*.48);
+   if(brim)low-=.009*sm(sin(id+j*1.39));
    let count=full?1.943:1.684;
    let tip=part+sign*(.064+q*count)-side*(combed?.287:.432)*sin(2.23*q+.4);
+   if(swept)tip+=sign*(.153+.192*sin(q*3.4))*(1-q);
    function strand(u,t,offset=0){
     const k=sm(t),g=sin(PI*t);
-    let arc=lerp(root,tip,k)+sign*(full?.148:.057)*g;
-    let width=(.176+.136*k)*(1.-(combed?.454:.662)*sm((t-.823)/.177));
+    let arc=lerp(root,tip,k)+sign*(full?.142:.058)*g-side*(swept?.317:.115)*sin(PI*t*.86);
+    let width=(.176+.138*k)*(1.-.94*sm((t-.835)/.165));
     arc+=sign*(u-.5)*width;
-    let y=lerp(last+.004*cos(j),low,t)+.013*g+.008*(u-.5)*t;
+    let y=lerp(last+.004*cos(j),low,t)+.013*g+.008*(u-.5)*t+.0043*cos(PI*u)*sm((t-.812)/.188);
     let rad=sqrt(max(.021,1-((y-.025)/.15)**2));
-    let height=.0029*sin(PI*u)+.00137*cos(2.4*j)+(.0037+.0012*cos(j))*g;
+    let height=.0038*sin(PI*u)+.00137*cos(2.4*j)+(.0058+.0012*cos(j))*g;
+    height-=sm((t-.889)/.111)*.0085;
     let x=(.113*rad+height+offset)*sin(arc);
     let z=-.009+(.136*rad+height+offset)*cos(arc);
     return [x,y,z]
    }
    const color=mul(hair,.82+.202*abs(sin(21*j+sign)));
-   patch(5,12,(u,t)=>{
+   patch(6,16,(u,t)=>{
     let point=strand(u,t);
-    return [...point,mul(color,.94+.164*sin(PI*u)+.092*cos(17.7*u+t))]
+    return [...point,mul(color,.92+.23*sin(PI*u)+.111*cos(18.9*u+t))]
    },color,2);
-   for(let n=0;n<(j%3===0?3:2);n++){
+   for(let n=0;n<3;n++){
     let line=[],offset=n===0?.12:n===1?.53:.78;
     for(let a=0;a<=10;a++){
      let t=.035+.096*a;
-     let p=strand(offset,t,.00053);
+     let p=strand(offset+.073*sin(6.*t+j),t,.00062);
+     p[1]-=.0067*sm((t-.67)/.33)*sin(j*4.14+3*n);
      line.push([...p,.037+.963*sin(PI*t)**.59])
     }
-    cord(line,n===0?.00069:.00086,n===0?mul(hair,.568):blend(hair,'#c88e63',n===1?.127:.059),2,4)
+    cord(line,n===0?.00054:.00068,n===0?mul(hair,.618):blend(hair,'#e6b184',n===1?.195:.109),2,4)
    }
   }
   // Flyaways around the ears have their own, much finer silhouettes.
