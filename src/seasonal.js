@@ -104,6 +104,7 @@ function drizzle(){
  })
 }
 function cityAtmosphere(){
+ firBranches();smallWeather();
  uniforms.drizzle.value=0;
  if(town.kyo){liftCanopy();makeBlooms();drizzle()}
  else nightHarbor()
@@ -112,26 +113,30 @@ let streetMirror;
 function renderStreetMirror(){
  const u=uniforms;
  u.wetMap.value=null;u.wetOn.value=0;
- if(!town?.kyo||town.wet<.012||opt.low||player.z>24.8||player.x<1||player.x>15||town.room>=0)return;
+ if(!town?.kyo||town.wet<.012||opt.low||town.room>=0)return;
+ let {x,z}=player;
+ let upper=z>46.4&&z<78.4&&x>4.2&&x<15.6;
+ if(!upper&&!(z<24.8&&x>=1&&x<=15||z>43&&z<156&&x> -24&&x< -11))return;
  if(!streetMirror)streetMirror=new T.WebGLRenderTarget(1,1);
  streetMirror.setSize(round(viewW*.469),round(viewH*.469));sea.visible=false;
- mirror.position.y=.032-camera.position.y;u.flip.value=2;
+ mirror.position.y=(upper?6.427:x<0?.046:.032)-camera.position.y;u.flip.value=upper?3:2;
  renderer.setRenderTarget(streetMirror);renderer.render(scene,mirror);
  u.wetMap.value=streetMirror.texture;u.wetOn.value=1
 }
 
 // Layered skirts on branches let the sun pass between the needles.
 function firCrown(x,y,z,h){
+ (town.needles??=[]).push([x,y,z,h]);
  let salt=x*8.13+z*.441;
  for(let j=0;j<8;j++){
-  let radius=h*(.213-.021*j),height=y+h*(.193+j*.094),green=blend('#1d3c43','#355c4d',.38+.28*cos(j+salt));
-  for(let b=0;b<9;b++){
-   let av=tau*b/9+j*1.08+salt,d=radius*(1+.143*sin(salt+j+2.3*b)),dy=.046*h*cos(av*3.11);
+  let radius=h*(.146-.015*j),height=y+h*(.193+j*.094),green=blend('#1d3c43','#355c4d',.38+.28*cos(j+salt));
+  for(let b=0;b<6;b++){
+   let av=tau*b/6+j*1.08+salt,d=radius*(1+.143*sin(salt+j+2.3*b)),dy=.046*h*cos(av*3.11);
    function q(a,r,H){return [x+sin(av+a)*r*d,height+h*H+dy*r,z+cos(av+a)*r*d]}
    let root=q(0,0,.143),l=q(-.4,.651,.011),r=q(.4,.71,.013),tip=q(0,1.16,-.051);
    let tone=mul(green,.94+.24*sin(av));
    face(root,l,tip,r,tone);tri(q(-.098,.33,.063),q(-.27,1.04,-.066),q(.25,.89,-.055),mul(tone,.86));
-   if(!town.kyo){
+   if(!town.kyo&&j%2===1){
     let snow=blend('#adbed0','#fcf6e8',.53+.38*sin(av));
     face(q(0,0,.169),q(-.46,.618,.049),q(0,1.038,-.009),q(.428,.691,.044),snow);
     tri(q(-.46,.618,.049),q(0,1.038,-.009),q(0,1.034,-.033),mul(snow,.86));
@@ -157,8 +162,8 @@ function willowFringe(x,z){
     tri(p,[q[0]+.021,q[1],v+.015],q,'#626840');
     let tone=['#859961','#95a35c','#54704a','#c0b768'][(j+i)%4];
     for(let m of [-1,1]){
-     let leaf=[p[0]+.081*m,p[1]-.072,p[2]+.047*s];
-     face(p,leaf,[p[0]+m*.176,p[1]-.304,p[2]+.131*s],[p[0]+.015*m,p[1]-.143,p[2]+.076*s],tone)
+     let leaf=[p[0]+.044*m,p[1]-.072,p[2]+.047*s];
+     face(p,leaf,[p[0]+m*.121,p[1]-.226,p[2]+.131*s],[p[0]+.015*m,p[1]-.143,p[2]+.076*s],tone)
     }
     p=q
    }

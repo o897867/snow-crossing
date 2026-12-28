@@ -22,7 +22,7 @@ function person(id,path,coat,scarf,angle,job=null){
  softDisc(root,1.24,.88,.74).position.y=indoor?.046:.032;
  const rig=dressWalker(id,root,torso,head,coat,scarf,indoor,limbs);
  let umbrella=null;
- if(!indoor&&(town.kyo?id%3!==2&&id<10||id===75:id%3===1||job?.timetable)){
+ if(!indoor&&(town.kyo?id%3!==2&&id<10||[75,77,79].includes(id):id%3===1||job?.timetable)){
  umbrella=nodeAt(root);
  tailoring(umbrella,({patch,cord,egg})=>{
   let X=.244,Z=.32,N=24;
@@ -83,12 +83,18 @@ function person(id,path,coat,scarf,angle,job=null){
   }
 
 if(stepAside)spd=lerp(spd,1,expEase(19,dt));
- if(pause&&dist<3)target=atan2(player.x-x,player.z-z);
+ if(pause&&dist<3&&town.target===a)target=atan2(player.x-x,player.z-z);
  a.x=x;a.z=z;a.walking=!pause
  }
  spd=lerp(spd,hypot(x-startX,z-startZ)>.0001?1:0,expEase(12,dt));
  yaw+=wrap(target-yaw)*expEase(7,dt);root.rotation.y=-yaw;root.position.copy(v(x,(indoor?.035:.014)+(town.kyo?kHeight(x,z):westY(x)),z));torso.position.y=.808+.032*abs(sin(phase))*spd+.006*sin(t*2+id);
- head.rotation.y=lerp(head.rotation.y,dist<3.5?-clamp(wrap(atan2(player.x-x,player.z-z)-yaw),-.74,.74):.051*sin(t),expEase(7,dt));
+ // A glance passes after a moment. Bystanders have their own focus.
+ let engagement=town.target===a&&!!a||modal==='townPage'&&dist<2.82;
+ let glance=engagement?1:indoor?.633:sm(hello*1.272)*sm((2.48-hello)*3.4);
+ let away=.086*sin(t*1.73+id)+(.384-.225*spd)*sin(.624*t+id*8.17)*sm(sin(.515*t+id*3.1)*1.7);
+ let toGuest=wrap(atan2(player.x-x,player.z-z)-yaw);
+ if(dist<3.65&&abs(toGuest)<1.779&&!rig.camera)away=lerp(away,-clamp(toGuest,-.62,.62),glance);
+ head.rotation.y=lerp(head.rotation.y,away,expEase(6.7,dt));
  if(root.visible)performWalker(t,dt,id,rig,torso,head,limbs,phase,spd,hello,dist,indoor,umbrella)
  })
 }

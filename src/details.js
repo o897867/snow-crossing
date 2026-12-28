@@ -1,4 +1,5 @@
 function boat(x,z,scale=1){
+ if(town&&!town.kyo)return motorLaunch(x,z,scale);
  let m=separate(()=>{
  let h=waterY+.12;
  for(let j of [-1,1]){

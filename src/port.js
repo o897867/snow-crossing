@@ -21,7 +21,7 @@ function northPort(){
   for(let x of [-2.5,18.9])for(let k of [-1,1])streetLamp(x,z+2.34*k)
  }
  storehouse(0);longShed();storehouse(3);
- quayDetails();
+ quayDetails();frostGarland();
  for(let j=0;j<33;j++){
   let z=49.54+j*1.1;
   for(let k=0;k<4;k++)box(1.85-k*.91,.001,z,.9,.02,1.087,pick(['#a99ca1','#a9a4a1','#b3a69d']));
@@ -110,7 +110,7 @@ function facade(x,z,s,w,y,frost=false){
  let h=range(4.61,6.37),wood=pick(['#573535','#62392c','#513029','#493137']),gl=pick(['#e79852','#eab378','#ffd38c','#f1bd73']);
  block(x-s*3,z,6.19,w);
  function b(a,h,r,b,c,d,col){box(x+a*s,y+h,z+r,b,c,d,col)}
- b(-3,h/2,0,6,h,w,pick(frost?['#95736a','#90756a','#8b6359']:['#dfbd93','#d1a97c','#ecd1a5']));
+ b(-3,max(5.371,h)/2,0,6,max(5.371,h),w,pick(frost?['#95736a','#90756a','#8b6359']:['#dfbd93','#d1a97c','#ecd1a5']));
  for(let i of [1.43,3.87]){
   b(.024,i,0,.106,1.83,w-.45,wood);b(.091,i,0,.07,1.49,w-.87,gl);
   for(let j=-w/2+.48;j<w/2-.31;j+=i>3?.29:.191)b(.152,i,j,.098,1.62,.062,wood);
@@ -138,12 +138,7 @@ function facade(x,z,s,w,y,frost=false){
   b(.376,1.63,k*.404,.072,1.26,.736,gl);b(.156,2.55,k*(w/2-.123),.32,5.1,.213,wood);
   for(let j=0;j<4;j++)b(.45,1.637,k*(.134+j*.169),.06,1.22,.043,wood)
  }
- for(let h0 of [2.71,5.09]){
-  let p=(a,h,j)=>[x+s*a,y+h+h0,z+j];
-  let r=w/2+.1;face(p(1,-.16,r),p(1,-.16,-r),p(-1,.47,-r),p(-1,.47,r),frost?P[4]:'#424252');
-  b(1,-.217+h0,0,.157,.166,w+.2,wood);b(-3,h0+.37,0,5.85,.19,w+.17,frost?P[4]:'#3b404a');
-  for(let i=0;i<r*2;i+=.231)b(1.013,h0-.096,i-r,.19,.113,.19,frost?P[4]:'#737383')
- }
+ rowhouse(x,z,s,w,y,max(5.371,h),wood,frost);
  let color=pick(['#9d3a2c','#245052','#39465e','#713141']);
  for(let i=-2;i<=2;i++)b(.806,2.165,i*.414,.04,.671,.391,color);
  sign(x+s*.85,y+2.154,z,1.234,.35,pick(frost?['硝 子','喫 茶','海 産','菓 子']:['町 家','甘 味','茶 屋','京 料 理','染 物']),color,'#ffe3ae',s*PI/2,false);

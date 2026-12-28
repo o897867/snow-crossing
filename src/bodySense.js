@@ -2,10 +2,12 @@ function streetSurface(x,z){
  if(town.room>=0)return 'boards';
  if(town.kyo){
   if(x<-4&&x>-13&&z>40||z>103&&z<126&&x>14&&x<36)return 'boards';
+  if(x< -13&&x> -21.1&&z>46&&z<156)return town.wet>.3?'wet':'paving';
   if(x< -12||z>155&&x<0)return 'earth';
   return town.wet>.3?'wet':'paving'
  }
  if(x>3&&x<13.26&&z<84||z>=201&&z<218)return 'boards';
+ if(x< -77&&abs(z-84)<3.82)return 'paving';
  if(x< -68&&x> -112&&z<60||z< -22.94)return 'paving';
  return 'snow'
 }
@@ -88,6 +90,7 @@ function stepImpact(f,r){
   o.mesh.visible=true;o.start=elapsed;
   o.mesh.position.copy(v(x,westY(x)+.046,z));o.mesh.rotation.set(-PI/2,-r.angle-side*.087,0,'YXZ')
  }
+ if(x< -101&&x> -155&&kind==='snow')t.smudges[(t.foot-1)%t.smudges.length]?.mesh.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(xyz(0,0,1),-.217));
  if(t.kyo&&kind==='wet')makeRipple(x,z)
 }
 function naturalView(dt,speaking=false){

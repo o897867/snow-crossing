@@ -9,14 +9,17 @@ function splitTown(){
  }
  G=startBatch();
  for(let [key,b] of bins){
-  let m=mesh(b);(town.statics??=[]).push(m);m.geometry.computeBoundingSphere();if(key!=='large')town.tiles.push(m)
+  let m=mesh(b);(town.statics??=[]).push(m);m.geometry.computeBoundingSphere();if(key!=='large'){rankDetails(m.geometry);town.tiles.push(m)}
  }
 }
 function updateChunks(){
  let far=opt.low?67:!town.kyo&&camera.position.x<-107?162:105;
  for(let m of town.tiles){
   let {center:c,radius:r}=m.geometry.boundingSphere;
-  m.visible=c.distanceToSquared(camera.position)<(far+r)**2
+  let dist=c.distanceToSquared(camera.position);
+  m.visible=dist<(far+r)**2;
+  let lim=m.geometry.userData.limit;
+  if(lim)m.geometry.setDrawRange(0,dist>((opt.low?14:27)+r)**2?lim:Infinity)
  }
  for(let [m,x,z,d] of town.cull)m.visible=(x-camera.position.x)**2+(z+camera.position.z)**2<d*d;
 }
@@ -188,3 +191,22 @@ function walkingRoute(x,z,origin=player){
 }
 
 
+
+// Keep one position buffer per batch. The tail contains details smaller than
+// a finger at arm's length. Dropping it does not remove roofs or wall panels.
+function rankDetails(g){
+ let xyz=g.attributes.position.array;
+ if(xyz.length<5400)return;
+ let indices=new (xyz.length/3<65535?Uint16Array:Uint32Array)(xyz.length/3);
+ let left=0,right=indices.length;
+ for(let j=0;j<xyz.length;j+=9){
+  let r=0;
+  for(let u=0;u<3;u++)r=max(r,abs(xyz[j+u]-xyz[j+u+3]),abs(xyz[j+u+6]-xyz[j+u+3]),abs(xyz[j+u+6]-xyz[j+u]));
+  let i=r>.294?left:(right-=3);
+  if(r>.294)left+=3;
+  indices[i]=j/3;indices[i+1]=j/3+1;indices[i+2]=j/3+2
+ }
+ if(left>0&&left<.857*indices.length){
+  g.setIndex(new T.BufferAttribute(indices,1));g.userData.limit=left
+ }
+}

@@ -4,6 +4,7 @@ function glassPane(node,x,y,z,w,h){
  let m=shader(`varying vec2 st;varying vec3 point;
  void main(){st=uv;vec4 p=modelMatrix*vec4(position,1.);point=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,`
  varying vec2 st; varying vec3 point;
+ uniform sampler2D paneScene;uniform mat4 paneClip;uniform vec2 paneLocation;
  void main(){
   float d=length(cameraPosition-point);
   if(d>17.||flip>.1)discard;
@@ -27,9 +28,11 @@ function glassPane(node,x,y,z,w,h){
   vec3 ref=mix(vec3(.78,.886,.94),vec3(1.,.696,.341),nightMix*(.31+.31*rag));
   float frozen=harbor>.5?1.:.33;
   float fleck=smoothstep(.741,.838,texture2D(weave,q*2.07).b);
+  ${glassSheen}
   gl_FragColor=vec4(ref+g*.19,sheen+mist*(.14+frozen*.229)+.061*fleck+g*drizzle*.8);
  }`,{transparent:true,depthWrite:false,side:T.DoubleSide});
- let o=new T.Mesh(geo,m);o.rotation.y=PI/2;o.position.copy(v(x,y,z));node.add(o);
+ m.uniforms={...uniforms,...glazing()};
+ let o=new T.Mesh(geo,m);(town.glassMeshes??=[]).push(o);o.rotation.y=PI/2;o.position.copy(v(x,y,z));node.add(o);
 }
 function streetWindow(q,i,j){
  let {x,z,s}=q,X=u=>x-u*s,mid=z+j*2.431;

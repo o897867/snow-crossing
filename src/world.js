@@ -67,7 +67,7 @@ function init3D(){
    vec2 d=vec2(cos(float(i)*.7854),sin(float(i)*.7854));
    bloom+=max(texture2D(tex,uv+px*d*5.).rgb-.74,0.)+max(texture2D(tex,uv+px*d*13.).rgb-.81,0.);
  }
- col+=bloom*.044;
+ col+=bloom*.032;
  if(harbor>.1){
   if(detailed>.5){
    float z=linearZ(uv);
@@ -92,14 +92,18 @@ function init3D(){
   }
   float value=dot(col,vec3(.25,.64,.11));
   vec3 dusk=vec3(.035,.027,.011)*value*day+vec3(-.013,.005,.032)*(1.-value)*nightMix;
-  col=col*(.975+.071*smoothstep(.154,.79,value))+dusk;
+  vec3 ambient=vec3(.017,.027,.043)*(1.-smoothstep(.063,.434,value))*(1.-.447*nightMix);
+  float sunset=1.-smoothstep(.56,.91,day);
+  vec3 highlight=vec3(.036,.012,-.012)*smoothstep(.48,.98,value)*sunset*(1.-nightMix);
+  col=col*(.937+.083*smoothstep(.154,.79,value))+.74*dusk+ambient+highlight;
+  col=mix(vec3(value),col,.922+.043*nightMix);
   vec3 white=max(col-.762,0.);
   col=min(col,vec3(.762))+white/(1.+white*2.97);
   col=mix(col,col*(1.043-.14*pow(length(uv-.5),2.)),.74);
  }
  
  col=mix(vec3(dot(col,vec3(.25,.63,.12))),col,1.042);
- col=col*(1.08-.30*pow(length(uv-.5),2.))-.017+n*.022;
+ col=col*(1.08-.30*pow(length(uv-.5),2.))-.017+n*.013;
  if(iris>0.){
   vec2 k=vec2(res.x/res.y,1.);
   float r=length((uv-.5)*k)/length(.5*k);
@@ -174,23 +178,7 @@ function environment(){
    }
    c=mix(c,mix(haze,zen,.35+.192*n),drizzle*.446);
   }
-  if(harbor>.5 && eye.x< -102. && ray.x>.12){
-   float skyline=0.013+noise(vec2(ray.z*22.,7.))*.019+.016*sin(ray.z*6.);
-   float k=smoothstep(1.,13.,eye.y);
-   float m=(1.-smoothstep(.044,.046,ray.y))*smoothstep(-.102,-.044,ray.y);
-   vec3 bay=mix(ocean,hor,.28+.32*sin(ray.y*80.));
-   bay+=smoothstep(.54,.91,noise(vec2(ray.z*38.,ray.y*1350.+tm*.27)))*.17;
-   float az=atan(ray.z,ray.x);
-   bay=mix(ocean,vec3(.146,.39,.53),.46*day)+vec3(.16,.14,.21)*noise(vec2(az*11.,ray.y*524.+tm*.79));
-   float spark=pow(max(0.,cos(az-.158)),110.)*noise(vec2(az*96.,ray.y*720.-tm*1.2));
-   bay+=sun*spark*.78;
-   float hills=1.-smoothstep(.063+skyline,.066+skyline,ray.y);
-   c=mix(c,mix(haze,zen,.39),k*hills);
-   c=mix(c,mix(bay,hor,.36*smoothstep(.008,.045,ray.y)),m*k);
-   vec2 point=vec2((az-.056+.003*sin(tm*.16))*31.,(ray.y-.014)*135.);
-   float hull=step(abs(point.x),.75)*step(abs(point.y),.2)+step(abs(point.x-.39),.181)*step(abs(point.y-.26),.201);
-   c=mix(c,vec3(.27,.32,.401),clamp(hull,0.,1.)*k*.79);
-  }
+  ${winterLight}
   gl_FragColor=vec4(c,1.);
  }`,{side:T.BackSide,depthWrite:false}));
  sky.renderOrder=-4;scene.add(sky);
@@ -238,7 +226,7 @@ function environment(){
  ${foundShade}
  void main(){
  if(held>.5){gl_FragColor=vec4(shade*vec3(1.067,1.016,.976),1.);return;}
- if(flip>.5&&wp.y<lake-.01)discard; if(flip>1.5&&wp.y<.053)discard;
+ if(flip>.5&&wp.y<lake-.01)discard; if(flip>1.5&&wp.y<(flip>2.5?3.254:.053))discard;
  if(roof>.5&&abs(wp.x)<3.49&&wp.y>3.53&&wp.z<9.&&wp.z>-46.)discard;
  if(cut>.003&&flip<.5){
   vec3 ray=playerEye-cameraPosition;
@@ -361,7 +349,7 @@ function environment(){
    c+=vec3(1.,.459,.16)*lamps*(.14+nightMix*.46);
   }
  }
- if(wetOn>.5&&flip<.1&&wp.y>-.02&&wp.y<.062&&wp.x>4.26&&wp.x<11.61&&-wp.z<22.99){
+ if(wetOn>.5&&abs(flip)<.1&&((wp.x>5.84&&wp.x<14.3&&abs(wp.y-3.2)<.043&&-wp.z>46.9&&-wp.z<77.6)||(wp.y>-.02&&wp.y<.062&&((wp.x>4.26&&wp.x<11.61&&-wp.z<22.99)||(wp.x< -13.17&&wp.x> -21.1&&-wp.z>46.&&-wp.z<156.))))){
    vec2 tile=wp.xz;
    float waterlines=noise(tile*3.1)*.67+noise(tile*10.4)*.33;
    vec2 uvr=gl_FragCoord.xy/res;
@@ -398,6 +386,7 @@ function environment(){
     }
     ${fineDetail}
     ${streetRadiance}
+    ${pavement}
     if(harbor>.1&&abs(wp.y-treadL.y)<.83&&dist<5.){
      float floorLight=max(0.,1.-min(abs(wp.y-treadL.y),abs(wp.y-treadR.y))*6.);
      float toe=min(distance(wp.xz,treadL.xz),distance(wp.xz,treadR.xz));
@@ -431,7 +420,7 @@ function environment(){
 }
 function render3D(t){
  if(town?.tiles){updateChunks();drawRide()}
- uniforms.tm.value=t;uniforms.eye.value.copy(camera.position);sky.position.copy(camera.position);updateSunPatch(t);
+ uniforms.tm.value=t;uniforms.eye.value.copy(camera.position);sky.position.copy(camera.position);updateSunPatch(t);reflectWindows(t);
  mirror.copy(camera);mirror.position.y=2*waterY-camera.position.y;mirror.rotation.set(-camera.rotation.x,camera.rotation.y,-camera.rotation.z,'YXZ');
  if(waterInFrame()){sea.visible=false;uniforms.flip.value=1;renderer.setRenderTarget(rt);renderer.render(scene,mirror);}
  renderStreetMirror();sea.visible=true;uniforms.flip.value=0;renderer.setRenderTarget(out);renderer.render(scene,camera);
@@ -505,6 +494,6 @@ function sign(x,y,z,w,h,txt,bg,ink,rot=0,vert=true){
 }
 function destroy(){
  if(!scene)return;
- let mats=new Set(),geos=new Set();scene.traverse(o=>{if(o.geometry&&!o.isSprite)geos.add(o.geometry);if(o.material)mats.add(o.material)});
+ let mats=new Set(),geos=new Set();scene.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!o.isSprite)geos.add(o.geometry);if(o.material)mats.add(o.material)});
  for(let g of geos)g.dispose();for(let m of mats)m.dispose();texes.forEach(m=>m.dispose());scene.clear()
 }

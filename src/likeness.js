@@ -1,46 +1,101 @@
-// Feature placement expressed in the same coordinates as the head, with the
-// bridge, eye sockets, smile and lip plane following the profile of the face.
+// Curved sections of the skull and fine modelling of the midface share one
+// skin surface. Lids, lips and brow hairs lie on the same sampled surface.
 function sculptPortrait(r,head){
- let {id,female:f,hair,old,skin,trim,cap,beret,chef,robe,lens,tail}=r;
- let brow=blend(hair,'#463034',.31),lip=blend(skin,'#992837',f?.68:.51);
- let eyeGap=.039+.0026*(id%3),sweep=id%2?1:-1;
- let cheek=blend(skin,'#e8857c',f?.55:.31);
- let profile=[
- [-.115,.006,.012,.058,.71],[-.112,.031,.036,.043,.94],[-.098,f?.052:.062,.059,.027,.98],
- [-.078,f?.071:.079,.082,.011],[-.057,.084,.096,.004],[-.039,.093,.102,.001],
- [-.022,.098,.108,.001],[-.006,.1,.108,0],[.009,.1,.109,.001],[.023,.1,.114,0],
- [.046,.101,.114,-.002],[.068,.099,.109,-.006],[.088,.094,.098,-.009],[.11,.08,.088,-.012],
- [.13,.051,.055,-.013],[.14,.008,.009,-.02]];
- let pupil=['#502e28','#432827','#5a3427','#323035'][id%4];
- head.position.set(0,.661,-.016);head.scale.set(f?.99:1.024,old?.964:.968+.015*(id%4),1);
- tailoring(head,({patch,lathe,egg,cord})=>{
-  patch(36,profile.length-1,(u,h,j)=>{
-   let [y,w,d,q,g=1]=profile[j],a=u*tau,t=cos(a),x=sin(a)*w,l=abs(x),z=q+t*d;
-   let mask=clamp(t*4),G=(p,b,D,E)=>Math.exp(-(((l-p)/D)**2+((y-b)/E)**2))*mask;
-   let socket=G(eyeGap,.001,.023,.014),face=G(.051,-.03,.028,.017),nose=G(0,-.026,.011,.028);
-   z+=.004*face-.005*socket+.005*G(0,-.058,.029,.013)+.011*nose;
-   let col=blend(skin,cheek,face);
-   col=blend(col,'#b15d49',.146*socket+.087*G(0,-.047,.014,.012));
-   return [x,y,z,mul(col,g*(.882+.114*mask-.113*G(.09,.02,.024,.079)))]
+ const {id,female:f,hair,old,skin,trim,cap,beret,chef,robe,lens,tail}=r;
+ let brow=blend(hair,'#603831',.25),lip=blend(skin,'#9e3941',f?.79:.49);
+ let eyeGap=.0379+.0016*(id%3),sweep=id%2?1:-1;
+ let cheek=blend(skin,'#d57c6a',f?.47:.265);
+ let jaw=.96+.071*sin(id*7.42)+(f?-.042:.043),nose=.928+.107*cos(id*1.22)+(f?-.09:.165);
+ const profile=[
+ [-.124,.001,.001,.062],[-.121,.022,.021,.052],[-.112,.041,.044,.042],
+ [-.099,.057*jaw,.062,.031],[-.079,.074*jaw,.083,.012],[-.056,.084*jaw,.093,.005],
+ [-.037,.092,.101,.002],[-.021,.096,.105,.001],[-.004,.096,.105,.001],
+ [.016,.096,.109,.001],[.035,.097,.113,0],[.059,.098,.111,-.004],
+ [.081,.094,.102,-.008],[.108,.081,.088,-.013],[.131,.052,.056,-.013],[.142,.004,.004,-.02]];
+ const cheekY=-.025-.003*(id%3),chin=.85+.16*cos(id*.761),lipY=-.072+.002*cos(id);
+ function section(y){
+  let i=0;while(i<profile.length-2&&y>profile[i+1][0])i++;
+  let a=profile[max(i-1,0)],b=profile[i],c=profile[i+1],d=profile[min(profile.length-1,i+2)];
+  let t=clamp((y-b[0])/(c[0]-b[0]));
+  function k(j){
+   let m=(c[j]-a[j])*(c[0]-b[0])/(c[0]-a[0]),n=(d[j]-b[j])*(c[0]-b[0])/(d[0]-b[0]);
+   return b[j]+t*(m+t*(3*(c[j]-b[j])-2*m-n+t*(2*(b[j]-c[j])+m+n)))
+  }
+  return [k(1),k(2),k(3)]
+ }
+ function relief(x,y,z,mask=1){
+  let l=abs(x),G=(u,v,w,h)=>Math.exp(-(((l-u)/w)**2+((y-v)/h)**2))*mask;
+  let eye=G(eyeGap,.001,.024,.014),orb=G(.049,.018,.037,.013);
+  let chinPad=G(0,-.102,.031,.014),blush=G(.055,cheekY,.029,.02);
+  let bridge=G(0,-.018,.0108,.034),tip=G(0,-.04,.0129,.0093),ala=G(.012,-.045,.007,.006);
+  let muzzle=G(.003,-.068,.033,.016),fold=G(.023,-.056,.005,.014);
+  z+=.0056*blush-.0058*eye+.004*orb+.0063*chinPad*chin+.0055*muzzle+.0015*G(.004,-.059,.0028,.01);
+  z+=nose*(.0151*bridge+.0176*tip+.0088*ala)-.0018*G(0,-.088,.026,.007);
+  let col=blend(skin,cheek,blush+.31*tip+.52*ala);
+  col=blend(col,'#813d35',.221*eye+.231*G(0,-.051,.017,.004)+.141*G(0,-.084,.02,.004)+.112*G(.043,-.009,.023,.009)+(old?.146:.044)*fold);
+  let beard=!f&&(id===1||id%5===3||old)?sm((-y-.056+.016*l)/.041)*mask:0;
+  col=blend(col,'#645559',beard*(r.k&&id===1?.088:.224));
+  return [z,mul(col,(.774+.226*mask)*(1-.18*G(.098,.025,.027,.105)-.112*G(.01,.069,.089,.02)-.127*G(.025,-.117,.058,.01)))]
+ }
+ function surface(x,y){
+  let [w,d,c]=section(y);
+  return relief(x,y,c+d*sqrt(max(.001,1-(x/w)**2)))[0]
+ }
+ let slim=f?.854:.878;
+ head.position.set(0,.649,-.013);
+ head.scale.set(slim+.023*sin(id*2.467),old?.877:.888+.026*(id%4),.923);
+ const faceObject=r.portrait=nodeAt(head);
+ tailoring(faceObject,({patch,lathe,egg,cord})=>{
+  patch(76,55,(u,h,j)=>{
+   let y=h<.68?-.124+h*.216:lerp(.02288,.142,(h-.68)/.32);
+   let [w,d,c]=section(y),a=tau*u-.72*sin(tau*u),x=w*sin(a);
+   let [z,shade]=relief(x,y,c+d*cos(a),sm(cos(a)*3.3));
+   return [x,y,z,shade]
   },skin,1,true);
-  lathe([[-.047,.004,.005,.104,0,.76],[-.042,.011,.01,.111,0,.87],[-.038,.012,.013,.112,0,1],[-.031,.009,.013,.111],[-.017,.007,.01,.107],[.013,.006,.004,.109]],skin,1,12);
   for(let s of [-1,1]){
-   egg(s*.1,-.022,-.01,.014,.029,.017,skin,1);
-   egg(s*.106,-.024,.003,.006,.016,.006,cheek,1,7);
-   egg(s*.009,-.0425,.118,.003,.0012,.002,'#a5614c',1,6);
-   if(f)egg(s*.102,-.049,.004,.005,.006,.005,'#ffda95',3,7);
-   let up=old?.019:f?.024:.022;
-   cord([[s*.02,up+.0016*cos(id*3),.112,.58],[s*.042,up+.003,.105,1.08],[s*.062,up+.004,.091,.87],[s*.079,up-.002+.004*sin(id*2.21),.074,.11]],f?.00255:.00325,brow,2);
-   if(old)cord([[s*.047,-.014,.1,.23],[s*.061,-.012,.092],[s*.073,-.007,.079,.09]],.0013,'#ac715e',1);
+   egg(s*.095,-.02,-.003,.012,.026,.019,skin,1,13);
+   egg(s*.104,-.019,.002,.005,.016,.009,blend(cheek,'#8d493c',.39),1,10);
+   cord([[s*.103,-.037,.004,.43],[s*.108,-.016,.013],[s*.107,.002,.009],[s*.1,.005,-.006,.43]],.0026,skin,1);
+   let a=.009*s;egg(a,-.0475,surface(a,-.0475)+.0006,.0036,.00118,.0019,'#793c30',1);
+   if(f)egg(s*.1,-.046,.004,.0045,.005,.004,'#ffc776',3,8);
+   for(let line=0;line<4;line++){
+    let pts=[];
+    for(let j=0;j<=10;j++){
+     let k=j/10,x=s*(.018+.052*k+.001*line);
+     let y=.0176+(old?-.003:f?.004:.001)+.0049*sin(PI*k)+.0029*k*cos(id*2.43)+.00135*line*(1.-k*k);
+     pts.push([x,y,surface(x,y)+.00169,.26+.812*sin(PI*k**.756)])
+    }
+    cord(pts,.00121,blend(brow,skin,line*.068),2,4)
+   }
+   if(old){
+    for(let a of [-1,1]){
+     let w=[];
+     for(let i=0;i<6;i++){
+      let x=(.039+.006*i)*s,y=-.014+.00027*i*i+.0018*a;
+      w.push([x,y,surface(x,y)+.00087,sin(.628*i)])
+     }
+     cord(w,.00074,blend(skin,'#894633',.45),1,4)
+    }
+   }
    if(lens){
-    let q=[];for(let i=0;i<=22;i++)q.push([s*(.045+.033*cos(tau*i/22)),.001+.028*sin(tau*i/22),.124-.012*cos(tau*i/22)]);
-    cord(q,.0022,'#453337',3);cord([[s*.078,.008,.112],[s*.101,.006,.058],[s*.108,.003,-.018]],.0022,brow,3)
+    let q=[];for(let i=0;i<=28;i++)q.push([s*(.044+.032*cos(tau*i/28)),.001+.025*sin(tau*i/28),.123-.009*cos(tau*i/28)]);
+    cord(q,.00195,'#463738',3);cord([[s*.076,.006,.114],[s*.099,.007,.055],[s*.108,.004,-.018]],.0021,brow,3)
    }
   }
-  if(lens)cord([[-.012,.003,.136],[0,.008,.137],[.012,.003,.136]],.002,'#73523e',3);
-  let shape=old?.004:.007+(id%4)*.0013;
-  cord([[-.023,-.066+shape,.096,.27],[-.012,-.065,.098,.75],[0,-.065,.1],[.012,-.065,.098,.78],[.023,-.066+shape,.096,.15]],.0028,lip,1);
-  egg(0,-.068,.0978,.014,.003,.003,blend(lip,skin,.46),1);
+  if(lens)cord([[-.012,.004,.132],[0,.009,.134],[.012,.004,.132]],.00186,'#78533a',3);
+  let smile=old?.0034:f?.0055:.0031;
+  for(let s of [-1,1]){
+   patch(22,5,(u,t)=>{
+    let k=2*u-1,x=k*.0255,y=lipY+smile*k*k-.00071*cos(k*7);
+    let r=(1-k*k)*t;
+    y+=s*r*(s<0?.0054:.00348-.00067*cos(8*k));
+    let z=surface(x,y)+.00145+.0019*(1-k*k)*sin(PI*t);
+    let color=blend('#682e2b',s<0?blend(lip,skin,.285):lip,.194+.791*sm(t*3));
+    return [x,y,z,blend(color,skin,.82*t*t)]
+   },lip,1)
+  }
+  // Side locks and fringe.
+
   // Hairline sweeps down from the parting into the nape. Locks lie on curved
   // ribbons so the fringe has tapered ends rather than a rigid helmet edge.
   patch(34,12,(u,v)=>{
@@ -62,12 +117,35 @@ function sculptPortrait(r,head){
      return [.117*R*sin(a),y,-.008+.139*R*cos(a),mul(hair,light*(.89+.14*sin(PI*u)))]
     },hair,2)
    }
-   for(let j=0;j<3;j++){
-    let L=robe||chef||old?.068:f?.128+.038*(id%4):.037;
-    lathe([[-L-.014*j,.001,.001,.032-.027*j,s*(.083+.008*j)],
-     [-L*.68,.011,.023,.021-.019*j,s*(.109+j*.005)],[-.032,.014,.027,.042-.026*j,s*(.097+.006*j)],
-     [.037,.017,.031,.045-.026*j,s*(.095+j*.003)],[.105,.015,.044,.018,s*.076],[.15,0,0,0,s*.038]],mul(hair,1+j*.052),2,7)
+   // From the crown to in front of the ear. Stagger the tips and part the fringe.
+   for(let j=0;j<10;j++){
+    let t=j/9,L=f&&!robe&&!chef&&!old?(tail?.087:.151+.056*t):.016+.027*cos(t*2.2);
+    if(cap&&!f)L=.026;
+    let root=[s*(.046+.018*t),.144,-.026+.046*t];
+    let mid=[s*(.103+.012*sin(PI*t)),.049,.089-.108*t];
+    let q=[s*(.092+.009*cos(t*2)),Math.min(.014,-L*.193),.063-.088*t];
+    let tip=[s*(.085+.017*t+.007*cos(j*4.1)),-L-.015*sin(j*3.663),.039-.063*t];
+    let col=mul(hair,.929+.17*cos(j*3.11));
+    patch(4,10,(a,u)=>{
+     let k=1-u,pt=root.map((v,i)=>v*k**3+3*k*k*u*mid[i]+3*k*u*u*q[i]+u**3*tip[i]);
+     pt[0]+=s*(.0056*sin(a*PI)+.009*sqrt(sin(u*PI)));
+     pt[2]+=(a-.5)*.039*(1.-u**4);
+     return [...pt,mul(col,.92+.162*sin(a*PI))]
+    },col,2)
    }
+   for(let j=0;j<12;j++){
+    let t=j/11,a=.21+t*1.173;
+    let Y=(cap?.052:f?.036:.052)+.012*sin(5*t+id)-.035*t*t+(id%3===1?.016:0);
+    let base=cap?.089:.137;
+    let ends=[];
+    for(let i=0;i<=9;i++){
+     let u=i/9,y=lerp(base,Y,u),A=a*s-.326*sweep*(1.-u)+.069*sin(u*4.18+t);
+     let R=sqrt(max(.01,1-((y-.026)/.151)**2));
+     ends.push([.118*R*sin(A),y,-.006+.141*R*cos(A),.145+.893*(1-u**3)])
+    }
+    cord(ends,.00179,mul(hair,1.09+.281*cos(6.6*t)),2,4)
+   }
+
   }
   if(f&&!robe&&!old&&!chef&&!tail){
    lathe([[-.237,.092,.044,-.077],[-.198,.126,.071,-.068],[-.077,.122,.087,-.063],[.074,.105,.096,-.046],[.117,.071,.087,-.029]],hair,2,24,.034)
@@ -90,26 +168,47 @@ function sculptPortrait(r,head){
    if(!chef){egg(.021,.18,-.016,.009,.012,.01,col);egg(-.079,.103,.132,.013,.013,.007,'#d6a455',3)}
   }
  });
- let eyes=r.eyes=nodeAt(head,0,.0015);
+ let eyes=r.eyes=nodeAt(faceObject,0,0);
  tailoring(eyes,({patch,egg,cord})=>{
   for(let s of [-1,1]){
-   let cx=eyeGap*s,h=f?.0105:.0088;
-   let eye=(u,v,offset=0)=>{
-    let w=2*u-1,x=cx+s*w*.019;
-    let y=(.0013*w+h*(1.-w*w)*(v*1.72-.678))*(old?.77:1.);
-    let z=.110-.43*(abs(x)-.04)-.004*w*w+offset;
-    return [x,y,z]
-   };
-   patch(10,4,(u,v)=>eye(u,v),'#fff1e5',1);
-   egg(cx,.0006,.1101,h*.849,h*.853,.0039,pupil,3,12);
-   egg(cx,.002,.113,h*.55,h*.653,.0022,'#21191d',3,9);
-   egg(cx-.0033,.0041,.115,.0021,.0021,.0015,'#fffdfa',6,7);
-   let lid=[];for(let j=0;j<10;j++)lid.push([...eye(j/9,1,.0022),j===0?.26:j===9?.56:1]);
-   lid.push([(eyeGap+.022)*s,.005,.101,.12]);cord(lid,f?.0022:.0016,'#382325',2)
+   let w=f?.0178:.0173,h=(f?.00651:.00558)*(old?.76:1.);
+   function eye(u,v,off=0){
+    let a=2*u-1,x=(eyeGap+a*w)*s,arc=1-a*a;
+    let y=(.00126+.00069*cos(id*2.371))*a+arc*h*(1.922*v-.748);
+    let z=surface(x,y)+.00136+.00394*arc*(1.-.39*(2*v-1)**2);
+    return [x,y,z+off]
+   }
+   patch(20,8,(u,v)=>[...eye(u,v),[u,v,s]],skin,7);
+   let lash=[],lower=[],crease=[];
+   for(let j=0;j<=18;j++){
+    let t=j/18,x=eye(t,1)[0],y=eye(t,1)[1]+.0039;
+    lash.push([...eye(t,1,.00071),.252+.769*sin(t*PI*.823)]);
+    lower.push([...eye(t,0,.00041),.061+.928*sin(t*PI)]);
+    crease.push([x,y,surface(x,y)+.00074,sin(t*PI)])
+   }
+   let xx=(eyeGap+.0201)*s;
+   lash.push([xx,.0031,surface(xx,.0031)+.0008,.095]);
+   cord(lash,f?.00137:.00112,'#372425',2,5);
+   cord(lower,.00087,blend(skin,lip,.69),1,5);
+   cord(crease,.00068,blend(skin,'#6f3328',.39),1,4)
   }
  });
- r.mouth=nodeAt(head,0,-.065,.1);
- tailoring(r.mouth,({egg})=>egg(0,0,0,.014,.007,.0021,'#743838',1));
+ r.mouth=nodeAt(faceObject,0,lipY,surface(0,lipY)+.0022);
+ tailoring(r.mouth,({egg})=>egg(0,0,0,.015,.0054,.00183,'#622b26',1));
+ // A light profile keeps far pedestrians inexpensive. It uses the same silhouette.
+ r.distant=nodeAt(head);r.distant.visible=false;
+ tailoring(r.distant,({lathe,egg,cord})=>{
+  lathe(profile.map(([y,w,d,c])=>[y,w,d,c]),skin,1,14);
+  egg(0,.056,-.043,.116,.12,.107,hair,2);
+  for(let s of [-1,1]){
+   egg(.04*s,0,.1,.014,.004,.002,brow,2,6);
+   egg(.09*s,.038,.019,.016,.061,.05,hair,2,7)
+  }
+  if(robe||f&&old)egg(0,.079,-.124,.074,.065,.058,hair,2,8);
+  if(cap||beret||chef)egg(0,cap?.141:.117,-.01,cap?.133:.146,cap?.09:.066,.153,chef?'#f5e6d8':id===0?'#293348':trim,5,12);
+  if(f&&!tail&&!robe&&!chef&&!old)egg(0,-.076,-.069,.12,.156,.071,hair,2,9)
+ });
+
  if(tail&&!chef){
   r.pony=nodeAt(head,0,.053,-.124);
   tailoring(r.pony,({lathe,egg})=>{

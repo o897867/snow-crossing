@@ -114,7 +114,12 @@ body:not(.quietTour) #travelNote{display:none}
 @media(max-width:650px){.frontStops{gap:5px}.frontStops button{font-size:13px;letter-spacing:0}.frontStops button em{display:none}}
 @media(max-height:775px) and (min-width:871px){#scenicDesk{padding:14px 33px 19px}#scenicDesk header{margin:0 30px 6px 0}#scenicDesk p{margin:3px 0 10px}#scenicDesk footer{margin-top:11px}.frameShelf b{margin:6px 0 3px}.frontStops button{padding:9px}.frameShelf{gap:12px}.frontStops{margin-bottom:10px}}
 
-.frontStops button:last-child{background:#79402d;color:#fff2d9}.frontStops button:last-child:hover,.frontStops button:last-child:focus-visible{background:#962f22}
+.frontStops button:nth-child(n+4){background:#79402d;color:#fff2d9}.frontStops button:nth-child(n+4):hover,.frontStops button:nth-child(n+4):focus-visible{background:#962f22}
 @media(max-width:860px){.frontStops{display:grid;grid-template-columns:1fr 1fr;gap:6px}.frontStops button{padding:9px 6px;font-size:14px;letter-spacing:.04em}}
 @media(max-width:408px){.frontStops button{font-size:12px;letter-spacing:0}}
 
+.frontStops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.frontStops button:nth-child(n+4){background:#673d30}
+.frontStops button:nth-child(n+4):is(:hover,:focus-visible){background:#83412a}
+@media(max-width:701px){.frontStops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:396px){.frontStops button{font-size:12px;letter-spacing:.01em}}

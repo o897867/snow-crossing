@@ -140,6 +140,7 @@ function eveningFX(){
  c.strokeStyle='#dbdfef';c.lineWidth=3;
  for(let j=-32;j<38;j+=9){c.beginPath();c.moveTo(-16,j);c.lineTo(0,j+5);c.lineTo(16,j);c.stroke()}
  });
+ walkingTracks(map);
  for(let j=0;j<43;j++){
  let m=new T.Mesh(new T.PlaneGeometry(.14,.293),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity:.32,side:T.DoubleSide}));
  m.visible=false;scene.add(m);town.smudges.push({mesh:m,start:-20})

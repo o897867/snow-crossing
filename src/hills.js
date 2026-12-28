@@ -97,7 +97,7 @@ function gionBank(){
  }
  for(let z of [3,24,43,56,64,81,114,129,149])streetLamp(-39,z);
  for(let z of [54,67,73,83,116,125,140])for(let x of [-31,-36])parasol(x,z,0,1.45,x===-31?'#be3022':'#e0a449');
- for(let i=0;i<21;i++){let z=48+i*1.04;box(-16.72,.005,z,5.22,.03,1.021,i%2?'#9c9289':'#aa9f92')}
+ gionPath();
  let x=-32,z=98;
  box(x,.127,z,15,.3,14,'#c7b891');block(x,z,15.1,14.1);
  for(let i=0;i<42;i++)box(x,.287,z-6.72+.33*i,14.71,.049,.117,'#e2d5b8');
@@ -249,10 +249,8 @@ function fallsK(){
  sign(36,7.77,96.53,1.71,.488,'音 羽 の 瀧',barkK,'#f9dcab',0,false)
 }
 function breezePetals(){
- let q=separate(()=>{for(let j=0;j<780;j++){
-  let x=range(-32,32),y=range(0,10),z=range(-30,30);
-  tri([x,y,z],[x+.076,y+.038,z],[x-.04,y+.058,z+.044],pick(['#ffe6cd','#ff8596','#ffcfbb']))
- }});
- q.userData.dynamic=true;
- updates.push(t=>{q.position.set(player.x+1.6*sin(t),kHeight(player.x,player.z)+.6*sin(t*1.25),-player.z+sin(t*.43)*2.75);q.rotation.y=t*.092})
+ // Keep the original distribution of everything downstream.
+ for(let i=0;i<780*4;i++)rand();
+ // Removed the old camera-relative layer.
+ 
 }

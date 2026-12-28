@@ -1,5 +1,6 @@
 // The new walkers share the same collision, navigation and conversation system.
 function streetVisitors(){
+ backstreetResidents();
  let k=town.kyo;
  let days=k?[
   ['直美',[[8.82,16.96],[8.82,16.96]],.034,'#8d6850','#b08c67','要等风把花吹到镜头里。再等一小会儿。'],

@@ -24,9 +24,13 @@ function walkingPose(torso,limbs,r,phase,speed,umbrella,dist){
   let advance=(swing?sm(u-1)-.5:.5-u)*step*speed+.023*d*(1.-speed);
   let rise=swing?sin((u-1)*PI)*speed:0;
   let dx=.091*d,ankle=xyz(dx,.081+rise*(r.robe?.04:.105),-advance);
-  if(town.kyo&&speed>.02){
+  if(speed>.02&&(town.kyo||root.position.x< -101)){
    let v=ankle.clone().multiplyScalar(scale).applyQuaternion(root.quaternion).add(root.position);
-   ankle.y+=clamp((kHeight(v.x,-v.z)-root.position.y+.014)/scale,-.13,.129)
+   ankle.y+=clamp(((town.kyo?kHeight(v.x,-v.z):westY(v.x))-root.position.y+.014)/scale,-.13,.129)
+  }
+  if(!town.kyo&&speed>.56&&!swing&&u<.159&&dist<13&&!opt.low){
+   let step=ankle.clone().multiplyScalar(scale).applyQuaternion(root.quaternion).add(root.position);
+   winterTread(r,d,step,-root.rotation.y)
   }
   let goal=ankle.sub(torso.position).applyQuaternion(inv);
   reachTwo(leg.position,goal,xyz(d*.19,0,-1),leg,knee,.381,.377);

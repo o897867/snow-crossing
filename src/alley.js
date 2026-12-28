@@ -73,6 +73,7 @@ function canalCover(x,z){
  }
 }
 function cityGrain(){
+ byTheDoor();
  if(town.kyo){
   mamaChari(10.785,6.972,-1,'#526b67');
   for(let z of [-2.33,5.407,14.019])canalCover(8.203,z);
