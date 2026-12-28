@@ -1,5 +1,5 @@
 function switchStyle(){
- styleMode=(styleMode+1)%3;notifyUser(['随旅程切换','油画 · 笔触','清透 · 原景'][styleMode])
+ styleMode=(styleMode+1)%3;notifyUser([town?'自然 · 日光':'随旅程切换','油画 · 笔触',town?'清透 · 柔光':'清透 · 原景'][styleMode])
 }
 function takePhoto(){
  if(town?.shot)return capturePlate();

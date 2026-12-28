@@ -26,7 +26,7 @@ function launchTown(resume){
  document.body.classList.add('town');$('#meta').textContent='OTARU　 /　 02.13　 ·　18:42';
  $('#desktopHint').textContent='O 选景　Q 蹲低　E 互动';$('#book').onclick=townMap;$('#book').title='小樽地图 · M';
  musTime=clock+1.12;melody=0;
- uniforms.brush.value=styleMode===1?.93:styleMode===2?0:.16;startWindow();townFrame(0);
+ uniforms.brush.value=styleMode===1?.93:0;startWindow();townFrame(0);
  note(69,0,.081);note(76,.32,.07);
  if(!peace&&resume&&h.pose)notifyUser('回到了上次停下的地方',1400)
 }
@@ -108,7 +108,7 @@ function townFrame(dt,speaking=false){
  camera.fov=max(innerWidth<innerHeight?75:27,t.frameWidth??opt.fov)-t.zoom*min(23,(t.frameWidth??opt.fov)-18);
  actionFrame(dt,speaking);cityCamera(dt);naturalView(dt,speaking);soundscape(t,dt);dialogFraming(dt,speaking);camera.updateProjectionMatrix();streetAir(t,dt);walkingFocus(t,dt,speaking);
  if(t.food)mealMotion();
- uniforms.brush.value=lerp(uniforms.brush.value,[t.room<0?.18:.035,.963,0][styleMode],expEase(4,dt));
+ uniforms.brush.value=lerp(uniforms.brush.value,[0,.963,.043][styleMode],expEase(4,dt));
  if(floor(elapsed/48)>floor((elapsed-dt)/48))breeze(4.3,.144,223);
  score(clock,false);townSound(dt);render3D(elapsed);if(!speaking&&!t.reel){if(t.ride)return rideHUD();townHUD();trailHUD();cityHUD();softHint()}
 }

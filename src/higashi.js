@@ -38,7 +38,7 @@ function launchKyoto(resume){
  kFloat();skyFlock();G=startBatch();initStory();setupKyotoDays();lifeExtras();streetVisitors();splitTown();G=null;finishWorld();bake();
  document.body.classList.add('town','miyako');$('#journalTitle').textContent='集印册';
  $('#desktopHint').textContent='O 选景　Q 蹲低　E 互动';$('#book').onclick=townMap;
- musTime=clock+.93;melody=0;uniforms.brush.value=styleMode===2?0:.292;
+ musTime=clock+.93;melody=0;uniforms.brush.value=styleMode===1?.95:0;
  startWindow();kyotoFrame(0);[62,69,73,78].forEach((n,i)=>note(n,.208*i,.053,3.62))
 }
 function kGround(){

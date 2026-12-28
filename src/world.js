@@ -27,7 +27,7 @@ function init3D(){
  camera=new T.PerspectiveCamera(62,1,.045,280);mirror=camera.clone();
  rt=new T.WebGLRenderTarget(400,200);out=new T.WebGLRenderTarget(800,400,{samples:2});
  out.depthTexture=new T.DepthTexture(800,400);
- uniforms={surveyOn:{value:0},surveyMap:{value:null},developed:{value:null},eyeStop:{value:null},useFilm:{value:0},focusRead:{value:null},probing:{value:0},anchor:{value:new T.Vector2()},footprint:{value:.04},airLight:{value:new T.Vector4()},eyeAxes:{value:new T.Matrix3()},lensShift:{value:new T.Vector2()},lightsNear:{value:Array.from({length:4},()=>new T.Vector4())},lanterns:{value:0},previousFrame:{value:null},dissolve:{value:0},optics:{value:new T.Vector2()},fowl:{value:[new T.Vector4(),new T.Vector4()]},wake:{value:new T.Vector4()},castMap:{value:null},castVP:{value:new T.Matrix4()},castStrength:{value:0},starScreen:{value:new T.Vector3()},weave:{value:fibres()},zBuffer:{value:out.depthTexture},persp:{value:new T.Vector2()},detailed:{value:1},treadL:{value:xyz(0,1000)},treadR:{value:xyz(0,1000)},drizzle:{value:0},wetMap:{value:null},wetOn:{value:0},nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
+ uniforms={westLight:cloudPlates[0],highLight:cloudPlates[1],violetLight:cloudPlates[2],rainLight:cloudPlates[3],surveyOn:{value:0},surveyMap:{value:null},developed:{value:null},eyeStop:{value:null},useFilm:{value:0},focusRead:{value:null},probing:{value:0},anchor:{value:new T.Vector2()},footprint:{value:.04},airLight:{value:new T.Vector4()},eyeAxes:{value:new T.Matrix3()},lensShift:{value:new T.Vector2()},lightsNear:{value:Array.from({length:4},()=>new T.Vector4())},lanterns:{value:0},previousFrame:{value:null},dissolve:{value:0},optics:{value:new T.Vector2()},fowl:{value:[new T.Vector4(),new T.Vector4()]},wake:{value:new T.Vector4()},castMap:{value:null},castVP:{value:new T.Matrix4()},castStrength:{value:0},starScreen:{value:new T.Vector3()},weave:{value:fibres()},zBuffer:{value:out.depthTexture},persp:{value:new T.Vector2()},detailed:{value:1},treadL:{value:xyz(0,1000)},treadR:{value:xyz(0,1000)},drizzle:{value:0},wetMap:{value:null},wetOn:{value:0},nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
  resetPool();
  post=new T.Scene();flatCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  paint=shader(`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,`
@@ -141,7 +141,8 @@ function init3D(){
  }
  
  col=mix(vec3(dot(col,vec3(.25,.63,.12))),col,1.042);
- col=col*(1.08-.30*pow(length(uv-.5),2.))-.017+n*.013;
+ col=col*(1.08-.30*pow(length(uv-.5),2.))-.017+n*(harbor>.1?.006:.013);
+ ${daylightPrint}
  if(iris>0.){
   vec2 k=vec2(res.x/res.y,1.);
   float r=length((uv-.5)*k)/length(.5*k);
@@ -158,7 +159,7 @@ function init3D(){
 }
 function size3D(){
  if(!renderer)return;
- let w=innerWidth,h=innerHeight,d=min(devicePixelRatio||1,1.5,2100/w,1440/h)*(opt.low?.68:1);
+ let w=innerWidth,h=innerHeight,d=min(devicePixelRatio||1,1.5,(opt.low?2100:2560)/w,1440/h)*(opt.low?.68:1);
  viewW=round(w*d);viewH=round(h*d);
  camera.aspect=w/h;camera.fov=w/h<1?76:62;camera.updateProjectionMatrix();
  renderer.setSize(viewW,viewH,false);out.setSize(viewW,viewH);rt.setSize(round(viewW*.52),round(viewH*.52));uniforms.res.value.set(viewW,viewH);
@@ -178,6 +179,7 @@ function environment(){
  scene.fog=new T.FogExp2(new T.Color(...rgb(P[2])),uniforms.fogD.value);
  const worldV=`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
  sky=new T.Mesh(new T.SphereGeometry(201,42,22),shader(worldV,`
+ ${celestial}
  varying vec3 wp;
  void main(){
   vec3 ray=normalize(wp-cameraPosition);
@@ -187,6 +189,7 @@ function environment(){
   float n=(.56*noise(uv)+.26*noise(uv*2.5)+.12*noise(uv*6.)+.06*noise(uv*15.));
   float clouds=smoothstep(.51,.69,n)*smoothstep(.0,.13,y);
   c=mix(c,mix(hor,vec3(.96,.95,1.),day*.61),clouds*.57);
+  if(surveyOn>.5)c=weatherSky(ray,c,y,s);
   vec2 stars=ray.xz/(.6+y)*570.;
   c+=step(.997,hash(floor(stars)))*smoothstep(.48,.0,length(fract(stars)-.5))*.9*smoothstep(.10,.33,y)*(1.-day);
   float r=harbor>.1?.046:day<.65?.085:.061;
@@ -205,7 +208,8 @@ function environment(){
    c=mix(c,mix(peach,zen,nightMix),.27*smoothstep(.48,.74,cloudBank)*(1.-smoothstep(.21,.61,y)));
    c+=sun*(.21*exp(-s*4.)+.39*exp(-s*20.));
   }else c+=sun*(.32*exp(-s*5.)+.31*exp(-s*16.));
-  c=mix(c,sun*(1.07-.085*noise(ray.xy*105.)),1.-smoothstep(r-.002,r,s));
+  if(surveyOn>.5)r=mix(.009,.014,nightMix);
+  c=mix(c,sun*(1.07-.085*noise(ray.xy*105.)),(1.-smoothstep(r-.002,r,s))*(1.-.89*drizzle));
   c=mix(haze,c,smoothstep(-.13,.04,ray.y));
   if(harbor>.1){
    float azimuth=atan(ray.x,ray.z);

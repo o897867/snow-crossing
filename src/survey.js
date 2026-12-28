@@ -29,7 +29,7 @@ const surveyReady=Promise.all(surveySheets.map(src=>new Promise((resolve,reject)
  return true
 }).catch(error=>{console.warn('Using procedural materials',error);return false});
 function useSurvey(u){
- const use=!!(town&&reliefAtlas&&!opt.low);
+ const use=!!(town&&reliefAtlas&&!opt.low&&cloudPlates.every(p=>p.value.image?.complete));
  u.surveyOn.value=+use;
  u.surveyMap.value=use?reliefAtlas:null
 }
