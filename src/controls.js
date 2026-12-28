@@ -37,7 +37,7 @@ function options(){
  if(key==='volume'&&enabled)bus.gain.setTargetAtTime(opt.volume,audio.currentTime,.044);
  updateLabel();persist()
  }}
- for(let k of ['low','steady']){$('#'+k).checked=opt[k];$('#'+k).onchange=()=>{opt[k]=$('#'+k).checked;persist();if(k==='low')size3D()}}
+ for(let k of ['low','steady','autofocus']){$('#'+k).checked=opt[k];$('#'+k).onchange=()=>{opt[k]=$('#'+k).checked;persist();if(k==='low')size3D()}}
  updateLabel();show('options')
 }
 function updateLabel(){

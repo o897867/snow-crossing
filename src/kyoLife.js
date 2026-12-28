@@ -28,7 +28,7 @@ function kyotoFrame(dt,speaking){
  if(t.seat){camera.position.x=lerp(p.x,t.seat.x,t.sit);camera.position.z=-lerp(p.z,t.seat.z,t.sit)}
  camera.rotation.set(p.pitch,-p.yaw,0,'YXZ');
  camera.fov=max(innerWidth<innerHeight?75:27,t.frameWidth??opt.fov)-t.zoom*min(23,(t.frameWidth??opt.fov)-18);
- naturalView(dt,speaking);soundscape(t,dt);dialogFraming(dt,speaking);camera.updateProjectionMatrix();streetAir(t,dt);
+ naturalView(dt,speaking);soundscape(t,dt);dialogFraming(dt,speaking);camera.updateProjectionMatrix();streetAir(t,dt);walkingFocus(t,dt,speaking);
  if(t.food)mealMotion();if(t.event)teaMove();
  uniforms.brush.value=lerp(uniforms.brush.value,[room>=0?.068:.247,.95,0][styleMode],expEase(4,dt));
  score(clock,false);

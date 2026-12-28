@@ -41,7 +41,7 @@ function applyWindow(i,custom,cut=false){
  for(let [j,k] of ['zen','hor','haze','ocean','sun'].entries())u[k].value.set(...rgb(aSky[j+2]));
  u.day.value=(c?[.68,.87,.31]:[.76,.96,.56,.48,.22])[h];u.nightMix.value=aSky[7];u.dir.value.set(...aSky[8]).normalize();
  if(!c)t.snowWind=0;
- t.room=c?kInside(x,z):atShop(x,z);t.exposure=null;
+ t.room=c?kInside(x,z):atShop(x,z);t.exposure=t.focal=null;
  if(t.self){resetStride(t.self);Object.assign(t.self,{manual:false,drinking:false,up:0,spread:0,drinkAt:-20,heatAt:-20})}
  beginRest(t.self||startFirstPerson(),custom?.[9]&&['seat','tea','rail','rain'].includes(custom[9])?custom[9]:null);
  setStillness(true);dropTape();
@@ -103,7 +103,7 @@ function scenicDesk(c=town?cityId():0,message=''){
  let empty='<div class="noViews">散步时按 O，点「收藏眼前风景」。<br>这里能收下八个你喜欢的角度。</div>';
  let pin=town&&!town.reel&&(mine||cityId()===c)&&!town.seat&&!town.mount&&!town.shot;
  let first=mine?'':'<div class="frontStops">'+stops[c].map(([title,,,,,,,,,kind],i)=>'<button data-pick="'+i+'"><em>'+String(i+1).padStart(2,'0')+'</em>'+title+'</button>').join('')+'</div>';
- sheet.innerHTML='<small>雪 渡　/　1.5</small><header><h2>风景漫游</h2><div>'+nav+'</div></header><p>'+(message||hint)+'</p>'+(mine?'':reelButton(c))+first+(tiles?'<div class="frameShelf">'+tiles+'</div>':empty)+'<footer><span>1 纸伞　2 热饮　3 小口喝　4 暖手　5 推窗　Q 蹲低　P 照片</span><div>'+(pin?'<button id="pinView">收藏眼前风景</button>':'')+(town?'<button id="keepPlace">'+(peace?'原地恢复界面':'原地静游')+'</button>':'')+'</div></footer>';
+ sheet.innerHTML='<small>雪 渡　/　1.6</small><header><h2>风景漫游</h2><div>'+nav+'</div></header><p>'+(message||hint)+'</p>'+(mine?'':reelButton(c))+first+(tiles?'<div class="frameShelf">'+tiles+'</div>':empty)+'<footer><span>1 纸伞　2 热饮　3 小口喝　4 暖手　5 推窗　Q 蹲低　P 照片</span><div>'+(pin?'<button id="pinView">收藏眼前风景</button>':'')+(town?'<button id="keepPlace">'+(peace?'原地恢复界面':'原地静游')+'</button>':'')+'</div></footer>';
  if(!mine)$('#watchReel').onclick=()=>chooseWindow(c,null,reelStart(c));
  $$('[data-pick]').forEach((b,j)=>b.onclick=()=>chooseWindow(c,null,stops[c][j]));
  $$('[data-city]').forEach((b,j)=>b.onclick=()=>scenicDesk(j));

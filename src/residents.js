@@ -16,9 +16,9 @@ function dressWalker(id,root,torso,head,coat,scarf,indoor,limbs){
     if(s===1)edge=edge.slice(0,3).concat([[0,.32,.135]]);
     cord(edge,.008,silk);cord(edge.map(([x,y,z])=>[x+s*.021,y,z-.003]),.014,blend(jacket,trim,.29))
    }else{
-    patch(3,5,(u,v)=>{
-     let x=lerp(.098-.056*v,.156-.11*v,u)*s;
-     return [x,.444-.261*v+.041*cos(PI*v)*u,.066+.057*sin(PI*.79*v)+.019*v-.026*u,mul(jacket,1.24-.33*u)]
+    if(bundled)patch(6,10,(u,v)=>{
+     let x=lerp(.098-.063*v,.143-.098*v,u)*s;
+     return [x,.433-.208*v+.005*sin(PI*v)*u,.086+.047*sin(PI*.79*v)+.017*v-.019*u,mul(jacket,1.19-.31*u)]
     },jacket);
     cord([[s*.079,.094,.112],[s*.144,.048,.078],[s*.159,.036,.061]],.008,seam)
    }
@@ -41,9 +41,19 @@ function dressWalker(id,root,torso,head,coat,scarf,indoor,limbs){
    lathe([[.441,.144,.144,.014],[.447,.144,.143,.014]],blend(trim,silk,.56),5,28,.03);
    egg(-.068,.418,.117,.065,.059,.056,trim,5,14);
    }else{
-    lathe([[.405,.095,.092],[.482,.081,.081],[.511,.067,.063]],blend(trim,'#997758',.22),5);
-    for(let s of [-1,1])patch(4,7,(u,t)=>[s*(.046+.109*u-.038*t),.488-.194*t-.057*u,.055+.091*t+.026*sin(t*PI)-.038*u],mul(jacket,1.32));
-    cord([[-.019,.415,.106],[0,.282,.139],[.023,.073,.124]],.004,trim)
+    const yarn=blend(trim,'#997758',.22);
+    lathe([[.4,.094,.084],[.47,.081,.081],[.492,.078,.077],[.506,.074,.073],[.513,.063,.062]],yarn,5,28);
+    // Knit front continues under the lapels without a gap at the shoulder.
+    patch(12,12,(u,t)=>{
+     let x=(2*u-1)*(.027+.064*t);
+     return [x,.324+.137*t+.017*abs(u-.5),.139-.052*t+.008*sin(PI*t)-3.17*x*x,mul(yarn,.907+.066*cos(11*t))]
+    },yarn,5);
+    for(let s of [-1,1]){
+     const edge=(u,t)=>[s*(.057+.088*u-.043*t-.052*u*t),.48-.205*t-.048*u,.087+.067*t+.019*sin(t*PI)-.037*u+.009*sin(PI*u)];
+     patch(7,10,(u,t)=>[...edge(u,t),mul(jacket,1.25+.077*sin(PI*u)-.168*u)],jacket);
+     cord(Array.from({length:13},(_,i)=>edge(.935,i/12)),.00176,seam,0,4)
+    }
+    cord([[0,.327,.141],[0,.282,.139],[.023,.073,.124]],.004,seam)
    }
    if(id===0||id%3===2){
     cord([[.159,.444,.085],[.088,.342,.15],[-.027,.204,.153],[-.154,.082,.119],[-.203,.039,.061]],.016,'#593d31');

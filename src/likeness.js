@@ -99,14 +99,20 @@ function sculptPortrait(r,head){
     let k=2*u-1,x=k*mouthWidth,y=lipY+smile*k*k-.00072*cos(k*6.14)+.00086*k*sin(key);
     let r=(1-k*k)*t;
     y+=s*r*(s<0?.00627:.00473-.00127*cos(8*k));
-    let z=surface(x,y)+.00161+.00257*(1-k*k)*sin(PI*t);
+    let z=surface(x,y)+.00144+.00187*(1-k*k)*sin(PI*t);
     let color=blend('#682e2b',s<0?blend(lip,skin,.285):lip,.194+.791*sm(t*3));
-    return [x,y,z,blend(color,skin,.82*t*t)]
+    return [x,y,z,blend(color,skin,.877*t*t+.19*k*k*(1-t))]
    },lip,1)
   }
   });
  const pos=lips.geometry.attributes.position;
- r.lips={pos,base:pos.array.slice(),mid:lipY};
+ // A moving lip also slides in depth along the curve of the muzzle.
+ const slopeZ=new Float32Array(pos.count);
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),y=pos.getY(i);
+  slopeZ[i]=(surface(x,y-.002)-surface(x,y+.002))/.004
+ }
+ r.lips={pos,base:pos.array.slice(),slopeZ,width:mouthWidth};
  tailoring(faceObject,({patch,lathe,egg,cord})=>{
 
   // Hairline sweeps down from the parting into the nape. Locks lie on curved
@@ -193,8 +199,8 @@ function sculptPortrait(r,head){
   }
  });
  prepareExpression(r,lids,eyeGap,slope);
- r.mouth=nodeAt(faceObject,0,lipY,surface(0,lipY)+.0022);
- tailoring(r.mouth,({egg})=>egg(0,0,0,.015,.0054,.00183,'#622b26',1));
+ r.mouth=nodeAt(faceObject,0,lipY-.0018,surface(0,lipY)+.00121);
+ tailoring(r.mouth,({egg})=>egg(0,0,0,.015,.00321,.00121,'#622b26',1));
  // A light profile keeps far pedestrians inexpensive. It uses the same silhouette.
  r.distant=nodeAt(head);r.distant.visible=false;
  tailoring(r.distant,({lathe,egg,cord})=>{

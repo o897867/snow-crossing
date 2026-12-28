@@ -106,7 +106,7 @@ function townFrame(dt,speaking=false){
  if(t.seat){camera.position.x=lerp(p.x,t.seat.x,t.sit);camera.position.z=-lerp(p.z,t.seat.z,t.sit)}
  camera.rotation.set(p.pitch,-p.yaw,0,'YXZ');
  camera.fov=max(innerWidth<innerHeight?75:27,t.frameWidth??opt.fov)-t.zoom*min(23,(t.frameWidth??opt.fov)-18);
- actionFrame(dt,speaking);cityCamera(dt);naturalView(dt,speaking);soundscape(t,dt);dialogFraming(dt,speaking);camera.updateProjectionMatrix();streetAir(t,dt);
+ actionFrame(dt,speaking);cityCamera(dt);naturalView(dt,speaking);soundscape(t,dt);dialogFraming(dt,speaking);camera.updateProjectionMatrix();streetAir(t,dt);walkingFocus(t,dt,speaking);
  if(t.food)mealMotion();
  uniforms.brush.value=lerp(uniforms.brush.value,[t.room<0?.18:.035,.963,0][styleMode],expEase(4,dt));
  if(floor(elapsed/48)>floor((elapsed-dt)/48))breeze(4.3,.144,223);
@@ -366,14 +366,21 @@ function dialogFraming(dt,speaking){
  let sample=t.sample;
  t.focusT=opt.steady?1:lerp(t.focusT||0,1,expEase(9.8,dt));
  let f=t.focusT,dx=landscape?.235:0,dy=landscape?0:.276;
- if(a&&!t.seat&&Number.isFinite(a.x)){
+ let partner=talkPartner(t,a),portraitFov=48;
+ if(partner){
+  const face=eyeLine(partner,xyz()).sub(camera.position);
+  const range=max(.17,hypot(face.x,face.z));
+  let yaw=atan2(face.x,-face.z),pitch=atan2(face.y-.073,range);
+  portraitFov=clamp(2*atan2(landscape?.496:.635,range)*180/PI,landscape?35:47,landscape?67:78);
+  camera.rotation.set(lerp(p.pitch,pitch,f),-p.yaw-f*wrap(yaw-p.yaw),0,'YXZ')
+ }else if(a&&!t.seat&&Number.isFinite(a.x)){
  let targetY=a.human?1.513:a.cat?.37:a.y||1.26;
  if(t.kyo)targetY+=kHeight(a.x,a.z)-kHeight(p.x,p.z);
  let yaw=atan2(a.x-p.x,a.z-p.z),pitch=atan2(targetY-1.601,hypot(a.x-p.x,a.z-p.z));
  camera.rotation.set(lerp(p.pitch,pitch,f),-p.yaw-f*wrap(yaw-p.yaw),0,'YXZ')
  }
  camera.setViewOffset(innerWidth,innerHeight,dx*f*innerWidth,dy*f*innerHeight,innerWidth,innerHeight);
- camera.fov=lerp(camera.fov,48,f);
+ camera.fov=lerp(camera.fov,portraitFov,f);
  if(sample){
  let scale=landscape?clamp(innerWidth/innerHeight*.605,.59,1.038):clamp(innerWidth/innerHeight*.96,.41,.71);
  sample.scale.setScalar(scale);

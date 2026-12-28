@@ -501,6 +501,7 @@ function render3D(t){
  uniforms.dissolve.value=town?.reel?.blend??0;
  let focus=town?.reel?.focus;
  let manual=town&&!town.event&&!town.food&&!town.shot&&!town.ride&&!opt.steady?town.zoom:0;
+ if(manual<.001){manual=0;focus??=town?.focal}
  uniforms.optics.value.set(focus?.distance??0,focus?.strength??(manual*.51));
  renderer.setRenderTarget(null);renderer.render(post,flatCam)
 }

@@ -55,10 +55,12 @@ function faceMotion(r,dt,t,dist,hello){
  r.mouth.scale.y=.068+syllable*.928;
  r.mouth.scale.x=.827+.178*s.smile-.163*syllable;
  if(r.lips&&dist<5.6){
-  const {pos,base}=r.lips;
+  const {pos,base,width,slopeZ}=r.lips;
   for(let i=0;i<pos.count;i++){
-   let k=3*i,w=abs(base[k])/.027,jaw=base[k+1]<r.lips.mid?1:.21;
-   pos.array[k+1]=base[k+1]+.0037*s.smile*w*w-.0046*syllable*jaw*max(0,1.-w*w);
+   let k=3*i,w=abs(base[k])/width,jaw=i<pos.count*.5?1:-.115;
+   let lift=.0038*s.smile*w*w-.00487*syllable*jaw*max(0,1.-w*w);
+   pos.array[k+1]=base[k+1]+lift;
+   pos.array[k+2]=base[k+2]+slopeZ[i]*lift;
   }
   pos.needsUpdate=true
  }

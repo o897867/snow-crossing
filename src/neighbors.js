@@ -96,7 +96,7 @@ if(stepAside)spd=lerp(spd,1,expEase(19,dt));
  yaw+=clamp(turning*expEase(7,dt),-dt*4.16,dt*4.16);root.rotation.y=-yaw;root.position.copy(v(x,(indoor?.035:.014)+(town.kyo?kHeight(x,z):westY(x)),z));torso.position.y=.808+.032*abs(sin(phase))*spd+.006*sin(t*2+id);
  // A glance passes after a moment. Bystanders have their own focus.
  let engagement=town.target===a&&!!a||modal==='townPage'&&dist<2.82;
- 
+
  let away=.086*sin(t*1.73+id)+(.384-.225*spd)*sin(.624*t+id*8.17)*sm(sin(.515*t+id*3.1)*1.7);
  away-=clamp(turning,-.51,.51)*spd;
  let toGuest=wrap(atan2(player.x-x,player.z-z)-yaw);
