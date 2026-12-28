@@ -18,7 +18,7 @@ function pathLevel(x,z){
 function resetStride(r){
  r.lastX=player.x;r.lastZ=player.z;r.lastYaw=player.yaw;r.angle=player.yaw;
  r.pace=0;r.speed=r.swing=r.roll=r.turn=r.dip=0;r.touch=0;r.squat=0;r.post=null;
- r.cycle=0;r.home=null;r.ground=pathLevel(player.x,player.z);
+ r.inertia=null;r.cycle=0;r.home=null;r.ground=pathLevel(player.x,player.z);
  for(let l of r.limbs)l.pin=null
 }
 function startFirstPerson(){
@@ -145,11 +145,13 @@ function naturalView(dt,speaking=false){
   if(t.blocks.some(([a,b,c,d])=>px>a-.074&&px<b+.074&&pz>c-.074&&pz<d+.074))lookAhead=.195
  }
  let lean=xyz(lateral+sin(facing)*.036,height,-lookAhead).applyAxisAngle(xyz(0,1,0),-r.angle);
+ let carry=carryStride(r,dt,ground,still);
+ lean.x+=carry.x;lean.z-=carry.z;lean.y+=carry.y;
  camera.position.copy(g.position).add(lean);
  let strideRoll=(.0056*sw*walk-.0039*r.turn)*still;
  let dining=t.food?sm((elapsed-t.food.start)/.6)*(1-sm((elapsed-t.food.start-2.723)/.624)):0;
- camera.rotation.set(lerp(p.pitch,-.317,dining*.757*still)+still*(.0026*walk*bounce+.00087*sin(time*1.64)),-p.yaw,strideRoll,'YXZ');
- if(!opt.steady&&!t.zoom)camera.fov+=run*2.6;
+ camera.rotation.set(carry.tilt+lerp(p.pitch,-.317,dining*.757*still)+still*(.0026*walk*bounce+.00087*sin(time*1.64)),-p.yaw,strideRoll+carry.bank,'YXZ');
+ camera.fov+=run*2.6*still*(1-t.zoom);
  firstPersonHands(t,r,center,dt,sw,walk,run,above);
  let cycle=(time*.248+.7)%1;
  for(let i=0;i<r.breath.length;i++){
