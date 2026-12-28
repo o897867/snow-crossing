@@ -92,11 +92,12 @@ if(stepAside)spd=lerp(spd,1,expEase(19,dt));
  yaw+=clamp(turning*expEase(7,dt),-dt*4.16,dt*4.16);root.rotation.y=-yaw;root.position.copy(v(x,(indoor?.035:.014)+(town.kyo?kHeight(x,z):westY(x)),z));torso.position.y=.808+.032*abs(sin(phase))*spd+.006*sin(t*2+id);
  // A glance passes after a moment. Bystanders have their own focus.
  let engagement=town.target===a&&!!a||modal==='townPage'&&dist<2.82;
- let glance=engagement?1:indoor?.633:sm(hello*1.272)*sm((2.48-hello)*3.4);
+ 
  let away=.086*sin(t*1.73+id)+(.384-.225*spd)*sin(.624*t+id*8.17)*sm(sin(.515*t+id*3.1)*1.7);
  away-=clamp(turning,-.51,.51)*spd;
  let toGuest=wrap(atan2(player.x-x,player.z-z)-yaw);
- if(dist<3.65&&abs(toGuest)<1.779&&!rig.camera)away=lerp(away,-clamp(toGuest,-.62,.62),glance);
+ let glance=root.visible?glanceAt(rig,head,root,t,dt,dist,toGuest,engagement,hello,indoor):0;
+ if(glance>.001)away=lerp(away,-clamp(toGuest*.78,-.593,.593),glance);
  head.rotation.y=lerp(head.rotation.y,away,expEase(6.7,dt));
  if(root.visible)performWalker(t,dt,id,rig,torso,head,limbs,phase,spd,hello,dist,indoor,umbrella)
  })

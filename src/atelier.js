@@ -91,13 +91,17 @@ function figureSurface(){
   if(type>6.5&&type<7.5){
     vec2 a=vec2((tint.r-.5)*2.,(tint.g-.43)*.662);
     a.y+=.299*(tint.g-.43)*a.x*a.x;
-    float r=length(a-vec2(-.023,.067));
+    float r=length(a-vec2(-.029,.037));
     vec3 iris=mix(vec3(.184,.079,.052),vec3(.372,.207,.114),1.-tint.g);
-    iris*=.75+.24*sin(36.*atan(a.x,a.y));
-    iris=mix(vec3(.064,.036,.042),iris,smoothstep(.127,.164,r)*(1.-smoothstep(.284,.341,r)));
+    iris*=.92+.23*sin(33.*atan(a.x,a.y))+.131*cos(17.*atan(a.y,a.x)+r*26.);
+    iris+=vec3(.14,.094,.045)*smoothstep(.01,.31,-a.y);
+    iris=mix(vec3(.064,.036,.042),iris,smoothstep(.127,.164,r)*(1.-smoothstep(.303,.359,r)));
     vec3 white=vec3(.873,.775,.719)*(.97-.32*smoothstep(.61,.986,tint.g)-.09*abs(a.x));
-    c=mix(iris,white,smoothstep(.343,.395,r))*f;
-    c+=vec3(.98,.924,.786)*(1.-smoothstep(.023,.079,length(a-vec2(-.052-.095*tint.b,.126))));
+    c=mix(iris,white,smoothstep(.364,.403,r))*f;
+    c*=1.-.221*smoothstep(.078,.286,a.y);
+    float highlight=length(a-vec2(-.035-.109*tint.b,.139));
+    c+=vec3(.971,.899,.756)*(1.-smoothstep(.028,.078,highlight));
+    c+=vec3(.243,.264,.334)*(1.-smoothstep(.012,.058,length(a-vec2(.126*tint.b,-.106))));
   }
   c=mix(c,haze,1.-exp(-pow(d*(fogD+drizzle*.006),2.)));
   gl_FragColor=vec4(c,1.);

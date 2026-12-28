@@ -7,7 +7,7 @@ function dressWalker(id,root,torso,head,coat,scarf,indoor,limbs){
  let badge='#dbae70',silk='#fceace';
  torso.position.y=.858;sculptPortrait(r,head);
  tailoring(torso,({lathe,egg,patch,cord})=>{
-  lathe([[.425,.087,.074,0,0,.79],[.464,.062,.054,0,0,.83],[.497,.051,.051,.003,0,.86],[.55,.05,.053,.008,0,.72],[.591,.06,.061,.009,0,.7]],skin,1,21);
+  lathe([[.425,.087,.074,0,0,.79],[.464,.062,.054,0,0,.83],[.497,.052,.05,.003,0,.82],[.55,.05,.053,.008,0,.72],[.591,.06,.061,.009,0,.7]],skin,1,21);
   lathe([[.007,w+.004,.126],[.058,w,.114],[.159,w-.028,.099],[.245,w-.017,.112],[.308,w-.005,.131,.004],[.38,w,.111],[.417,w+.013,.093],[.439,w-.006,.077],[.452,w-.038,.081],[.471,.095,.07],[.488,.061,.063]],jacket,robe?4:0,26,.016);
   for(let s of [-1,1]){
    if(robe||indoor){
@@ -121,15 +121,14 @@ function dressWalker(id,root,torso,head,coat,scarf,indoor,limbs){
  clothCuts(r,torso,w,limbs);streetLuggage(r,torso,limbs);return r
 }
 function performWalker(t,dt,id,r,torso,head,limbs,phase,spd,hello,dist,indoor,umbrella){
- let talking=modal==='townPage'&&town.page==='speech'&&dist<(indoor?4.25:2.61),u=(t+id*.719)%(3.04+.172*(id%8));
+ let talking=r.attention?.speaking;
  r.portrait.visible=dist<(opt.low?6.7:12.4);r.distant.visible=!r.portrait.visible;
- r.eyes.scale.y=1-.953*sm(u/.071)*sm((.155-u)/.071);
- r.mouth.scale.y=talking?.114+.831*abs(sin(t*11.5)*sin(t*4.06)):.038;
+ faceMotion(r,dt,t,dist,hello);
  let bow=hello>1.36?sin(PI*clamp((2.48-hello)/1.12))*(r.camera?.22:r.old?.76:1):0;
  let gait=spd*(r.old?.85:1),s=sin(phase),c=cos(phase),idle=sin(t*1.42+id),step=.022*s*gait;
  torso.position.set(step+.008*idle*(1-gait),.835-(.009+(r.robe?.022:.052)*abs(c)**2.9)*spd+.0023*sin(t*2+id)-.009*bow,0);
- torso.rotation.set(-.039*gait-.186*bow-.026*idle*(1-gait),-.081*c*gait+.027*idle,.031*s*gait-.016*idle);
- head.rotation.x=.016*sin(t*1.78+id)+.013*gait*cos(phase*2+.72)-(r.old?.117:0)-.095*bow+(talking?.05*cos(t*4.81):0);
+ torso.rotation.set(-.039*gait-.097*bow-.026*idle*(1-gait),-.081*c*gait+.027*idle,.031*s*gait-.016*idle);
+ head.rotation.x=.016*sin(t*1.78+id)+.013*gait*cos(phase*2+.72)-(r.old?.067:0)-.027*bow+(r.attention?.tilt||0)+(talking?.05*cos(t*4.81):0);
  head.rotation.z=.018*cos(t*1.28+id)+.016*gait*s;
  head.rotation.y+=.009*sin(t*1.39+id)*min(1,dt*65);
  r.skirt.rotation.set(.047*gait*abs(c),.082*c*gait,.026*s*gait);
