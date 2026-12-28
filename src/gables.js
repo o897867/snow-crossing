@@ -29,6 +29,7 @@ function archedBay(q,t,Y,R,H,brick,lightC){
 function northMerchant(q,i,H){
  let {x,z,s,jp,col}=q,{p,b,bar,board}=joinery(q),brick=i===3||i===4,stone=i===1||i===5;
  let wall=brick?'#834736':stone?'#938377':i===2?'#82806d':'#683b29',wood='#403231',bronze='#6d5340',ice='#e7edf6',lead='#425259';
+ ironArcade(q,i,H);
  let peak=H+(stone?1.83:1.46),base=3.1;
  b(-3.5,(H+base)*.5,0,7,H-base,7.975,wall);
  for(let k of [0,-7.001])tri(p(k,H,-3.986),p(k,H,3.986),p(k,peak,0),wall);
