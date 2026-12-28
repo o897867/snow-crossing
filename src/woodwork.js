@@ -50,7 +50,7 @@ function latticeFront(q,i,H){
    if(m%2===0)bar([.35,H-.167,a],[.676,H-.392,a],.022,'#4a3025')
   }
  }
- if(i===0||i===3)rainChain(q)
+ if(i===0||i===3)clad('copper',()=>rainChain(q))
 }
 function rainChain(q){
  const {p}=joinery(q),patina='#557166',bronze='#85593a';

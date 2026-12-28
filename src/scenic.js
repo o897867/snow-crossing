@@ -129,9 +129,9 @@ function quayDetails(){
 }
 function machiyaTop(q,i,H){
  let {x,z,s}=q,pale=['#c5ab8c','#d4c2a4','#af7453','#b59c84','#e4ba8e'][i],wood=i%2?'#52342a':'#432b28',slate='#30303b';
- let p=(u,h,t)=>[x-s*u,h,z+t],b=(u,h,t,a,y,d,c)=>box(...p(u,h,t),a,y,d,c);
+ let p=(u,h,t)=>[x-s*u,h,z+t],b=(u,h,t,a,y,d,c)=>cedarBox(...p(u,h,t),a,y,d,c);
  // Street-parallel ridge, projecting rafters and two rows of individual tile ends.
- b(3.5,(3.15+H)*.5,0,7,H-3.15,7.96,pale);
+ clad('plaster',()=>box(...p(3.5,(3.15+H)*.5,0),7,H-3.15,7.96,pale));
  for(let d of [-1,1]){
   tri(p(0,H,d*3.984),p(7,H,d*3.984),p(3.5,H+1.417,d*3.984),mul(pale,.85));
   let u=d===-1?-.771:7.53;
@@ -150,7 +150,7 @@ function machiyaTop(q,i,H){
  for(let r of [-1,1]){
   let y=H-.848;
   b(-.122,y,1.922*r,.089,1.085,3.572,wood);
-  b(-.17,y,1.922*r,.054,.956,3.383,i===2?'#eab778':i===0?'#c19b71':'#593f39');
+  box(...p(-.17,y,1.922*r),.054,.956,3.383,i===2?'#eab778':i===0?'#c19b71':'#593f39');
   for(let j=-10;j<=10;j++)b(-.222,y,1.922*r+.158*j,.082,.994,j%4===0?.072:.042,i%2===0?wood:pale);
   b(-.241,y-.577,1.922*r,.36,.132,3.63,wood);b(-.26,y+.511,1.922*r,.323,.124,3.63,wood);
   if(i===1||i===2){

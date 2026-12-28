@@ -1,6 +1,7 @@
 function eastFront(q,i,H){
- latticeFront(q,i,H);
- let {p,b,bar,board}=joinery(q),{col,x,z,s}=q;
+ latticeFront(q,i,H);roofAndSill(q,i,H);
+ let {p,bar,board}=joinery(q),{col,x,z,s}=q;
+ let b=(u,h,t,w,v,d,c)=>cedarBox(...p(u,h,t),w,v,d,c);
  let wood=i===2?'#733e2c':i===1?'#513129':'#412e2a',dark='#342828',slate='#41404a',hemp='#ba9161',cream='#d9c8a5',copper='#5a6359';
  for(let j of [-1,1]){
   let middle=j*2.551;
@@ -27,7 +28,7 @@ function eastFront(q,i,H){
   }
   if(i===0||i===3){
     let A=H-.816;
-    b(.387,A,middle-.631*j,.081,1.161,3.53,'#c8b498');
+    clad('plaster',()=>box(...p(.387,A,middle-.631*j),.081,1.161,3.53,'#c8b498'));
     for(let k=-6;k<=6;k++){
      let t=j*1.92+.227*k;
      b(.443,A,t,.078,.72,.117,'#262129');
@@ -47,7 +48,7 @@ function eastFront(q,i,H){
   }
  }
  for(let [u,h] of [[.775,H-.144],[1.196,2.983]]){
-  bar([u,h,-4.06],[u,h,4.06],.047,copper,10);
+  clad('copper',()=>bar([u,h,-4.06],[u,h,4.06],.047,copper,10));
   for(let j=-3;j<=3;j++)b(u-.039,h-.041,j*1.155,.169,.029,.034,dark)
  }
  bar([1.186,2.99,-3.768],[.286,2.47,-3.767],.048,copper,9);

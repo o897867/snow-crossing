@@ -449,6 +449,7 @@ function environment(){
     ${streetRadiance}
     ${pavement}
     ${mineralFinish}
+    ${timberFinish}
     if(harbor>.1&&abs(wp.y-treadL.y)<.83&&dist<5.){
      float floorLight=max(0.,1.-min(abs(wp.y-treadL.y),abs(wp.y-treadR.y))*6.);
      float toe=min(distance(wp.xz,treadL.xz),distance(wp.xz,treadR.xz));

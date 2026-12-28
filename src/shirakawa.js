@@ -62,7 +62,7 @@ function rowhouse(x,z,s,w,y,H,wood,ice){
  // On the uphill route the two sides are seen from opposite directions.
  let river=x===-21.7||x===-44.1,rich=river||z<78&&x<30;
  for(let k of [-1,1]){
-  let u=k===1?0:-6,A=(d,h,t)=>p(u+k*d,h,t),B=(d,h,t,W,h0,D,c)=>b(u+d*k,h,t,W,h0,D,c);
+  let u=k===1?0:-6,A=(d,h,t)=>p(u+k*d,h,t),B=(d,h,t,W,h0,D,c)=>cedarBox(...A(d,h,t),W,h0,D,c);
   let rail=n%3===1||k===-1,half=w*.5;
   for(let j of [-1,1]){
    let m=j*w*.296;
@@ -71,7 +71,7 @@ function rowhouse(x,z,s,w,y,H,wood,ice){
     // Aligned exteriors with different depths of projecting lattice, transom and sill.
     B(.176,1.417,m,.144,1.947,w*.31,dark);
     for(let q=-3;q<=3;q++){
-     B(.256,1.383,m+q*w*.041,.038,1.641,w*.039,mul(lit,.95+.15*sin(n+q*1.4)));
+     box(...A(.256,1.383,m+q*w*.041),.038,1.641,w*.039,mul(lit,.95+.15*sin(n+q*1.4)));
      B(.283,1.386,m+(q+.49)*w*.041,.074,1.748,.031,wood)
     }
     for(let q of [.613,1.498,2.162])B(.302,q,m,.102,.059,w*.305,wood)
