@@ -106,7 +106,7 @@ function townFrame(dt,speaking=false){
  if(t.seat){camera.position.x=lerp(p.x,t.seat.x,t.sit);camera.position.z=-lerp(p.z,t.seat.z,t.sit)}
  camera.rotation.set(p.pitch,-p.yaw,0,'YXZ');
  camera.fov=max(innerWidth<innerHeight?75:27,t.frameWidth??opt.fov)-t.zoom*min(23,(t.frameWidth??opt.fov)-18);
- actionFrame(dt,speaking);cityCamera(dt);naturalView(dt,speaking);soundscape(t,dt);dialogFraming(dt,speaking);camera.updateProjectionMatrix();
+ actionFrame(dt,speaking);cityCamera(dt);naturalView(dt,speaking);soundscape(t,dt);dialogFraming(dt,speaking);camera.updateProjectionMatrix();streetAir(t,dt);
  if(t.food)mealMotion();
  uniforms.brush.value=lerp(uniforms.brush.value,[t.room<0?.18:.035,.963,0][styleMode],expEase(4,dt));
  if(floor(elapsed/48)>floor((elapsed-dt)/48))breeze(4.3,.144,223);
