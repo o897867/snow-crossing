@@ -44,6 +44,7 @@ function snowFriend(x,z){
  spot(x,z,'给雪人补一捧雪',()=>{addStamp('雪人');ting(0);notifyUser('拍了拍雪人的帽檐，手套上都是雪。');town.flurry(x,1.47,z)},2.35,1)
 }
 function otaruTower(x,z){
+ clockDetails(x,z);
  block(x,z,4.8,4.5);
  let brick='#803b34',trim='#ebba87';
  box(x,4,z,4.6,8,4.3,brick);

@@ -21,8 +21,8 @@ function launchTown(resume){
  scene=new T.Scene();P=skies[0];light=P[5];night=snow=true;waterY=-1.08;
  G=startBatch();objects={};texes=[];updates=[];seed=20270213;
  makeGlow();environment();uniforms.harbor.value=1;uniforms.cut.value=uniforms.roof.value=0;iris(0);
- mountains();canal();townEdges();shops.forEach((q,i)=>i===6?ryokan(q):shopHouse(q,i));bay();festivalStreet();splitTown();expandWorld();G=null;
- for(let [x,z] of locks)block(x,z,.245,.245);people();townWeather();skyFlock();bayCast();G=startBatch();setupLife();splitTown();G=null;finishWorld();bake();eveningFX();
+ mountains();canal();townEdges();shops.forEach((q,i)=>i===6?ryokan(q):shopHouse(q,i));bay();festivalStreet();cityGrain();splitTown();expandWorld();G=null;
+ for(let [x,z] of locks)block(x,z,.245,.245);people();townWeather();skyFlock();bayCast();G=startBatch();setupLife();streetVisitors();splitTown();G=null;finishWorld();bake();eveningFX();
  document.body.classList.add('town');$('#meta').textContent='OTARU　 /　 02.13　 ·　18:42';
  $('#desktopHint').textContent='O 选景　Q 蹲低　E 互动';$('#book').onclick=townMap;$('#book').title='小樽地图 · M';
  musTime=clock+1.12;melody=0;
@@ -58,6 +58,10 @@ function moveTown(dt){
  p.pitch=clamp(p.pitch+((keys.KeyR?1:0)-(keys.KeyX?1:0))*dt*1.46,-1.529,1.529);
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-touch.y,
  side=(keys.KeyD?1:0)-(keys.KeyA?1:0)+touch.x;
+ if(t.promenade){
+  if(abs(f)+abs(side)>.03)t.promenade=null;
+  else{let auto=promenadeInput(t,p,dt);if(auto)[f,side]=auto}
+ }
  if(t.seat&&(abs(f)+abs(side)>.05))stand();
  if(t.mount&&needWalk())switchRide(false);
  let speed=(keys.KeyQ?.89:holdingFocus?1.12:keys.ShiftLeft||keys.ShiftRight?4.74:peace?1.54:2.01)/max(1,hypot(f,side));

@@ -67,10 +67,11 @@ const fineDetail=`
     float fissure=smoothstep(.21,.47,grit.b);
     c*=1.+local*(stain*.51+mineral*.446-.169*(1.-fissure)+.11*(grit.a-.5));
     if(wp.x>4.27&&wp.x<11.59&&wp.y<.12&&wp.z> -23.){
-     vec2 cell=tile/vec2(.91,.66);cell.x+=floor(cell.y)*.5;
+     vec2 cell=vec2(0.,(-wp.z+11.9305)/.661);
+     cell.x=(wp.x-4.714+.4595-mix(-.09,.19,mod(floor(cell.y),2.)))/.919;
      vec2 edge=abs(fract(cell)-.5);
      float crack=smoothstep(.482,.497,max(edge.x,edge.y)+mineral*.034);
-     c*=1.-crack*.338*local;
+     c*=1.-crack*.247*local;
     }
    }else{
     c*=1.+local*(mineral*.213+(grit.r-.5)*.172+(grit.a-.5)*.058);

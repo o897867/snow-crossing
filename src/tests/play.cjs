@@ -3,6 +3,7 @@ const url=pathToFileURL(path.resolve('../outputs/雪渡-小樽漫游.html')).hre
 async function setup(size={width:1380,height:780}){
 const browser=await pw.chromium.launch({channel:'chrome',headless:true,args:['--disable-features=CalculateNativeWinOcclusion']});
 const page=await browser.newPage({viewport:size,acceptDownloads:true});page.setDefaultTimeout(16000);
+await page.addInitScript(require('./virtualLock.cjs'));
 page.on('console',m=>{if(m.type()!=='warning'||m.text().includes('GL'))console.log(m.type(),m.text().slice(0,1000))});
 page.on('pageerror',e=>console.log('ERROR',e.message,e.stack.slice(0,300)));
 await page.goto(url);await page.waitForTimeout(950);return {browser,page}}

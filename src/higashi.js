@@ -30,12 +30,12 @@ function launchKyoto(resume){
  scene=new T.Scene();P=skies[6].slice();P[4]='#394154';light=.85;night=false;snow=false;waterY=-.79;
  G=startBatch();objects={};texes=[];updates=[];seed=20370221;
  makeGlow();environment();uniforms.harbor.value=.25;uniforms.cut.value=uniforms.roof.value=0;iris(0);
- mountains();kGround();kStores.length=4;kStores.forEach(shopHouse);kStreetDetails();springDetails();kTemple();kGrove();splitTown();expandWorld();G=null;
+ mountains();kGround();kStores.length=4;kStores.forEach(shopHouse);kStreetDetails();springDetails();kTemple();kGrove();cityGrain();splitTown();expandWorld();G=null;
  for(let [x,z] of locks)block(x,z,.189,.189);
  kStores.forEach((q,i)=>person(i+10,[[q.x-5.626*q.s,q.z]],i%2?'#efd69e':'#e9d6b3',q.col,q.s*PI/2));
  kyotoLocals.forEach(([name,role,a,b,path],i)=>person(i,path,a,b,0));
  person(16,[[19.85,-6.48]],'#ffe3b9','#ae412b',-PI/2);
- kFloat();skyFlock();G=startBatch();initStory();setupKyotoDays();lifeExtras();splitTown();G=null;finishWorld();bake();
+ kFloat();skyFlock();G=startBatch();initStory();setupKyotoDays();lifeExtras();streetVisitors();splitTown();G=null;finishWorld();bake();
  document.body.classList.add('town','miyako');$('#journalTitle').textContent='集印册';
  $('#desktopHint').textContent='O 选景　Q 蹲低　E 互动';$('#book').onclick=townMap;
  musTime=clock+.93;melody=0;uniforms.brush.value=styleMode===2?0:.292;
@@ -113,7 +113,8 @@ function kStreetDetails(){
  for(let k of [-1,1]){
  let X=x+s*.66,Z=z+2.743*k;
  cyl(X,0,Z,.234,.243,.524,inkWood);cyl(X,.473,Z,.242,.24,.047,'#cc9042');block(X,Z,.412,.433);
- for(let i=0;i<13;i++){let u=range(-.29,.29),d=range(-.27,.27);beam([X,.51,Z],[X+u,.914,Z+d],.017,'#1f5b35',4);rock(X+u,.88,Z+d,.122,.145,.129,i%4?'#5e8036':'#ff757e',6)}
+ for(let i=0;i<26;i++)rand();
+ sprouts(X,.51,Z,.26,.493,19,z+k);
  }
  for(let j=0;j<6;j++){
  let X=x-s*6.99,Z=z-2.83+j*1.08;

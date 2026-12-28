@@ -11,6 +11,11 @@ function mountains(){
  }
 }
 function pine(x,y,z,h){
+ if(town){
+  cyl(x,y,z,h*.024,h*.009,h*.892,'#493931',8);firCrown(x,y,z,h);
+  for(let i=0;i<(snow?9:5);i++)rand();
+  return
+ }
  let r=h*range(.15,.24);
  cyl(x,y,z,h*.036,h*.018,h*.75,lit('#604039'),6);
  for(let i=0;i<4;i++){
@@ -26,7 +31,11 @@ function tree(x,y,z,h){
  else if(!snow||index===0){let col=pick(['#b9524b','#e4816f','#d46058']);if(index===0)col='#243b54';if(index===10||index===9)col='#487857';rock(q[0],q[1]-.4,q[2],len*1.7,len*1.22,len*1.42,lit(col));if(snow)rock(q[0],q[1]+.06,q[2],len*1.6,len*.58,len*1.37,P[4])}}
  fork([x,y,z],range(-.14,.14),0,h*.35,h*.04,4)
 }
-function drift(x,y,z,w,h,d){rock(x,y-.06,z,w,h,d,mul(P[4],range(.8,1)))}
+function drift(x,y,z,w,h,d){
+ let col=mul(P[4],range(.8,1));
+ if(!town){rock(x,y-.06,z,w,h,d,col);return}
+ form(x,y-.08,z,[[0,w,d],[h*.39,w*.83,d*.85,0,w*.07],[h*.68,w*.61,d*.64,d*.039],[h*.859,w*.36,d*.38,d*.04,-w*.052],[h*.938,0,0]],col,13)
+}
 function lamp(x,y,z,gas=true){
  locks.push([x,z,.493]);
  const iron=lit('#253037'),c='#ffdb88';

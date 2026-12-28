@@ -127,6 +127,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForFoc
 addEventListener('keydown',e=>{
  let k=e.code;if(busy||e.metaKey||e.ctrlKey||e.altKey)return;
  if(lockBlocked){if(!e.repeat&&['KeyL','Enter'].includes(k))$('#retryLock').click();else if(k==='Escape')$('#gatePause').click();e.preventDefault();return}
+ if(town?.promenade&&!['KeyP','KeyB','KeyF','Digit1','Digit2','Digit3','Digit4','KeyR','KeyX'].includes(k))town.promenade=null;
  if(pocketKeys(e,k)||photoKeys(e,k))return;
  if(town&&townKey(e,k))return;
  if(inFilm()){

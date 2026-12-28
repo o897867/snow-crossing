@@ -22,14 +22,21 @@ function person(id,path,coat,scarf,angle,job=null){
  softDisc(root,1.24,.88,.74).position.y=indoor?.046:.032;
  const rig=dressWalker(id,root,torso,head,coat,scarf,indoor,limbs);
  let umbrella=null;
- if(!indoor&&(town.kyo?id%3!==2&&id<10:id%3===1||job?.timetable)){
+ if(!indoor&&(town.kyo?id%3!==2&&id<10||id===75:id%3===1||job?.timetable)){
  umbrella=nodeAt(root);
- separate(()=>{beam([.278,.938,.239],[.278,1.971,.239],.016,ironBlue,5);
- for(let j=0;j<18;j++){
- let f=k=>[.178+.743*sin(k*tau/18),1.843,.183+.743*cos(k*tau/18)];
- tri(f(j),f(j+1),[.251,2.145,.211],j%2?coat:mul(coat,1.25));beam(f(j),[.251,2.145,.211],.009,ironBlue,3)
- }
- },umbrella)}
+ tailoring(umbrella,({patch,cord,egg})=>{
+  let X=.244,Z=.32,N=24;
+  let at=(u,t)=>[X+sin(tau*u)*t*.748,2.091-.245*t**1.63-.017*t*(1.-cos(tau*u*N)),Z+cos(tau*u)*t*.748];
+  let fabric=blend(coat,ironBlue,.26);
+  patch(N*2,5,(u,t,j,i)=>[...at(u,t),mul(fabric,1.11-.07*(floor(i/2)%2))],fabric,0,true);
+  for(let j=0;j<N;j++){
+   let u=j/N;
+   cord([at(u,0),at(u,.33),at(u,.67),at(u,1)],.006,inkWood,0,4);
+   cord([at(u,1),at(u+.5/N,1),at(u+1/N,1)],.004,'#d09b64',0,4)
+  }
+  cord([[X,1.017,Z],[X,2.159,Z]],.012,ironBlue,3,8);
+  egg(X,1.069,Z,.02,.126,.02,inkWood);egg(X,2.119,Z,.027,.043,.027,inkWood)
+ })}
  (town.actors??=[]).push({id,root,head,torso,rig,indoor});
  let [x,z]=path[0],u=1,yaw=angle,wait=0,spd=0,last=0,hello=0;
  let a=job?spot(x,z,job.name,job.act,2.96,1.45):indoor?null:spot(x,z,'交谈 · '+personal[id][0],()=>chat(id),2.87,1.45);
@@ -42,21 +49,21 @@ function person(id,path,coat,scarf,angle,job=null){
  let dist=hypot(player.x-x,player.z-z);
  if(umbrella)umbrella.visible=town.kyo?!!town.f.rain&&kInside(x,z)<0:town.snowfall>1.32&&!coveredWest(x,z)&&atShop(x,z)<0;root.visible=dist<(opt.low?30:48)&&!a?.away;
  if(!root.visible&&(!job||!job.timetable)&&indoor)return;
- let pause=!!job&&id<40||!indoor&&(dist<1.42||dist<2.94&&town.target===a||wait>0);
+ let startX=x,startZ=z;let pause=!!job&&id<40||!indoor&&(dist<1.42||dist<2.94&&town.target===a||wait>0);
  if(hello<=0&&dist<2.14&&last>2.14){hello=2.48;if(!indoor)filteredNoise(.42,.036,570)}
  hello-=dt;last=dist;
  let target=angle;
- if(!indoor){
+ if(!indoor&&!job?.posed){
  let [tx,tz]=path[u],d=hypot(tx-x,tz-z);target=atan2(tx-x,tz-z);wait-=dt;
  let step=min(d,dt*(job?.timetable?1.62:.73+(id%4)*.101));
  if(d<.1){if(job?.timetable){if(u<path.length-1)u++;else{pause=true;target=dist<3?atan2(player.x-x,player.z-z):angle;}}else{u=(u+1)%path.length;if((u+id)%3===1)wait=1.1+(id%10)*.17}}
  else if(!pause){
  let nx=x+sin(target)*step,nz=z+cos(target)*step;
- if(job?.timetable||!town.walkers.some(b=>b.id<id&&hypot(nx-b.x,nz-b.z)<.61)){x=nx;z=nz;phase+=step*5.58}
+ if(job?.timetable||!town.walkers.some(b=>b.id<id&&hypot(nx-b.x,nz-b.z)<.61)){x=nx;z=nz;phase+=step*(rig.robe?7.81:5.61)}
  }
  // Moving passersby yield to a walking player. Preserve their route and avoid walls and oncoming people.
   let stepAside=false;
-  if(!job&&!modal&&dist<1.97&&!town.mount){
+  if((!job||job.guest)&&!modal&&dist<1.97&&!town.mount){
    let sp=hypot(town.vx,town.vz),fx=town.vx/max(sp,.01),fz=town.vz/max(sp,.01);
    let dx=x-player.x,dz=z-player.z,along=fx*dx+fz*dz,side=dx*fz-dz*fx;
    if(sp>.22&&along>-.05&&along<1.83&&abs(side)<.841){
@@ -79,7 +86,7 @@ if(stepAside)spd=lerp(spd,1,expEase(19,dt));
  if(pause&&dist<3)target=atan2(player.x-x,player.z-z);
  a.x=x;a.z=z;a.walking=!pause
  }
- spd=lerp(spd,(!pause&&!indoor)?1:0,expEase(10,dt));
+ spd=lerp(spd,hypot(x-startX,z-startZ)>.0001?1:0,expEase(12,dt));
  yaw+=wrap(target-yaw)*expEase(7,dt);root.rotation.y=-yaw;root.position.copy(v(x,(indoor?.035:.014)+(town.kyo?kHeight(x,z):westY(x)),z));torso.position.y=.808+.032*abs(sin(phase))*spd+.006*sin(t*2+id);
  head.rotation.y=lerp(head.rotation.y,dist<3.5?-clamp(wrap(atan2(player.x-x,player.z-z)-yaw),-.74,.74):.051*sin(t),expEase(7,dt));
  if(root.visible)performWalker(t,dt,id,rig,torso,head,limbs,phase,spd,hello,dist,indoor,umbrella)
@@ -88,16 +95,37 @@ if(stepAside)spd=lerp(spd,1,expEase(19,dt));
 function townCat(){
  let root=nodeAt(scene),tail=nodeAt(root,0,.24,-.23),head=nodeAt(root,0,.29,.24),fur='#ffebcd',rust='#d46a29';
  root.userData.dynamic=true;softDisc(root,.9,1.16,.69).position.y=.019;
- separate(()=>{
- rock(0,.124,0,.162,.326,.308,fur,10);rock(-.014,.198,-.087,.161,.234,.182,rust);
- for(let x of [-.091,.091])for(let z of [-.155,.155])cyl(x,0,z,.045,.055,.22,fur)
- },root);
- separate(()=>{
- cyl(0,0,0,.167,.143,.197,fur,10);
- for(let k of [-1,1]){cyl(k*.109,.168,0,.083,.004,.156,k<0?rust:ironBlue,5);box(k*.062,.097,.142,.023,.034,.021,ironBlue)}
- box(0,.059,.154,.023,.016,.016,'#da6b61')
- },head);
- separate(()=>{beam([0,0,0],[0,.24,-.186],.034,rust);beam([0,.24,-.186],[0,.42,-.114],.034,ironBlue)},tail);
+ let paws=[];
+ tailoring(root,({egg,lathe})=>{
+  egg(0,.256,0,.133,.14,.274,fur,0,18);
+  egg(.044,.31,-.103,.101,.107,.151,rust,0,16);
+  egg(-.066,.278,-.062,.08,.126,.112,ironBlue,0,14);
+  egg(0,.295,.182,.119,.147,.109,fur,0,15)
+ });
+ for(let s of [-1,1])for(let j of [-1,1]){
+  let leg=nodeAt(root,s*.072,.247,j*.172);paws.push([leg,s*j]);
+  tailoring(leg,({lathe,egg})=>{
+   lathe([[-.228,.027,.031,.018],[-.156,.032,.038,-.011],[-.072,.052,.06],[.041,.043,.046]],fur);
+   egg(0,-.217,.035,.037,.029,.054,fur)
+  })
+ }
+ tailoring(head,({egg,lathe,cord})=>{
+  egg(0,.102,0,.134,.112,.128,fur,0,24);
+  for(let k of [-1,1]){
+   lathe([[.153,.055,.052,-.011,k*.082],[.201,.036,.037,-.023,k*.095],[.25,.003,.004,-.029,k*.119]],k<0?rust:ironBlue);
+   egg(k*.063,.183,-.002,.064,.048,.091,k<0?rust:ironBlue);
+   egg(k*.058,.114,.112,.022,.023,.012,'#8a7925',3,11);
+   egg(k*.056,.114,.121,.012,.021,.007,ironBlue,3);
+   egg(k*.056+.004,.122,.128,.004,.004,.002,'#fffcdd',6);
+   egg(k*.029,.073,.114,.042,.029,.032,'#fff6dd');
+   for(let l=-1;l<=1;l++)cord([[k*.037,.068,.139],[k*.142,.07+l*.019,.173],[k*.181,.063+l*.026,.182,.1]],.00095,fur)
+  }
+  egg(0,.087,.144,.012,.009,.007,'#b96f62')
+ });
+ tailoring(tail,({cord})=>{
+  cord([[0,.015,0],[.011,.112,-.11],[.021,.199,-.135],[.036,.271,-.164]],.032,rust,0,11);
+  cord([[.036,.27,-.164],[.06,.332,-.147],[.073,.361,-.104],[.071,.364,-.08,.5]],.031,ironBlue,0,11)
+ });
  let a=spot(-1.56,1.68,'摸摸三花猫',petCat,2.42,.49),rot=PI,tick=0;
  a.cat=true;town.cat=a;
  updates.push((t,dt)=>{
@@ -110,7 +138,7 @@ function townCat(){
  a.x+=ds*sin(angle);a.z+=ds*cos(angle);rot=angle;move=true;tick+=dt*14
  }
  root.position.copy(v(a.x,westY(a.x)+(atShop(a.x,a.z)>=0?.04:.014)+(move?.06*abs(sin(tick)):0),a.z));root.rotation.y=-rot;
- tail.rotation.z=sin(t*3.1)*.56;head.rotation.z=.144*sin(t*2);head.rotation.x=d<2?-.37:0;
+ for(let [p,j] of paws)p.rotation.x=move?j*.491*cos(tick):0;tail.rotation.z=sin(t*2.16)*.51;head.rotation.z=.144*sin(t*2);head.rotation.x=d<2?-.37:0;
  })
 }
 

@@ -20,7 +20,7 @@ function northPort(){
   }
   for(let x of [-2.5,18.9])for(let k of [-1,1])streetLamp(x,z+2.34*k)
  }
- for(let j=0;j<4;j++)storehouse(j);
+ storehouse(0);longShed();storehouse(3);
  quayDetails();
  for(let j=0;j<33;j++){
   let z=49.54+j*1.1;

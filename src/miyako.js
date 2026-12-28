@@ -1,7 +1,7 @@
 
 function kTemple(){
  let y=3.2,x=7.65,z=41.13;
- pagoda(x,y,z);block(x,z,7.27,7.32);
+ eastSpire(x,y,z);block(x,z,7.27,7.32);
  for(let j of [-1,1]){
  box(x+j*3.53,y+1.18,z,.12,2.28,7.26,inkWood);
  for(let k=0;k<3;k++)lamp(x+j*3.44,y,31.84+k*2.04,false)

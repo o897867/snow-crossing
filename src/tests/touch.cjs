@@ -2,6 +2,7 @@ const {setup}=require('./play.cjs'),assert=require('node:assert/strict');
 (async()=>{
 let {page:q,browser:b}=await setup(),url=q.url(),errors=[];try{
 let p=await b.newPage({hasTouch:true,isMobile:true,viewport:{width:412,height:860}});p.on('pageerror',e=>errors.push(e.message));
+await p.addInitScript(require('./virtualLock.cjs'));
 await p.goto(url);await p.waitForTimeout(1150);await p.tap('#start');await p.waitForFunction(()=>playing&&!busy);let pose=()=>p.evaluate(()=>[player.yaw,player.pitch,player.x,player.z]);let ss=async n=>{await p.waitForTimeout(550);await p.screenshot({path:n+'.png'})};
 await ss('mobileA');let cd=await p.context().newCDPSession(p);
 let send=(type,x,y)=>cd.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
