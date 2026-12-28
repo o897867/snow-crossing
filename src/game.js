@@ -114,7 +114,7 @@ function arrive(){
  if(!modal&&playing&&flow?.mode==='walk')flow.leave()
 }
 function checkpoint(){
- if(town){if(playing&&!busy){(town.kyo?save.kyoto:save.harbor).pose={...player};persist()}return}
+ if(town){if(playing&&!busy&&!town.reel){(town.kyo?save.kyoto:save.harbor).pose={...player};persist()}return}
  if(!playing||busy||flow?.mode!=='walk'||modal==='card'||modal==='ending'||!D||save.last!==index)return;
  save.check={i:index,player:{...player},solved,turns:[...turns],progress};persist()
 }

@@ -94,6 +94,7 @@ function stepImpact(f,r){
  if(t.kyo&&kind==='wet')makeRipple(x,z)
 }
 function naturalView(dt,speaking=false){
+ if(town.reel)return filmEye(town);
  let t=town,r=t.self||startFirstPerson(),p=player,g=r.group;
  let dist=hypot(p.x-r.lastX,p.z-r.lastZ);
  if(dist>max(.91,dt*10)||t.ride||t.mount){resetStride(r);dist=0}
@@ -152,6 +153,7 @@ function naturalView(dt,speaking=false){
  let dining=t.food?sm((elapsed-t.food.start)/.6)*(1-sm((elapsed-t.food.start-2.723)/.624)):0;
  camera.rotation.set(carry.tilt+lerp(p.pitch,-.317,dining*.757*still)+still*(.0026*walk*bounce+.00087*sin(time*1.64)),-p.yaw,strideRoll+carry.bank,'YXZ');
  camera.fov+=run*2.6*still*(1-t.zoom);
+ settleEye(t,dt);
  firstPersonHands(t,r,center,dt,sw,walk,run,above);
  let cycle=(time*.248+.7)%1;
  for(let i=0;i<r.breath.length;i++){

@@ -53,6 +53,10 @@ function walkAxis(axis,amount){
  p[axis]=axisX?clamp(v,town.bounds[0],town.bounds[1]):clamp(v,town.bounds[2],town.bounds[3])
 }
 function moveTown(dt){
+ if(town.reel){
+  if(abs(touch.x)+abs(touch.y)<.03)return advanceReel(dt);
+  endReel()
+ }
  let t=town,p=player;
  p.yaw=wrap(p.yaw+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*dt*1.98);
  p.pitch=clamp(p.pitch+((keys.KeyR?1:0)-(keys.KeyX?1:0))*dt*1.46,-1.529,1.529);
@@ -106,7 +110,7 @@ function townFrame(dt,speaking=false){
  if(t.food)mealMotion();
  uniforms.brush.value=lerp(uniforms.brush.value,[t.room<0?.18:.035,.963,0][styleMode],expEase(4,dt));
  if(floor(elapsed/48)>floor((elapsed-dt)/48))breeze(4.3,.144,223);
- score(clock,false);townSound(dt);render3D(elapsed);if(!speaking){if(t.ride)return rideHUD();townHUD();trailHUD();cityHUD();softHint()}
+ score(clock,false);townSound(dt);render3D(elapsed);if(!speaking&&!t.reel){if(t.ride)return rideHUD();townHUD();trailHUD();cityHUD();softHint()}
 }
 function townHUD(){
  let p=player,t=town,h=save.harbor,best=null,score=-1;

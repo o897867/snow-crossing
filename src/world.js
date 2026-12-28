@@ -27,9 +27,10 @@ function init3D(){
  camera=new T.PerspectiveCamera(62,1,.045,280);mirror=camera.clone();
  rt=new T.WebGLRenderTarget(400,200);out=new T.WebGLRenderTarget(800,400,{samples:2});
  out.depthTexture=new T.DepthTexture(800,400);
- uniforms={optics:{value:new T.Vector2()},fowl:{value:[new T.Vector4(),new T.Vector4()]},wake:{value:new T.Vector4()},castMap:{value:null},castVP:{value:new T.Matrix4()},castStrength:{value:0},starScreen:{value:new T.Vector3()},weave:{value:fibres()},zBuffer:{value:out.depthTexture},persp:{value:new T.Vector2()},detailed:{value:1},treadL:{value:xyz(0,1000)},treadR:{value:xyz(0,1000)},drizzle:{value:0},wetMap:{value:null},wetOn:{value:0},nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
+ uniforms={previousFrame:{value:null},dissolve:{value:0},optics:{value:new T.Vector2()},fowl:{value:[new T.Vector4(),new T.Vector4()]},wake:{value:new T.Vector4()},castMap:{value:null},castVP:{value:new T.Matrix4()},castStrength:{value:0},starScreen:{value:new T.Vector3()},weave:{value:fibres()},zBuffer:{value:out.depthTexture},persp:{value:new T.Vector2()},detailed:{value:1},treadL:{value:xyz(0,1000)},treadR:{value:xyz(0,1000)},drizzle:{value:0},wetMap:{value:null},wetOn:{value:0},nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
  post=new T.Scene();flatCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  paint=shader(`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,`
+ uniform sampler2D previousFrame;uniform float dissolve;
  varying vec2 uv0;uniform vec2 optics;uniform sampler2D zBuffer;uniform vec3 starScreen;uniform vec2 persp;uniform float detailed;
  ${contactPass}
  void main(){
@@ -136,6 +137,7 @@ function init3D(){
   col+=vec3(.72,.39,.088)*exp(-abs(h-t)*13.)*min(iris*5.,1.);
   col=mix(col,vec3(1.,.959,.863)+.018*n,smoothstep(t-.21,t+.19,h));
  }
+ if(dissolve>0.)col=mix(col,texture2D(previousFrame,uv0).rgb,dissolve);
  gl_FragColor=vec4(col,1.);
  }`);
  post.add(new T.Mesh(new T.PlaneGeometry(2,2),paint));size3D()
@@ -485,6 +487,8 @@ function render3D(t){
  star.set(star.x*.5+.5,star.y*.5+.5,sm((sunward-.66)/.23)*(1.-uniforms.nightMix.value)*(1.-uniforms.drizzle.value*.89));
  let tan=Math.tan(camera.fov*PI/360);
  uniforms.persp.value.set(tan*camera.aspect,tan);uniforms.detailed.value=+(!opt.low&&!overlay);
+ uniforms.previousFrame.value=town?.reelTexture??null;
+ uniforms.dissolve.value=town?.reel?.blend??0;
  let focus=town?.reel?.focus;
  let manual=town&&!town.event&&!town.food&&!town.shot&&!town.ride&&!opt.steady?town.zoom:0;
  uniforms.optics.value.set(focus?.distance??0,focus?.strength??(manual*.51));

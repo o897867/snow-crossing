@@ -37,7 +37,7 @@ function kyotoFrame(dt,speaking){
  if(p.x<-15){filteredNoise(2.7,.131,2600,.36,.08,'bandpass',.34);if(rand()<.29)note(87,0,.024,1.65)}
  else if(abs(p.x+9)<7)filteredNoise(2.67,.144,753,-.27,.13,'bandpass',.41)
  }
- render3D(elapsed);if(!speaking){kyotoHud();trailHUD();cityHUD();softHint()}
+ render3D(elapsed);if(!speaking&&!t.reel){kyotoHud();trailHUD();cityHUD();softHint()}
 }
 function kyotoHud(){
  let t=town,p=player,h=t.f,f=kTimes[h.sun];

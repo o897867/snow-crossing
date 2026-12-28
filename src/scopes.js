@@ -22,11 +22,16 @@ const viewpoints=[
 ];
 let landscapeChoice=null,peace=false;
 function setStillness(on){
- if(!on&&town)town.promenade=null;
+ if(!on&&town){town.promenade=null;endReel()}
  peace=!!on;document.body.classList.toggle('quietTour',peace);
  if(town&&!on)town.frameWidth=null
 }
-function applyWindow(i,custom){
+function applyWindow(i,custom,cut=false){
+ if(!cut){
+  if(town.reel)endReel();
+  town.settling=null;
+  if(custom?.[9]==='reel')return beginReel()
+ }
  let c=cityId(),a=custom||viewpoints[c][i],t=town,[title,area,x,z,yaw,pitch,h,w,lens]=a;
  Object.assign(player,{x,z,yaw,pitch});t.vx=t.vz=0;t.target=null;t.seat=null;t.sit=0;t.mount=false;t.aim=null;t.isView=i;if(!c&&i===3)t.trainShift=13.61-elapsed;t.zoom=0;t.frameWidth=lens;t.bob=0;
  holdingFocus=false;t.feet=c?kHeight(x,z):0;
@@ -44,7 +49,7 @@ function applyWindow(i,custom){
  let label=$('#scenicTitle');
  label.innerHTML='<small>'+routeNames[c]+'　 /　'+area+'</small><b>'+title+'</b><span>O 选景　·　U 显示界面　·　P 拍照</span>';
  startSenses();t.promenade=null;if(['stroll','hill','promenade'].includes(custom?.[9]))beginPromenade(!!c,custom[9]);label.getAnimations().forEach(a=>a.cancel());
- if(!opt.steady)label.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,offset:.21,transform:'translateY(0)'},{opacity:1,offset:.69},{opacity:0}],{duration:3990})
+ if(!cut&&!opt.steady)label.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,offset:.21,transform:'translateY(0)'},{opacity:1,offset:.69},{opacity:0}],{duration:3990})
 }
 function startWindow(){
  if(!landscapeChoice)return;
