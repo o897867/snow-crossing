@@ -5,7 +5,7 @@ function sculptPortrait(r,head){
  let brow=blend(hair,'#603831',.25),lip=blend(skin,'#9e3941',f?.79:.49);
  // Shape parameters are stable per resident and independent of the town RNG.
  let key=id*1.931+(r.k?2.43:.16),width=.991+.051*cos(key),length=.99+.042*sin(2*key);
- let eyeGap=.0357+.0019*cos(key+.33),sweep=id%2?1:-1;
+ let eyeGap=.0357+.0019*cos(key+.33);
  let cheek=blend(skin,'#c86c61',f?.363:.269);
  let jaw=1.003+.043*sin(id*7.42)+(f?-.032:.021),nose=.899+.116*cos(id*1.22)+(f?-.062:.138);
  const profile=[
@@ -117,19 +117,6 @@ function sculptPortrait(r,head){
    return [.1138*R*sin(a),.026+.144*sin(lat),-.013+.139*R*cos(a),mul(hair,.77+.22*v+.074*cos(a*13))]
   },hair,2,true);
   for(let s of [-1,1]){
-   let edge=s===sweep;
-   for(let j=0;j<8;j++){
-    let offset=.45+j*.21,light=.86+.21*sin(j*59+s),end=edge?.045:.038;
-    let low=end+.013*sin(j*4+id)-.056*sm((j-4)/3);
-    if(!f)low+=.008;if(id%3===1)low+=.025;
-    patch(4,7,(u,t)=>{
-     let a=s*lerp(.067+.076*j,offset,sm(t))-.32*sweep*(1.-t)+.257*(u-.5)*s*(1.-.8*t**6);
-     a-=s*(edge?.37:.54)*(1.-.34*t);a+=sweep*(id%3===1?.56:-.38)*(1.-t*.66);
-     let y=lerp(.163-.02*j/8,low+.007*(u-.5),t),m=sqrt(max(.06,1-((y-.025)/.15)**2))+.018*sin(PI*u);
-     let R=m*(1+.017*sin(PI*u)+.041*sin(t*PI));
-     return [.117*R*sin(a),y,-.008+.139*R*cos(a),mul(hair,light*(.89+.14*sin(PI*u)))]
-    },hair,2)
-   }
    // From the crown to in front of the ear. Stagger the tips and part the fringe.
    for(let j=0;j<10;j++){
     let t=j/9,L=f&&!robe&&!chef&&!old?(tail?.087:.151+.056*t):.016+.027*cos(t*2.2);
@@ -146,20 +133,8 @@ function sculptPortrait(r,head){
      return [...pt,mul(col,.92+.162*sin(a*PI))]
     },col,2)
    }
-   for(let j=0;j<12;j++){
-    let t=j/11,a=.21+t*1.173;
-    let Y=(cap?.052:f?.036:.052)+.012*sin(5*t+id)-.035*t*t+(id%3===1?.016:0);
-    let base=cap?.089:.137;
-    let ends=[];
-    for(let i=0;i<=9;i++){
-     let u=i/9,y=lerp(base,Y,u),A=a*s-.326*sweep*(1.-u)+.069*sin(u*4.18+t);
-     let R=sqrt(max(.01,1-((y-.026)/.151)**2));
-     ends.push([.118*R*sin(A),y,-.006+.141*R*cos(A),.145+.893*(1-u**3)])
-    }
-    cord(ends,.00179,mul(hair,1.09+.281*cos(6.6*t)),2,4)
-   }
-
   }
+  combHair(r,{patch,cord,egg});
   if(f&&!robe&&!old&&!chef&&!tail){
    lathe([[-.237,.092,.044,-.077],[-.198,.126,.071,-.068],[-.077,.122,.087,-.063],[.074,.105,.096,-.046],[.117,.071,.087,-.029]],hair,2,24,.034)
   }
@@ -174,10 +149,14 @@ function sculptPortrait(r,head){
    lathe([[.064,.12,.138,-.008],[.108,.122,.136,-.009],[.149,.112,.129,-.017],[.193,.089,.1,-.03],[.218,.039,.049,-.043],[.222,0,0,-.044]],trim,5,23,.021);
    lathe([[.061,.123,.138,-.008],[.067,.13,.147,-.008],[.112,.13,.147,-.008],[.121,.122,.14,-.008]],mul(trim,.89),5,30);
    for(let i=0;i<39;i++)cord([[.13*sin(i*tau/39),.069,-.008+.147*cos(i*tau/39)],[.13*sin(i*tau/39),.112,-.008+.147*cos(i*tau/39)]],.0023,trim,0,4);
+   for(let j of [-1,1]){
+    lathe([[.093+j*.012,.133,.15,-.008],[.097+j*.012,.133,.15,-.008]],blend(trim,'#fff1ce',.36),5,44)
+   }
    egg(0,.227,-.047,.034,.029,.034,'#ebdfd3')
   }else if(beret||chef){
    let col=chef?'#f9f0db':id===0?'#293348':trim;
-   lathe([[.056,.119,.132],[.074,.129,.151],[.111,.149,.163,-.007,f?.013:0],[.14,.139,.153,-.01,f?.024:0],[.169,.081,.103,-.014,f?.029:0],[.181,.004,.003,-.016,.026]],col,0,22,.019);
+   lathe([[.056,.119,.132],[.074,.129,.151],[.092,.138,.151,-.007,f?.01:0],[.117,.144,.158,-.009,f?.015:0],[.14,.137,.152,-.01,f?.022:0],[.169,.081,.103,-.014,f?.029:0],[.181,.004,.003,-.016,.026]],col,0,22,.019);
+   lathe([[.054,.121,.134],[.062,.128,.142],[.072,.13,.152],[.078,.13,.152]],mul(col,.746),5,34,.008);
    if(!chef){egg(.021,.18,-.016,.009,.012,.01,col);egg(-.079,.103,.132,.013,.013,.007,'#d6a455',3)}
   }
  });
