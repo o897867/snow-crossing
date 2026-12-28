@@ -123,7 +123,7 @@ class CameraRig{
  p.yaw+=wrap(atan2(x-p.x,z-s)-p.yaw)*expEase(4.96,dt);
  p.pitch=lerp(p.pitch,atan2(y-height(s)-1.57,hypot(x-p.x,z-s)),expEase(4.51,dt))
  }
- let lag=opt.steady?1:expEase(holdingFocus?16:27,dt);
+ let lag=opt.steady||this.state===0?1:expEase(holdingFocus?16:27,dt);
  this.yaw+=wrap(p.yaw-this.yaw)*lag;this.pitch=lerp(this.pitch,p.pitch,lag);
  }
  place(dt){

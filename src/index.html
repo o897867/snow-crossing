@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 风铃篇</title><style>/*STYLE*/</style></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 小樽漫游</title><style>/*STYLE*/</style></head>
 <body>
 <canvas id="world" aria-label="第一人称旅途"></canvas>
 <div id="cover">
@@ -6,9 +6,10 @@
 <div class="titleblock">
 <div class="eyebrow">北 海 道<span></span>关 西</div>
 <h1>雪渡<i>二月</i></h1>
-<div class="sub">風　鈴　篇</div>
+<div class="sub">小 樽 漫 遊</div>
 <nav>
-<button id="start"><b class="diamond"></b><span>开始旅程</span><em>⟶</em></button>
+<button id="start"><b class="diamond"></b><span>漫游小樽</span><em>⟶</em></button>
+<button id="journey"><b class="diamond"></b><span>十六日旅程</span></button>
 <button id="openbook"><b class="diamond"></b>旅行手记</button>
 <button id="how"><b class="diamond"></b>游玩方式</button><button id="settings"><b class="diamond"></b>游戏设置</button></nav>
 </div>
@@ -16,11 +17,11 @@
 </div>
 <section id="game" hidden>
 <div id="hud"><div id="where"><small id="meta"></small><h2 id="place"></h2><span id="local"></span><button id="bells"></button></div>
-<div id="reticle"></div>
+<aside id="townNav"><button id="atlas">手绘地图 <kbd>M</kbd></button><button id="bag">旅行袋 <kbd>I</kbd></button></aside><div id="navPoint" hidden></div><div id="reticle"></div>
 <div id="bottom"><span id="info"></span><div id="interaction"></div></div>
 <div class="bottomLeft">
 <button id="pauseGame" data-icon="pause" title="暂停 · Esc"></button><button id="view"><span data-icon="view"></span><span id="viewname"></span><kbd>C</kbd></button>
-<span id="desktopHint">WASD 行走　拖动环顾</span>
+<span id="desktopHint">WASD 行走　移动鼠标转头</span>
 </div>
 <button id="auto"><span data-icon="walk"></span><span>随行</span></button>
 <div id="stick"><b></b></div>
@@ -40,8 +41,8 @@
 <div id="dialog" hidden>
 <div id="sheet">
 <button class="close" data-icon="close" aria-label="关闭"></button>
-<div id="options" hidden>
- <small>雪 渡　　/　　風 鈴 篇</small>
+<div id="townPage" hidden></div><div id="options" hidden>
+ <small>雪 渡　　/　　小 樽 漫 遊</small>
  <h2 id="pauseTitle">游戏设置</h2>
  <div id="pad">
  <label>默认镜头<select id="camChoice"><option>第一人称</option><option>跟随旅人</option><option>俯瞰</option></select></label>
@@ -55,16 +56,16 @@
 </div><div id="instructions" hidden>
 <small>雪 渡　 /　 旅 之 书</small>
 <h2>游玩方式</h2>
-<p>跟随红纸鹤，接起散落的台阶，走入光门。每天有三枚金色风铃，走近即可拾取。集齐后，手记里会多一封短笺。</p>
+<p>小樽漫游　沿运河两岸自由散步。靠近暖帘，门会打开。走到柜台前点餐，看看货架上的小物件，或是跟路人聊聊天。</p>
 <div class="keylist">
 <div><b>W A S D</b>行走，按住 Shift 快走</div>
-<div><b>拖动鼠标</b>环顾四周，按 L 自由转头</div><div><b>C　/　右键</b>切换视角 / 按住拉近</div>
-<div><b>E　/　Q</b>沿途互动 / 望向前路</div>
-<div><b>空格</b>开始或暂停随行，纸鹤会替你解谜</div>
+<div><b>移动鼠标</b>转头，L 释放或锁定鼠标</div><div><b>E　/　左键</b>与眼前的人或物互动，右键拉近</div>
+<div><b>M　/　I</b>地图与指路 / 旅行袋和委托</div>
+<div><b>数字键</b>选择对话，E 确认，Esc 退出</div>
 <div><b>V　/　P</b>切换画风 / 保存眼前风景</div>
-<div><b>M　/　Esc</b>旅行手记 / 暂停与设置</div>
+<div><b>F　/　Esc</b>全屏 / 暂停与设置</div>
 </div>
-<p class="fine">点击路面移动，也可以直接点击桥段和风铃。触屏用左下摇杆，滑动转头。走进别处后点击左上方的风铃标记，就能望向最近一枚。进度保存在当前浏览器。</p>
+<p class="fine">触屏用左下摇杆行走，滑动转头。进度保存在当前浏览器。<br>十六日旅程　跟随纸鹤解开机关，收集风铃。空格随行，C 切换视角，Q 望向前路，G 寻找风铃，M 看手记。</p>
 <button class="solid" id="understood">知道了</button>
 </div>
 <div id="album" hidden><div class="bookTop"><small>2027　 /　 FEBRUARY</small><h2>旅行手记</h2><span id="count"></span></div>

@@ -16,15 +16,15 @@ function tick(ms){
  if(!document.hidden&&!busy){
  clock+=dt;
  if(playing&&!modal){
- if(flow.mode==='ride')frameRide(dt);else stepFrame(dt);
+ if(town)townFrame(dt);else if(flow.mode==='ride')frameRide(dt);else stepFrame(dt);
  if(clock-lastSave>1.4){lastSave=clock;checkpoint()}
- }else if(enabled&&!modal)score(clock,false)
+ }else if(town&&playing&&modal==='townPage'&&town.page==='speech')townFrame(dt,true);else if(enabled&&!modal)score(clock,false)
  }
  requestAnimationFrame(tick)
 }
 function options(){
  $('#pauseTitle').textContent=playing?'旅途暂停':'游戏设置';
- $('#goBack').textContent=playing?'继续旅程':'回到标题';
+ $('#restart').textContent=town?'回到运河桥头':'从本站起点出发';$('#goBack').textContent=town?'继续漫游':playing?'继续旅程':'回到标题';
  for(let k of ['quit','restart'])$('#'+k).hidden=!playing;
  $('#camChoice').selectedIndex=opt.view;
  for(let key of ['volume','sensitivity','fov']){$('#'+key).value=opt[key];$('#'+key).oninput=()=>{
@@ -38,14 +38,28 @@ function options(){
 function updateLabel(){
  $('#field').textContent=opt.fov+'°';$('#sens').textContent=opt.sensitivity.toFixed(1)+'×';$('#loud').textContent=round(opt.volume*100)+'%'
 }
+let manualCursor=false,lockPending=false,freeLook=false,lockedBefore=false;
+function captureFPS(){
+ if(matchMedia('(pointer:coarse)').matches||manualCursor||lockPending||document.pointerLockElement===world)return;
+ const fallback=()=>{lockPending=false;freeLook=true;document.body.classList.add('fps');if(playing&&!busy&&!modal)notifyUser('鼠标移出窗口时，可用方向键继续转头',2000)};
+ if(!world.requestPointerLock)return fallback();
+ lockPending=true;freeLook=false;
+ try{world.requestPointerLock()?.catch(fallback)}catch{fallback()}
+}
+document.addEventListener('pointerlockchange',()=>{
+ let locked=document.pointerLockElement===world;
+ lockPending=freeLook=false;pointer=null;document.body.classList.toggle('fps',locked);
+ if(!locked&&lockedBefore&&playing&&!busy&&!manualCursor&&!modal&&!inFilm())options();
+ lockedBefore=locked;
+});
 function releaseMouse(){
+ lockedBefore=false;freeLook=false;document.body.classList.remove('fps');
  if(document.pointerLockElement)document.exitPointerLock();
  holdingFocus=false;$('#visor').hidden=true
 }
 function cameraMouse(){
- if(document.pointerLockElement){releaseMouse();return}
- if(!world.requestPointerLock)return notifyUser('使用鼠标拖动视角');
- try{world.requestPointerLock()?.catch(()=>notifyUser('使用鼠标拖动视角'))}catch{notifyUser('使用鼠标拖动视角')}
+ manualCursor=!!document.pointerLockElement||freeLook;
+ if(manualCursor){releaseMouse();notifyUser('鼠标已释放　·　按 L 重新锁定')}else captureFPS()
 }
 function skipShot(){
  if(!inFilm()||busy)return;
@@ -56,9 +70,9 @@ function pauseForFocus(){
 }
 $('#camChoice').onchange=()=>{let n=$('#camChoice').selectedIndex;if(playing)lens.toggle(n);else {opt.view=n;persist()}};
 $('#skip').onclick=skipShot;
-$('#start').onclick=()=>enter(save.last,false,true);$('#book').onclick=$('#openbook').onclick=book;
+$('#start').onclick=()=>enter(-1,false,true);$('#journey').onclick=()=>enter(save.last,false,true);$('#book').onclick=$('#openbook').onclick=book;
 $('#how').onclick=$('#help').onclick=()=>show('instructions');$('#home').onclick=cover;$('#pauseGame').onclick=$('#settings').onclick=options;
-$('#quit').onclick=cover;$('#goBack').onclick=closeModal;$('#restart').onclick=()=>enter(index);
+$('#quit').onclick=cover;$('#goBack').onclick=closeModal;$('#restart').onclick=()=>enter(town?-1:index);
 $('#bells').onclick=()=>collect.focus();
 $('#view').onclick=()=>lens.toggle();
 $('.close').onclick=$('#understood').onclick=closeModal;
@@ -73,6 +87,7 @@ addEventListener('blur',pauseForFocus);addEventListener('pagehide',checkpoint);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForFocus();if(!audio)return;if(document.hidden)audio.suspend();else if(enabled)audio.resume()});
 addEventListener('keydown',e=>{
  let k=e.code;if(busy||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(town&&townKey(e,k))return;
  if(inFilm()){
  if(e.repeat)return;
  if(['Escape','Space','Enter','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','KeyC'].includes(k)){
@@ -85,10 +100,10 @@ addEventListener('keydown',e=>{
  if(modal){
  if(e.repeat)return;
  if(k==='Enter'&&modal==='card'){e.preventDefault();$('#next').click()}
- if(k==='KeyM'&&modal==='album')show('');
+ if(k==='KeyM'&&modal==='album')closeModal();
  return
  }
- if(!playing){if(k==='Enter'&&document.activeElement.tagName!=='BUTTON')enter(save.last,false,true);return}
+ if(!playing){if(k==='Enter'&&document.activeElement.tagName!=='BUTTON')$('#start').click();return}
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();
  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].includes(k)){toggleAuto(false);lens.cancel()}
  if(k==='ArrowLeft'||k==='ArrowRight'){lookUntil=clock+2.4;lens.cancel()}
@@ -107,6 +122,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>delete keys[e.code]);
 const world=$('#world');
 function tapWorld(e){
+ if(town){interact();return}
  let locked=document.pointerLockElement===world;
  let mouse=locked?new T.Vector2():new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),ray=new T.Raycaster();ray.setFromCamera(mouse,camera);
  if(!solved&&player.z>=11.4){
@@ -115,7 +131,7 @@ function tapWorld(e){
  let objects=music?folds:steps.map(s=>s.m),hit=ray.intersectObjects(objects,false)[0];
  if(hit){let i=objects.indexOf(hit.object);if(music)strike(i);else turn(floor(i/12));return}
  }}
- if(locked){if(zone.startsWith('moment'))setMoment();return}
+ if(locked){if(zone.startsWith('moment'))setMoment();else if(zone==='align'||zone==='pier')$('#interaction button')?.click();else if(zone==='gate')arrive();return}
  let loc=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,1,0),-height(player.z));
  if(!ray.ray.intersectPlane(plane,loc)){
  let d=ray.ray.direction;loc.copy(v(player.x+d.x*5,height(player.z),player.z-d.z*5))
@@ -128,18 +144,19 @@ function tapWorld(e){
 world.oncontextmenu=e=>e.preventDefault();
 world.onpointerdown=e=>{
  if(busy||modal||!playing||pointer)return;
+ if(e.pointerType==='mouse'&&!document.pointerLockElement&&!manualCursor&&!freeLook){captureFPS();return}
  if(inFilm()){skipShot();return}
  if(e.button===2){holdingFocus=true;$('#visor').hidden=false;return}
- if(!document.pointerLockElement)world.setPointerCapture(e.pointerId);
+ if(!document.pointerLockElement&&!freeLook)world.setPointerCapture(e.pointerId);
  pointer={x:e.clientX,y:e.clientY,id:e.pointerId,moved:0}
 };
 world.onpointermove=e=>{
  if(!playing||busy||modal||inFilm())return;
- if(document.pointerLockElement===world){lens.look(e.movementX*.0023,-e.movementY*.0023);return}
+ if((document.pointerLockElement===world||freeLook)&&e.pointerType==='mouse'){lens.look(e.movementX*.0023,-e.movementY*.0023);return}
  if(!pointer||pointer.id!==e.pointerId)return;
  let dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer.moved+=hypot(dx,dy);pointer.x=e.clientX;pointer.y=e.clientY;
  let scale=2.15/min(870,innerHeight);
- lens.look(-dx*scale,dy*scale)
+ lens.look(dx*scale,-dy*scale)
 };
 addEventListener('pointerup',e=>{if(e.button===2){holdingFocus=false;$('#visor').hidden=true}});
 world.onpointerup=e=>{
@@ -147,7 +164,7 @@ world.onpointerup=e=>{
  if(pointer.moved<7&&!autoWalk&&!modal&&!inFilm())tapWorld(e);
  pointer=null
 };
-world.onpointercancel=()=>{pointer=null;releaseMouse()};
+world.onpointercancel=()=>{pointer=null;holdingFocus=false;$('#visor').hidden=true};
 world.onwheel=e=>{if(playing&&!modal&&!busy&&!inFilm()&&lens.state!==0){lens.zoom=clamp(lens.zoom+e.deltaY*.0026,-1.74,1.72);e.preventDefault()}};
 let joystick=$('#stick');
 function setStick(e){

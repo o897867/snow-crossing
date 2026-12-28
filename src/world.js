@@ -25,7 +25,7 @@ function init3D(){
  renderer.outputColorSpace=T.LinearSRGBColorSpace;
  camera=new T.PerspectiveCamera(62,1,.045,280);mirror=camera.clone();
  rt=new T.WebGLRenderTarget(400,200);out=new T.WebGLRenderTarget(800,400,{samples:2});
- uniforms={roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
+ uniforms={held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
  post=new T.Scene();flatCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  paint=shader(`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,`
  varying vec2 uv0;
@@ -89,7 +89,7 @@ function size3D(){
 }
 function shader(vert,frag,opts={}){
  return new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:`
- uniform float tm,day,brush,lake,flip,fogD,iris,entering,cut,roof;uniform vec3 playerEye;
+ uniform float tm,day,harbor,held,brush,lake,flip,fogD,iris,entering,cut,roof;uniform vec3 playerEye;
  uniform vec2 res;uniform vec3 zen,hor,sun,haze,ocean,eye,dir;uniform sampler2D ref,tex;
  float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
@@ -142,6 +142,7 @@ function environment(){
  varying vec3 shade,wp;
  uniform sampler2D occlusion;uniform mat4 shadowVP;
  void main(){
+ if(held>.5){gl_FragColor=vec4(shade*vec3(1.067,1.016,.976),1.);return;}
  if(flip>.5&&wp.y<lake-.01)discard;
  if(roof>.5&&abs(wp.x)<3.49&&wp.y>3.53&&wp.z<9.&&wp.z>-46.)discard;
  if(cut>.003&&flip<.5){
@@ -167,7 +168,24 @@ function environment(){
  }
  float mask=1.-smoothstep(.78,1.06,shade.r-shade.b*.32);
  c*=mix(vec3(1.),vec3(.57,.68,.84),mask*value*.102);
- if(wp.z>-16.&&abs(wp.x)<3.18&&abs(wp.y)<.095){
+ if(harbor>.5){
+   float z=-wp.z;
+   bool west=wp.x<-3.52&&wp.x>-10.68;
+   bool east=wp.x>19.92&&wp.x<27.08;
+   float dz=west?min(min(abs(z-6.),abs(z-14.4)),min(abs(z-25.6),abs(z-34.))):min(abs(z-10.),abs(z-30.));
+   if((west||east)&&dz<4.01&&wp.y<3.06){
+     float x=west?(-wp.x-3.6):(wp.x-20.);
+     float warm=exp(-length(vec3(x-4.25,wp.y-2.1,dz-1.38))*.75)+exp(-length(vec3(x-1.38,wp.y-2.1,dz-2.44))*.79);
+     c*=vec3(1.16,1.045,.94)+warm*vec3(.66,.46,.29);
+     c+=vec3(.1,.043,.009)*warm;
+     if(wp.y<.051)c*=.76+.24*smoothstep(0.,.32,min(4.-dz,abs(x-4.18)));
+   }else if(abs(wp.y)<.055){
+     float tile=abs(mod(z+10.,20.)-10.);
+     float d=length(vec2(min(abs(wp.x-2.63),abs(wp.x-13.77)),min(abs(tile-3.1),abs(tile-10.))));
+     c+=vec3(.23,.105,.021)*exp(-d*.92);
+     c*=1.-.06*noise(wp.xz*3.);
+   }
+ }else if(wp.z>-16.&&abs(wp.x)<3.18&&abs(wp.y)<.095){
    c*=1.-.27*pow(abs(wp.x)/3.18,2.);
    float distLamp=length(vec2(wp.x-2.64,mod(wp.z+4.,6.)-3.));
    c+=vec3(.74,.29,.022)*exp(-distLamp*.73)*max(0.,1.-day);
@@ -181,6 +199,11 @@ function render3D(t){
  mirror.copy(camera);mirror.position.y=2*waterY-camera.position.y;mirror.rotation.set(-camera.rotation.x,camera.rotation.y,-camera.rotation.z,'YXZ');
  sea.visible=false;uniforms.flip.value=1;renderer.setRenderTarget(rt);renderer.render(scene,mirror);
  sea.visible=true;uniforms.flip.value=0;renderer.setRenderTarget(out);renderer.render(scene,camera);
+ if(town?.hands?.children.length){
+ renderer.autoClear=false;renderer.clearDepth();uniforms.held.value=1;
+ renderer.render(town.hands,camera);
+ uniforms.held.value=0;renderer.autoClear=true
+ }
  renderer.setRenderTarget(null);renderer.render(post,flatCam)
 }
 function startBatch(){return {p:[],c:[]}}

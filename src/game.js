@@ -12,12 +12,12 @@ camera:'M3 7h4l2-3h6l2 3h4v13H3zM16.5 13a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0',
 paint:'M12 3A9 9 0 1 0 12 21c5 0-2-6 4-6 7 0 6-12-4-12z M7 11v.5M10 7v.5M15 8v.5M17 11v.5'};
 function icon(el,key){el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[key]+'"/></svg>';if(el.title)el.setAttribute('aria-label',el.title)}
 $$('[data-icon]').forEach(b=>icon(b,b.dataset.icon));
-const storage='snowcrossing.wind.2027.1';
+const storage='snowcrossing.otaru.2027.1';
 let save={last:0,visited:[],bells:{},started:false,options:{}},playing=false,modal='',busy=false,player={},autoWalk=false,keys={},solved=false,reveal=0,elapsed=0,clock=0,frameTime=0,styleMode=0,targetX,angles=[],turns=[],combo=[],progress=0,flashKey=-1,flashUntil=0,selected=0,fromEnd=false,moveTo=null,touch={x:0,y:0},pointer=null,joyID=null,initialMusic=true,msgHandle,zone='none',hintText='',toEnding=false,match=0,running=0,photoMode=false;
 try{save={...save,...JSON.parse(localStorage.getItem(storage))}}catch{}
 opt={view:0,sensitivity:1,fov:62,volume:.53,steady:matchMedia('(prefers-reduced-motion: reduce)').matches,low:false,...save.options};
 function persist(){save.options=opt;try{localStorage.setItem(storage,JSON.stringify(save))}catch{}}
-function coverText(){$('#start span').textContent=save.started?'继续旅程':'开始旅程'}
+function coverText(){$('#journey span').textContent=save.started?'继续旅程':'十六日旅程';$('#start span').textContent=save.harbor?.pose?'回到小樽':'漫游小樽'}
 coverText();
 function notifyUser(s,d=2100){let x=$('#toast');x.textContent=s;x.style.opacity=1;clearTimeout(msgHandle);msgHandle=setTimeout(()=>x.style.opacity=0,d)}
 function openingSnow(){
@@ -39,8 +39,9 @@ function toggleAuto(b){
 }
 function stopInputs(){holdingFocus=false;$('#visor').hidden=true;keys={};pointer=null;touch.x=touch.y=0;joyID=null;moveTo=null;$('#stick b').style.transform='none';toggleAuto(false)}
 function show(name){
+ if(town&&name!=='townPage'){hideSample();camera.clearViewOffset();town.focus=null;town.focusT=0}
  if(name){releaseMouse();body?.halt();checkpoint()}$('#sheet').classList.remove('received');stopInputs();$('#toast').style.opacity=0;modal=name;$('#dialog').hidden=!name;
- for(let el of ['album','instructions','card','ending','options'])$('#'+el).hidden=el!==name;
+ document.body.classList.toggle('talking',name==='townPage'&&town?.page==='speech');for(let el of ['townPage','album','instructions','card','ending','options'])$('#'+el).hidden=el!==name;
  $('#sheet').scrollTop=0;
  if(name)document.activeElement?.blur()
 }
@@ -71,22 +72,22 @@ function ending(){
  $('#finishline').textContent=complete?'小樽落下的第一片雪，跟着我们，一直飘到了海的另一边。':save.visited.length===16?'十六天的风景都在这里了。愿真正出发那天，雪也下得这样轻。':'带回了 '+save.visited.length+' 张纪念照。还有一些日子，留在手记里等你。';
  show('ending');chime(3);if(complete)[81,85,88,86,81,78,76,74].forEach((n,k)=>note(n,.91+k*.41,.08,3.2))
 }
-function closeModal(){if(modal==='card'&&!fromEnd)book();else{show('');if(playing&&player.z>=38.6)player.z=37.9}}
+function closeModal(){if(modal==='card'&&!fromEnd)book();else{show('');if(!town&&playing&&player.z>=38.6)player.z=37.9;if(playing)captureFPS()}}
 function cover(){
- checkpoint();show('');stopInputs();releaseMouse();letterbox(false);playing=false;$('#cover').hidden=false;$('#game').hidden=true;coverText();
+ checkpoint();show('');stopInputs();releaseMouse();letterbox(false);playing=false;leaveTown();$('#cover').hidden=false;$('#game').hidden=true;coverText();
  for(let el of ['home','book','mode','photo'])$('#'+el).hidden=true;
  destroy();scene=null;D=null;flow=hero=lens=effects=collect=experience=body=null
 }
 function enter(i,travel=false,resume=false){
  if(busy)return;
- checkpoint();busy=true;show('');stopInputs();releaseMouse();letterbox(false);$('#veil').classList.add('up');$('#toast').style.opacity=0;
+ checkpoint();busy=true;show('');stopInputs();leaveTown();captureFPS();letterbox(false);$('#veil').classList.add('up');$('#toast').style.opacity=0;
  if(initialMusic){setMusic(true);initialMusic=false}
  setTimeout(()=>{
  try{
  if(!renderer)init3D();
  playing=true;$('#cover').hidden=true;$('#game').hidden=false;
  for(let el of ['home','book','mode','photo'])$('#'+el).hidden=false;
- if(travel&&!opt.steady&&[2,5,7,10,11,12,13,14,15].includes(i)){journey(i);frameRide(0)}
+ if(i===-1)launchTown(resume);else if(travel&&!opt.steady&&[2,5,7,10,11,12,13,14,15].includes(i)){journey(i);frameRide(0)}
  else loadDestination(i,resume);
  }catch(e){console.error(e);cover();notifyUser('场景加载失败。请用开启硬件加速的 Chrome 或 Edge 打开游戏。',6400)}
  requestAnimationFrame(()=>{$('#veil').classList.remove('up');busy=false});
@@ -104,7 +105,7 @@ function loadDestination(i,resume=false){
  flow=new Direction(!!check);
  $('#meta').textContent='DAY '+String(i+1).padStart(2,'0')+'　 /　 '+D.date+'　·　'+D.time;
  $('#place').textContent=D.name;$('#local').textContent=D.jp;
- $('#desktopHint').textContent=i===0?'WASD 行走　拖动环顾':'空格 随行　P 拍照';
+ $('#desktopHint').textContent=i===0?'WASD 行走　移动鼠标转头':'空格 随行　P 拍照';
  save.last=i;save.check=null;save.started=true;persist();musTime=clock+1.72;melody=0;lookUntil=0;
  uniforms.brush.value=.2;stepFrame(0);note(69,0,.078);note(76,.23,.066);
  if(check)notifyUser('回到了上次停下的地方',1600)
@@ -113,6 +114,7 @@ function arrive(){
  if(!modal&&playing&&flow?.mode==='walk')flow.leave()
 }
 function checkpoint(){
+ if(town){if(playing&&!busy){save.harbor.pose={...player};persist()}return}
  if(!playing||busy||flow?.mode!=='walk'||modal==='card'||modal==='ending'||!D||save.last!==index)return;
  save.check={i:index,player:{...player},solved,turns:[...turns],progress};persist()
 }
@@ -168,8 +170,8 @@ function updateUI(dt){
  }else if(z>36){
  hint('gate','',[['收下今天的纪念照　↵',arrive]])
  }else if(solved&&now-reveal<2.55){hint('joined','路接上了。')}
- else if(autoWalk){hint('auto','随行中　·　可以拖动环顾四周')}
- else if(index===0&&z<.04&&running<1.78){hint('line',matchMedia('(pointer:coarse)').matches?'左下摇杆行走　·　滑动转头　·　走近金色风铃':'WASD 行走　·　拖动环顾　·　走近金色风铃')}
+ else if(autoWalk){hint('auto','随行中　·　可以移动鼠标转头四周')}
+ else if(index===0&&z<.04&&running<1.78){hint('line',matchMedia('(pointer:coarse)').matches?'左下摇杆行走　·　滑动转头　·　走近金色风铃':'WASD 行走　·　移动鼠标转头　·　走近金色风铃')}
  else if(z<4&&elapsed<13){hint('line',D.line)}
  else if(z<11.4&&experience?.seen&&experience.look){hint('return','',[['望向前路　Q',facePath,'alt']])}
  else if(z<11.4&&!solved){hint('trace','跟着红纸鹤走到路的尽头')}

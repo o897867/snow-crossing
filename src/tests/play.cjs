@@ -1,5 +1,5 @@
 const pw=require('playwright'),path=require('path'),{pathToFileURL}=require('url');
-const url=pathToFileURL(path.resolve('../outputs/雪渡-风铃篇.html')).href;
+const url=pathToFileURL(path.resolve('../outputs/雪渡-小樽漫游.html')).href;
 async function setup(size={width:1380,height:780}){
 const browser=await pw.chromium.launch({channel:'chrome',headless:true,args:['--disable-features=CalculateNativeWinOcclusion']});
 const page=await browser.newPage({viewport:size,acceptDownloads:true});page.setDefaultTimeout(5500);
