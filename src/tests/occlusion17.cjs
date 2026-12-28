@@ -41,6 +41,12 @@ quiet(736,baseline,async p=>{
    slab.visible=false;steps(34,false);
    let [front,clear]=sample('open',0);
    must(clear>.55&&front>.9&&front<1.4,'open face');
+   if(!baseline){
+    const [brief,dim]=sample('passing',.39,.614,solid,0,1);
+    must(brief>.73&&dim<.08,'momentary interruption');
+    const [clearZ,clearGain]=sample('visible',0,.614,solid,0,12);
+    must(abs(clearZ-front)<.08&&clearGain>.5,'short crossing recovered')
+   }
    let [wall,mass,hidden]=sample('wall',.395);
    must(hidden>.9&&(mass<.04||abs(wall-.602)<.059),'solid blocker');
    let [bar,gain]=sample('bar',.004);
@@ -54,6 +60,14 @@ quiet(736,baseline,async p=>{
    let [back,recovered]=sample('return',0,.61,solid,0,16);
    must(abs(back-front)<.12&&recovered>.57,'recovery');
    must(hypot(saved.x-player.x,saved.z-player.z)<.00001&&abs(wrap(saved.yaw-player.yaw))<.0001,'no steering');
+   if(!baseline){
+    t.target=t.walkers.find(s=>s.id===1);t.page='speech';modal='townPage';steps(35,false,true);
+    const face=eyeLine(a,xyz()),dir=face.clone().sub(camera.position);
+    slab.visible=true;slab.material=solid;slab.position.copy(camera.position).addScaledVector(dir,.54);slab.scale.set(.26,.29,1);slab.quaternion.copy(camera.quaternion);
+    steps(10,true,true);let [dist,weight,hidden]=read();
+    must(hidden>.9&&(weight<.04||dist<front*.75),'off-centre conversation');
+    modal=null;t.target=null;t.page=null;t.focusT=0;camera.clearViewOffset()
+   }
    slab.visible=false;holdingFocus=true;steps(18,false);sample('manual',0,.5,solid,0,1);
    must(!uniforms.probing?.value&&uniforms.optics.value.y>.4,'manual priority');
    holdingFocus=false;opt.low=true;steps(20,false);steps(1);must(!uniforms.probing?.value,'low');

@@ -10,10 +10,12 @@ const depthCode=`
 function createDepthEye(){
  const target=()=>new T.WebGLRenderTarget(1,1,{depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
  const meter=new T.Scene();
+ Object.assign(uniforms,{prior:{value:null},memoryStep:{value:0}});
  const pass=shader(`void main(){gl_Position=vec4(position.xy,0.,1.);}`,`
  uniform sampler2D zBuffer;
  uniform vec2 optics,anchor;
- uniform float footprint;
+ uniform float footprint,memoryStep;
+ uniform sampler2D prior;
  ${depthCode}
  float surfaceAt(vec2 uv){
   return .045/(1.-.999839286*texture2D(zBuffer,uv).r);
@@ -35,32 +37,55 @@ function createDepthEye(){
   float blocked=count/max(.0001,mass);
   float front=sum/max(.0001,count);
   float gain=optics.y;
-  if(blocked>.55){
+  vec4 last=texture2D(prior,vec2(.5));
+  bool history=memoryStep>=0.;
+  // An approaching occluder first removes blur. Commit to a new plane only
+  // when enough of the aperture is covered, then recover in dioptres.
+  bool opaque=blocked>(history&&last.a>.52?.49:.62);
+  if(opaque){
    plane=front;
-   gain*=.58*smoothstep(.296,.531,front)*smoothstep(.55,.83,blocked);
-  }else gain*=1.-smoothstep(.25,.55,blocked);
+   gain*=.64*smoothstep(.296,.531,front)*smoothstep(.49,.87,blocked);
+  }else gain*=1.-smoothstep(.26,.62,blocked);
+  if(history){
+   float z0=max(.12,focalMetres(last.xy));
+   float travel=1./max(.12,plane)-1./z0;
+   if(abs(travel)>.045){
+    float advance=1.-exp(-memoryStep*(opaque?15.:11.));
+    plane=1./max(.168,1./z0+travel*advance);
+    gain*=1.-smoothstep(.095,.427,abs(travel));
+   }
+   gain=min(gain,last.b+memoryStep*(opaque?2.75:3.7));
+  }
   if(mass<1.)gain=0.;
   gl_FragColor=vec4(storeMetres(plane),gain,blocked);
  }`,{depthTest:false,depthWrite:false});
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),pass);quad.frustumCulled=false;meter.add(quad);
- return {meter,current:target(),point:xyz()}
+ return {meter,current:target(),other:target(),point:xyz(),last:null}
 }
 function measureFocus(subject,auto){
  const u=uniforms;
  u.probing.value=0;
- if(!subject?.id||!auto||!u.detailed.value||subject.strength<.001)return;
- const m=depthEye??=createDepthEye(),id=subject.id;
+ const id=subject?.id||subject?.retiring;
+ if(!id||!auto||!u.detailed.value||subject.strength<.001){
+  if(depthEye)depthEye.last=null;
+  return
+ }
+ const m=depthEye??=createDepthEye();
  const aim=u.anchor.value;
  aim.set(.5,.5);
  if(id.head){
   const q=eyeLine(id,m.point).project(camera);
-  if(abs(q.x)>1.05||abs(q.y)>1.05||q.z>1||q.z< -1){u.optics.value.y=0;return}
+  if(abs(q.x)>1.05||abs(q.y)>1.05||q.z>1||q.z< -1){u.optics.value.y=0;m.last=null;return}
   aim.set(.5+.5*q.x,.5+.5*q.y)
  }else if(id.isObject3D){
   const q=id.localToWorld(m.point.set(0,-.222,0)).project(camera);
   if(abs(q.x)<.21&&abs(q.y)<.31)aim.set(.5+.5*q.x,.5+.5*q.y)
  }
  u.footprint.value=clamp((id.head?.055:.049)/(.001+2*subject.distance*u.persp.value.y),.014,.097);
+ u.memoryStep.value=m.last===subject?clamp(subject.dt,0,.1):-1;
+ m.last=subject;
+ u.prior.value=m.current.texture;
+ [m.current,m.other]=[m.other,m.current];
  renderer.setRenderTarget(m.current);renderer.render(m.meter,flatCam);
  u.focusRead.value=m.current.texture;
  u.probing.value=1

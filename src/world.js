@@ -82,7 +82,7 @@ function init3D(){
     vec3 lensData=probing>.5?texture2D(focusRead,vec2(.5)).rgb:vec3(storeMetres(optics.x),optics.y);
     float plane=probing>.5?focalMetres(lensData.xy):optics.x;
     if(plane<=0.)plane=clamp(linearZ(vec2(.5)),.68,50.);
-    float coc=abs(1./max(.36,z)-1./plane);
+    float coc=abs(1./max(.36,z)-1./max(.12,plane));
     float spread=smoothstep(.023,.646,coc)*lensData.z;
     if(spread>.025){
      vec3 lensSum=col*1.35;
@@ -92,7 +92,10 @@ function init3D(){
       float a=idx*2.39996;
       vec2 sampleAt=uv+px*res.y*.0098*spread*sqrt(idx/14.)*vec2(cos(a),sin(a));
       float d=linearZ(sampleAt);
-      float w=smoothstep(.26,.83,d/z);
+      float w=smoothstep(.45,.92,d/z);
+      // Preserve the near silhouette when blurring the background and avoid
+      // drawing a bright background into dark railings or hair.
+      if(probing>.5)w*=1.-smoothstep(1.11,1.68,d/z);
       vec3 c=texture2D(tex,sampleAt).rgb;
       w*=1.+smoothstep(.71,.93,max(c.r,max(c.g,c.b)))*1.55;
       mass+=w;lensSum+=c*w;

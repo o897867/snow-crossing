@@ -64,7 +64,7 @@ function walkingFocus(t,dt,speaking){
  let f=t.focal??={id:null,pending:null,wait:0,diopter:0,strength:0,distance:0,
   pitch:p.pitch,yaw:p.yaw,ray:xyz(),point:xyz()};
  let spin=hypot(p.pitch-f.pitch,wrap(p.yaw-f.yaw))/max(.001,dt);
- f.pitch=p.pitch;f.yaw=p.yaw;
+ f.pitch=p.pitch;f.yaw=p.yaw;f.dt=dt;
  let partner=speaking?talkPartner(t,t.focus||t.target):null;
  const still=!holdingFocus&&t.zoom<.024&&spin<.64&&abs(r.turn)<.51&&r.speed<.68;
  let [id,d]=(partner||still&&!speaking)?nearSubject(t,f,partner):[null,0];
@@ -78,5 +78,7 @@ function walkingFocus(t,dt,speaking){
  // During a quick pan, drop blur before the subject crosses the frame.
  const goal=f.id?(partner ? .868 : f.id.head ? .713 : .587):0;
  f.strength=lerp(f.strength,goal,expEase(goal>f.strength?5.48:spin>1?28:14,dt));
+ if(f.id)f.retiring=f.id;
+ else if(f.strength<.001)f.retiring=null;
  f.distance=1/max(.18,f.diopter)
 }
