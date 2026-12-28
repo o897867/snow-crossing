@@ -41,7 +41,7 @@ function applyWindow(i,custom,cut=false){
  for(let [j,k] of ['zen','hor','haze','ocean','sun'].entries())u[k].value.set(...rgb(aSky[j+2]));
  u.day.value=(c?[.68,.87,.31]:[.76,.96,.56,.48,.22])[h];u.nightMix.value=aSky[7];u.dir.value.set(...aSky[8]).normalize();
  if(!c)t.snowWind=0;
- t.room=c?kInside(x,z):atShop(x,z);t.exposure=t.focal=null;
+ t.room=c?kInside(x,z):atShop(x,z);t.pool=t.exposure=t.focal=null;
  if(t.self){resetStride(t.self);Object.assign(t.self,{manual:false,drinking:false,up:0,spread:0,drinkAt:-20,heatAt:-20})}
  beginRest(t.self||startFirstPerson(),custom?.[9]&&['seat','tea','rail','rain'].includes(custom[9])?custom[9]:null);
  setStillness(true);dropTape();
