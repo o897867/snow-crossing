@@ -33,6 +33,7 @@ function beginReel(){
  const t=town;
  t.reel={list:reels[cityId()],index:0,time:0,focus:{},blend:0};
  t.promenade=null;
+ releaseMouse();stopInputs();
  mountShot(0);
 }
 function mountShot(index){
@@ -48,7 +49,7 @@ function mountShot(index){
   if(index===4)t.launchOffset=-1.76-elapsed
  }else if(index===2)t.riverOffset=6.32-elapsed;
  $('#scenicTitle').getAnimations().forEach(a=>a.cancel());
- setReelPose(t,r)
+ setReelPose(t,r);reelDisplay(r)
 }
 function setReelPose(t,r){
  let shot=r.list[r.index];
@@ -61,14 +62,16 @@ function setReelPose(t,r){
  r.eye=v(x,pathLevel(x,z)+h,z);
  r.focus.distance=focus;r.focus.strength=opt.steady?0:shot[4];
  r.fov=t.frameWidth=fov;
- t.vx=t.vz=0;
+ // Give oncoming walkers the same opportunity to step aside as on a free walk.
+ const next=reelPose(shot,(r.time+.12)/shot[1]);
+ t.vx=(next[0]-x)/.12;t.vz=(next[1]-z)/.12;
 }
 function advanceReel(dt){
  let t=town,r=t.reel;
  r.time+=dt;
  if(r.time>=r.list[r.index][1])return mountShot(r.index+1);
  r.blend=r.index&&!opt.steady?1-sm(r.time/1.12):0;
- setReelPose(t,r)
+ setReelPose(t,r);reelDisplay(r)
 }
 function filmEye(t){
  let r=t.reel;
@@ -82,7 +85,12 @@ function endReel(){
  if(!town?.reel)return;
  let t=town;
  t.settling=opt.steady?null:{eye:camera.position.clone(),fov:camera.fov,age:0};
- t.reel=null;resetStride(t.self);
+ t.vx=t.vz=0;t.reel=null;reelDisplay(null);resetStride(t.self);
+ if(peace&&!modal){
+  let label=$('#scenicTitle');
+  label.innerHTML='<small>'+routeNames[cityId()]+'</small><b>从这里开始散步</b><span>WASD 行走　·　点击街景转动视角　·　O 选景</span>';
+  label.animate([{opacity:0},{opacity:1,offset:.14},{opacity:1,offset:.71},{opacity:0}],{duration:3600})
+ }
  t.frameWidth=opt.fov;
  t.self.group.visible=true;
 }

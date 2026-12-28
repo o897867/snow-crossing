@@ -1,0 +1,30 @@
+#watchReel{
+ display:flex;width:100%;justify-content:space-between;align-items:center;padding:11px 18px;
+ background:linear-gradient(110deg,#252c39,#51423e);color:#ffe4b6;
+ border-left:3px solid #bd834b;font-size:16px;letter-spacing:.14em;margin-bottom:9px
+}
+#watchReel:hover,#watchReel:focus-visible{background:#54382d}
+#scenicDesk #watchReel small{color:#efd9bc;letter-spacing:.16em;font:13px Georgia,serif}
+#screening{
+ z-index:5;position:fixed;bottom:0;left:0;width:100%;display:flex;
+ gap:1.25rem;align-items:center;justify-content:space-between;
+ padding:58px 5vw max(24px,env(safe-area-inset-bottom));
+ background:linear-gradient(transparent,#0c1721ab);opacity:0;
+ transition:opacity .8s;color:#fff4d3;pointer-events:none
+}
+#screening:not(.lit):not(:focus-within) button{pointer-events:none}
+#screening.lit,#screening:focus-within{opacity:1;transition-duration:.24s}
+#screening b{font:500 clamp(16px,1.6vw,23px) "Yu Mincho","SimSun",serif;letter-spacing:.18em;text-shadow:0 1px 8px #111}
+#screening div{display:flex;align-items:center;gap:6px}
+#screening button{pointer-events:auto;padding:10px 13px;font-size:14px;color:#fff4d3;background:#04152170;border-radius:2px}
+#screening button:is(:hover,:focus-visible),#screening #walkHere{background:#ffebc9;color:#2c2822}
+#screening button:disabled{opacity:.42}
+#screening:after{content:'';position:absolute;left:0;bottom:0;height:2px;width:100%;background:#f1cb90;transform:scaleX(var(--fraction));transform-origin:left}
+body:has(#screening:not([hidden])) :is(#scenicTap,#hud,#scenicTitle,#travelNote){display:none!important}
+@media(max-width:760px){
+ #screening{flex-direction:column;gap:12px;padding:32px 3px 17px}
+ #screening button{font-size:12px;padding:10px 8px}
+ #watchReel{font-size:14px;padding:10px;letter-spacing:.04em}
+ #scenicDesk #watchReel small{font-size:11px;letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){#screening{transition:none}}

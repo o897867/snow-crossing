@@ -1,7 +1,7 @@
 const {quiet}=require('./quiet.cjs'),assert=require('node:assert/strict'),fs=require('fs');
 quiet(944,false,async p=>{
 for(let c of [0,1]){
- let data=await p.evaluate(({c,fast})=>{
+ let data=await p.evaluate(({c,fast,guided})=>{
   if(town)leaveTown();
   if(c)launchKyoto(false);else launchTown(false);
   let t=town,logs=[],errors=[],photos=[],counts={},orig=render3D;
@@ -12,7 +12,7 @@ for(let c of [0,1]){
     let n=0,shot=0,hits=0;
     while(t.promenade&&n++*dt<91){
      let x=player.x,z=player.z;
-     player.yaw=stops[c][j][4]+.357*sin(dt*n*.49);
+     if(!guided)player.yaw=stops[c][j][4]+.357*sin(dt*n*.49);
      townFrame(dt);
      if(!Number.isFinite(player.x+player.z+camera.position.y)||hypot(player.x-x,player.z-z)>dt*1.69)errors.push(['jump',j,n]);
      if(dt===.067&&n%132===24){
@@ -59,7 +59,7 @@ for(let c of [0,1]){
    }
   }
   return {logs,counts,photos,errors}
- },{c,fast:process.argv.includes('fast')});
+ },{c,fast:process.argv.includes('fast'),guided:process.argv.includes('--guided')});
  let photos=data.photos;delete data.photos;console.log(c,JSON.stringify(data));
  for(let [name,b] of photos)fs.writeFileSync('tour'+c+'_'+name+'.jpg',Buffer.from(b,'base64'));
  if(data.errors.length)process.exitCode=1

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 山海花信 1.4</title><style>/*STYLE*/</style></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>雪渡 · 风过两城 1.5</title><style>/*STYLE*/</style></head>
 <body>
 <canvas id="world" aria-label="第一人称旅途"></canvas>
 <div id="mouseGate" hidden><section><h2>鼠标尚未锁定</h2><p>点击下方按钮继续第一人称游玩。若当前预览窗口不支持锁定，请用随附的 Windows 启动器，或用桌面版 Chrome、Edge 打开游戏文件。按 Esc 暂停并释放鼠标。</p><button id="retryLock">点击锁定　L</button><button id="keyOnly">键盘模式</button><button id="gatePause">暂停</button></section></div>
@@ -7,7 +7,7 @@
 <div class="titleblock">
 <div class="eyebrow">北 海 道<span></span>关 西</div>
 <h1>雪渡<i>二月</i></h1>
-<div class="sub">小樽　/　京都　　山海花信　1.4</div>
+<div class="sub">小樽　/　京都　　风过两城　1.5</div>
 <nav>
 <button id="scenicStart"><b class="diamond"></b><span>风景漫游</span><em>⟶</em></button>
 <button id="start"><b class="diamond"></b><span>漫游小樽</span></button>
@@ -40,12 +40,13 @@
 </div>
 <div id="travelNote"></div><div id="scenicTitle"></div><button id="scenicTap">选景　O</button><div id="visor" hidden><i></i><i></i><i></i><i></i><b></b></div>
 <div id="film"><div id="caption"><small id="sceneDate"></small><h2 id="sceneTitle"></h2><div id="sceneLine"></div></div><button id="skip" hidden>跳过　⏭</button></div>
+<div id="screening" hidden><b></b><div><button id="prevCut">上一幕</button><button id="restFilm">暂停</button><button id="nextCut">下一幕</button><button id="filmShelf">选景</button><button id="walkHere">在此散步</button></div></div>
 <div id="veil"></div>
 <div id="dialog" hidden>
 <div id="sheet">
 <button class="close" data-icon="close" aria-label="关闭"></button>
 <section id="scenicDesk" hidden></section><div id="townPage" hidden></div><div id="options" hidden>
- <small>雪 渡　　/　　小樽　/　京都　　山海花信　1.4</small>
+ <small>雪 渡　　/　　小樽　/　京都　　风过两城　1.5</small>
  <h2 id="pauseTitle">游戏设置</h2>
  <div id="pad">
  <label>默认镜头<select id="camChoice"><option>第一人称</option><option>跟随旅人</option><option>俯瞰</option></select></label>
@@ -60,7 +61,7 @@
  <button class="solid" id="goBack">继续旅程</button>
 </div><div id="instructions" hidden>
 <small>雪 渡　 /　 旅 之 书</small>
-<h2>游玩方式</h2><p>选景页的第四个按钮可以自动散步，转动鼠标自由看景。按 WASD 随时接手。散步时试试低头看看自己的脚。1 撑伞或收伞，2 拿出或收起热饮，3 喝一口，4 搓手，按住 Q 蹲低。靠近运河北段或清水舞台的栏杆按 E 倚靠，移动离开。进店走到空窗旁按 5 推窗，靠近茶几按 E 坐下。</p><p>喜欢安静地看景，可从标题直接打开风景漫游。按 O 选景，或把眼前风景收入收藏。U 隐藏或恢复界面，方括号换到同城的上一景或下一景。静游时用滚轮调远近，P 保存眼前的风景。</p><p>按 Y 打开雪国日记或花见手帐，选故事后跟随箭头，在金色手记旁按 E。两座城都可以先玩。每城写完三篇故事后看尾声，在双城车票里拆开最后一封信。随时可切换城市。</p><p>按 Z 打开随身听，到指定地点转头寻找声音。按 U 隐藏或恢复界面。设置里可导出存档。京都按 K 探访茶屋、石狐和稻荷山。</p><p>小樽日常　K 找居民、找工作、煮饭和住店。T 选择时段，过夜后市场价格和居民的日程会更新。</p><p>街巷来信　按 N 接送信、摄影或手艺委托，顺序自由。按 C 使用小樽雪橇或京都单车。W 加速，S 刹车，移动鼠标转向。进店前会自动停下。</p>
+<h2>游玩方式</h2><p>风景漫游里的两支短片可以随时接手。空格暂停，左右方向键换镜，按 WASD 就在镜头落点散步。播放时移动鼠标或轻触画面显示控制栏。点一下街景可进入鼠标视角。</p><p>选景页的后三条路线可以自动散步，转动鼠标自由看景。按 WASD 随时接手。散步时试试低头看看自己的脚。1 撑伞或收伞，2 拿出或收起热饮，3 喝一口，4 搓手，按住 Q 蹲低。靠近运河北段或清水舞台的栏杆按 E 倚靠，移动离开。进店走到空窗旁按 5 推窗，靠近茶几按 E 坐下。</p><p>喜欢安静地看景，可从标题直接打开风景漫游。按 O 选景，或把眼前风景收入收藏。U 隐藏或恢复界面，方括号换到同城的上一景或下一景。静游时用滚轮调远近，P 保存眼前的风景。</p><p>按 Y 打开雪国日记或花见手帐，选故事后跟随箭头，在金色手记旁按 E。两座城都可以先玩。每城写完三篇故事后看尾声，在双城车票里拆开最后一封信。随时可切换城市。</p><p>按 Z 打开随身听，到指定地点转头寻找声音。按 U 隐藏或恢复界面。设置里可导出存档。京都按 K 探访茶屋、石狐和稻荷山。</p><p>小樽日常　K 找居民、找工作、煮饭和住店。T 选择时段，过夜后市场价格和居民的日程会更新。</p><p>街巷来信　按 N 接送信、摄影或手艺委托，顺序自由。按 C 使用小樽雪橇或京都单车。W 加速，S 刹车，移动鼠标转向。进店前会自动停下。</p>
 <p>小樽雪灯祭　沿运河往南走，去码头钓鱼、坐船或逛夜市。靠近暖帘就能进店。按 J 查看活动、足迹和相册。</p>
 <p class="fine">京都漫游　沿石阶上东山，也可以过桥听竹声。在町屋里做抹茶、印明信片，在河畔放一盏灯。按 J 查看集印册。</p><div class="keylist">
 <div><b>W A S D</b>行走，按住 Shift 快走</div>

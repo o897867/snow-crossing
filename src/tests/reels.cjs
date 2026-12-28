@@ -6,10 +6,10 @@ quiet(+process.argv[3]||640,false,async page=>{
   const result=await page.evaluate(c=>{
    if(town)leaveTown();
    if(c)launchKyoto(false);else launchTown(false);
-   let t=town,show=render3D,frames=[],samples=[],errors=[],marks=[];
+   let t=town,show=render3D,frames=[],samples=[],errors=[];
    opt.low=false;opt.steady=false;size3D();
    applyWindow(null,reelStart(c));
-   let run=t.reel,seconds=0,maxDrop=0,worst=null;
+   let run=t.reel,seconds=0,maxDrop=0,worst=null,clearance=[];
    render3D=()=>{};
    for(let i=0;t.reel&&i<1800;i++){
     let {index,time,list}=run;
@@ -21,11 +21,12 @@ quiet(+process.argv[3]||640,false,async page=>{
      continue
     }
     let l=hypot(camera.position.x-player.x,camera.position.z+player.z);
+    for(let a of town.actors)if(a.root.visible){
+     let d=hypot(a.root.position.x-camera.position.x,a.root.position.z-camera.position.z);
+     if(d<(clearance[index]?.[0]??100))clearance[index]=[+d.toFixed(3),a.id,+time.toFixed(2)]
+    }
     if(l>maxDrop){maxDrop=l;worst=[index,time,camera.position.x,-camera.position.z]}
     if(!camera.matrixWorld.elements.every(Number.isFinite)||!Number.isFinite(camera.fov+l))errors.push('NaN');
-    if(time<.07){
-     marks.push([index,+player.x.toFixed(2),+player.z.toFixed(2)])
-    }
     for(let f of [.14,.52,.949])if(time<length*f&&time+.066>=length*f){
      camera.updateMatrixWorld();
      show(elapsed);
@@ -35,11 +36,11 @@ quiet(+process.argv[3]||640,false,async page=>{
    }
    if(t.reel||!t.self.group.visible)errors.push('bad return');
    render3D=show;
-   return {errors,frames,maxDrop,worst,seconds,marks}
+   return {errors,frames,maxDrop,worst,seconds,clearance}
   },+city);
   let {frames,...log}=result;console.log(city,JSON.stringify(log));
   for(let [key,b] of frames)fs.writeFileSync('take15_'+city+'_'+key+'.jpg',Buffer.from(b,'base64'));
   assert.deepEqual(log.errors,[]);assert.equal(frames.length,18);
-  assert(log.maxDrop<.22)
+  assert(log.maxDrop<.01);assert(log.clearance.every(([distance])=>distance>.55))
  }
 })

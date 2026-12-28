@@ -18,7 +18,7 @@ function tick(ms){
  clock+=dt;
  if(playing&&modal&&town&&enabled)placeScore();
  if(playing&&!modal){
- if(town)townFrame(dt);else if(flow.mode==='ride')frameRide(dt);else stepFrame(dt);
+ if(town){if(!town.reel?.paused)townFrame(dt)}else if(flow.mode==='ride')frameRide(dt);else stepFrame(dt);
  if(clock-lastSave>1.4){lastSave=clock;checkpoint()}
  }else if(town&&playing&&modal==='townPage'&&town.page==='speech')townFrame(dt,true);else if(enabled&&!modal)score(clock,false)
  }
@@ -127,6 +127,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForFoc
 addEventListener('keydown',e=>{
  let k=e.code;if(busy||e.metaKey||e.ctrlKey||e.altKey)return;
  if(lockBlocked){if(!e.repeat&&['KeyL','Enter'].includes(k))$('#retryLock').click();else if(k==='Escape')$('#gatePause').click();e.preventDefault();return}
+ if(filmControls(e,k))return;
  if(town?.promenade&&!['KeyP','KeyB','KeyF','Digit1','Digit2','Digit3','Digit4','KeyR','KeyX','ArrowLeft','ArrowRight','Escape'].includes(k))town.promenade=null;
  if(pocketKeys(e,k)||photoKeys(e,k))return;
  if(town&&townKey(e,k))return;
@@ -186,6 +187,7 @@ function tapWorld(e){
 world.oncontextmenu=e=>e.preventDefault();
 world.onpointerdown=e=>{
  if(busy||modal||!playing||pointer||lockBlocked)return;
+ if(town?.reel){showFilmTools();return}
  if(e.pointerType==='mouse'&&!document.pointerLockElement&&!manualCursor){captureFPS();return}
  if(inFilm()){skipShot();return}
  if(e.button===2){holdingFocus=true;$('#visor').hidden=false;return}
@@ -193,6 +195,7 @@ world.onpointerdown=e=>{
  pointer={x:e.clientX,y:e.clientY,id:e.pointerId,moved:0}
 };
 world.onpointermove=e=>{
+ if(town?.reel){showFilmTools();return}
  if(!playing||busy||modal||inFilm())return;
  if((document.pointerLockElement===world)&&e.pointerType==='mouse'){lens.look(e.movementX*.0023,-e.movementY*.0023);return}
  if(!pointer||pointer.id!==e.pointerId)return;
@@ -208,7 +211,7 @@ world.onpointerup=e=>{
  pointer=null
 };
 world.onpointercancel=()=>{pointer=null;holdingFocus=false;$('#visor').hidden=true};
-world.onwheel=e=>{if(peace&&town&&!modal&&!busy){town.frameWidth=clamp((town.frameWidth??opt.fov)+Math.sign(e.deltaY)*3,27,86);e.preventDefault();return}if(playing&&!modal&&!busy&&!inFilm()&&lens.state!==0){lens.zoom=clamp(lens.zoom+e.deltaY*.0026,-1.74,1.72);e.preventDefault()}};
+world.onwheel=e=>{if(town?.reel)return;if(peace&&town&&!modal&&!busy){town.frameWidth=clamp((town.frameWidth??opt.fov)+Math.sign(e.deltaY)*3,27,86);e.preventDefault();return}if(playing&&!modal&&!busy&&!inFilm()&&lens.state!==0){lens.zoom=clamp(lens.zoom+e.deltaY*.0026,-1.74,1.72);e.preventDefault()}};
 let joystick=$('#stick');
 function setStick(e){
  let r=joystick.getBoundingClientRect();let x=(e.clientX-r.left-r.width*.5)/36,y=(e.clientY-r.top-r.height*.5)/36,d=max(1,hypot(x,y));touch.x=x/d;touch.y=y/d;

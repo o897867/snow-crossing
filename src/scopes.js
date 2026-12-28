@@ -59,7 +59,8 @@ function startWindow(){
 function chooseWindow(c,i,custom){
  if(busy)return;
  if(!town||c!==cityId()){landscapeChoice=[c,i,custom];enter(c?-2:-1,false,true);return}
- if(modal)closeModal();stopInputs();let t=town;
+ if(modal){if(custom?.[9]==='reel')show('');else closeModal()}
+ stopInputs();let t=town;
  let arrive=()=>{if(town!==t)return;applyWindow(i,custom);checkpoint();$('#veil').classList.remove('up');busy=false};
  if(opt.steady)return arrive();
  busy=true;$('#veil').classList.add('up');setTimeout(arrive,441)
@@ -100,9 +101,10 @@ function scenicDesk(c=town?cityId():0,message=''){
   return '<div><button data-view="'+i+'"><img alt="" src="'+(mine?pic:vignettePics[c*8+i])+'"><div><b>'+n+'</b><span>'+b+'　·　'+time+(weather&&mine?'　'+weather:'')+'</span></div></button>'+(mine?'<button class="removeView" aria-label="移除'+n+'" data-remove="'+i+'">×</button>':'')+'</div>'
  }).join('');
  let empty='<div class="noViews">散步时按 O，点「收藏眼前风景」。<br>这里能收下八个你喜欢的角度。</div>';
- let pin=town&&(mine||cityId()===c)&&!town.seat&&!town.mount&&!town.shot;
+ let pin=town&&!town.reel&&(mine||cityId()===c)&&!town.seat&&!town.mount&&!town.shot;
  let first=mine?'':'<div class="frontStops">'+stops[c].map(([title,,,,,,,,,kind],i)=>'<button data-pick="'+i+'"><em>'+String(i+1).padStart(2,'0')+'</em>'+title+'</button>').join('')+'</div>';
- sheet.innerHTML='<small>雪 渡　/　1.4</small><header><h2>风景漫游</h2><div>'+nav+'</div></header><p>'+(message||hint)+'</p>'+first+(tiles?'<div class="frameShelf">'+tiles+'</div>':empty)+'<footer><span>1 纸伞　2 热饮　3 小口喝　4 暖手　5 推窗　Q 蹲低　P 照片</span><div>'+(pin?'<button id="pinView">收藏眼前风景</button>':'')+(town?'<button id="keepPlace">'+(peace?'原地恢复界面':'原地静游')+'</button>':'')+'</div></footer>';
+ sheet.innerHTML='<small>雪 渡　/　1.5</small><header><h2>风景漫游</h2><div>'+nav+'</div></header><p>'+(message||hint)+'</p>'+(mine?'':reelButton(c))+first+(tiles?'<div class="frameShelf">'+tiles+'</div>':empty)+'<footer><span>1 纸伞　2 热饮　3 小口喝　4 暖手　5 推窗　Q 蹲低　P 照片</span><div>'+(pin?'<button id="pinView">收藏眼前风景</button>':'')+(town?'<button id="keepPlace">'+(peace?'原地恢复界面':'原地静游')+'</button>':'')+'</div></footer>';
+ if(!mine)$('#watchReel').onclick=()=>chooseWindow(c,null,reelStart(c));
  $$('[data-pick]').forEach((b,j)=>b.onclick=()=>chooseWindow(c,null,stops[c][j]));
  $$('[data-city]').forEach((b,j)=>b.onclick=()=>scenicDesk(j));
  $$('[data-view]').forEach((b,j)=>b.onclick=()=>mine?chooseWindow(views[j][0],null,list[j]):chooseWindow(c,j));

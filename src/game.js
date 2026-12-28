@@ -72,7 +72,7 @@ function ending(){
  $('#finishline').textContent=complete?'小樽落下的第一片雪，跟着我们，一直飘到了海的另一边。':save.visited.length===16?'十六天的风景都在这里了。愿真正出发那天，雪也下得这样轻。':'带回了 '+save.visited.length+' 张纪念照。还有一些日子，留在手记里等你。';
  show('ending');chime(3);if(complete)[81,85,88,86,81,78,76,74].forEach((n,k)=>note(n,.91+k*.41,.08,3.2))
 }
-function closeModal(){if(modal==='card'&&!fromEnd)book();else{show('');if(!town&&playing&&player.z>=38.6)player.z=37.9;if(playing)captureFPS()}}
+function closeModal(){if(modal==='card'&&!fromEnd)book();else{show('');if(!town&&playing&&player.z>=38.6)player.z=37.9;if(playing&&!town?.reel)captureFPS()}}
 function cover(){
  checkpoint();show('');stopInputs();releaseMouse();letterbox(false);playing=false;leaveTown();$('#cover').hidden=false;$('#game').hidden=true;coverText();
  for(let el of ['home','book','mode','photo'])$('#'+el).hidden=true;
@@ -80,7 +80,7 @@ function cover(){
 }
 function enter(i,travel=false,resume=false){
  if(busy)return;
- checkpoint();busy=true;show('');stopInputs();leaveTown();captureFPS();letterbox(false);$('#veil').classList.add('up');$('#toast').style.opacity=0;
+ checkpoint();busy=true;show('');stopInputs();leaveTown();if(landscapeChoice?.[2]?.[9]!=='reel')captureFPS();letterbox(false);$('#veil').classList.add('up');$('#toast').style.opacity=0;
  if(initialMusic){setMusic(true);initialMusic=false}
  setTimeout(()=>{
  try{
