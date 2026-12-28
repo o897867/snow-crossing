@@ -14,13 +14,14 @@ function figureSurface(){
  uniform sampler2D occlusion;uniform mat4 shadowVP;
   ${foundShade}
   ${streetBounce}
+  ${complexion}
  void main(){
   if(flip>.5&&p.y<lake-.01)discard;
   if(flip>1.5&&p.y<(flip>2.5?3.254:.053))discard;
   vec3 look=normalize(cameraPosition-p);
   vec3 n=normalize(worldN);
   if(dot(look,n)<0.)n=-n;
-  float vn=max(0.,dot(n,look)),d=distance(cameraPosition,p);
+  float vn=clamp(dot(n,look),0.,1.),d=distance(cameraPosition,p);
   float soft=max(0.,dot(n,dir)*.57+.43);
   vec3 coord=(shadowVP*vec4(p,1.)).xyz*.5+.5;
   float occ=0.;
@@ -46,15 +47,10 @@ function figureSurface(){
   float mid=smoothstep(-.95,.73,dot(n,normalize(vec3(-.59,.52,.61))));
   c*=.827+.179*mid;
   c*=1.-.077*max(0.,-n.y);
-  c=mix(c,c*vec3(.977,.924,.903),skin);
-  if(skin>.5){
-    float wrapped=smoothstep(-.6,.94,dot(n,normalize(vec3(.644,.766,.384))));
-    c*=.803+.277*wrapped;
-    c+=vec3(.071,.028,.014)*pow(1.-vn,2.);
-  }
+  if(skin>.5)c=skinLight(tint,n,look,key,occ,d,face);
 
   float shine=pow(max(.0,dot(reflect(-key,n),look)),17.);
-  c+=skin*(.028+.067*soft)*vec3(1.,.52,.37)+(.19*gloss+.029*skin)*shine;
+  c+=skin*(.009+.031*soft)*vec3(1.,.52,.37)+(.19*gloss+.01*skin)*shine;
   c+=rim*(.016+.104*soft+.04*day)*mix(hor,vec3(1.,.86,.66),.48);
   if(hair>.5){
     float band=pow(max(0.,1.-abs(n.y-.28)),8.);
@@ -85,36 +81,16 @@ function figureSurface(){
     }
   }
   if(type>5.5&&type<6.5)c=max(c,tint*.94);
-  if(face>.5){
-    float cheekLight=dot(n,normalize(key+vec3(-.39,.15,.21)));
-    float horizon=smoothstep(-.033,.043,local.y);
-    vec2 at=vec2(atan(local.x,-local.z)*.185,local.y*1.55);
-    float grain=texture2D(weave,at*5.).b-.5;
-    float shadow=.19*smoothstep(.019,.079,local.y)*smoothstep(.02,.083,-local.z);
-    float jaw=.14*(1.-smoothstep(-.126,-.084,local.y));
-    c*=1.+.048*grain-.15*occ-shadow-jaw;
-    c*=vec3(1.,.994,.982)+vec3(.083,.096,.119)*(cheekLight-.23);
-    c+=vec3(.065,.021,.013)*(1.-horizon)*rim;
-    c+=vec3(.043,.03,.019)*pow(max(.0,dot(n,normalize(look+key))),37.)*(.27+.73*horizon);
-   }
-  if(type>6.5&&type<7.5){
-    vec2 a=vec2((tint.r-.5)*2.,(tint.g-.43)*.662);
-    a.y+=.299*(tint.g-.43)*a.x*a.x;
-    float r=length(a-vec2(-.029,.037));
-    vec3 iris=mix(vec3(.184,.079,.052),vec3(.372,.207,.114),1.-tint.g);
-    iris*=.92+.23*sin(33.*atan(a.x,a.y))+.131*cos(17.*atan(a.y,a.x)+r*26.);
-    iris+=vec3(.14,.094,.045)*smoothstep(.01,.31,-a.y);
-    iris=mix(vec3(.064,.036,.042),iris,smoothstep(.127,.164,r)*(1.-smoothstep(.303,.359,r)));
-    vec3 white=vec3(.873,.775,.719)*(.97-.32*smoothstep(.61,.986,tint.g)-.09*abs(a.x));
-    c=mix(iris,white,smoothstep(.364,.403,r))*f;
-    c*=1.-.221*smoothstep(.078,.286,a.y);
-    float highlight=length(a-vec2(-.035-.109*tint.b,.139));
-    c+=vec3(.971,.899,.756)*(1.-smoothstep(.028,.078,highlight));
-    c+=vec3(.243,.264,.334)*(1.-smoothstep(.012,.058,length(a-vec2(.126*tint.b,-.106))));
-  }
+  bool cornea=type>6.5&&type<7.5;
+  if(cornea)c=wetEye(tint,f,look,n);
   if(d<12.&&lanterns>.001){
-   vec3 practical=warmKey(p,n,look,.124+gloss*.51+skin*.22);
-   c+=practical*(.56+.47*tint)*(.86+rim*.43)*(1.-smoothstep(8.,12.,d));
+   vec3 practical=warmKey(p,n,look,.124+gloss*.51+skin*.32+(cornea?.7:0.));
+   vec3 coating=cornea?vec3(.246):(.56+.47*tint)*(1.-.29*skin);
+   c+=practical*coating*(.86+rim*.43)*(1.-smoothstep(8.,12.,d));
+  }
+  if(skin>.5){
+   vec3 hot=max(c-.682,0.);
+   c=min(c,vec3(.682))+hot/(1.+2.128*hot);
   }
   c=mix(c,haze,1.-exp(-pow(d*(fogD+drizzle*.006),2.)));
   gl_FragColor=vec4(c,1.);
