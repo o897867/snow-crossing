@@ -27,7 +27,7 @@ function init3D(){
  camera=new T.PerspectiveCamera(62,1,.045,280);mirror=camera.clone();
  rt=new T.WebGLRenderTarget(400,200);out=new T.WebGLRenderTarget(800,400,{samples:2});
  out.depthTexture=new T.DepthTexture(800,400);
- uniforms={castMap:{value:null},castVP:{value:new T.Matrix4()},castStrength:{value:0},starScreen:{value:new T.Vector3()},weave:{value:fibres()},zBuffer:{value:out.depthTexture},persp:{value:new T.Vector2()},detailed:{value:1},treadL:{value:xyz(0,1000)},treadR:{value:xyz(0,1000)},drizzle:{value:0},wetMap:{value:null},wetOn:{value:0},nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
+ uniforms={wake:{value:new T.Vector4()},castMap:{value:null},castVP:{value:new T.Matrix4()},castStrength:{value:0},starScreen:{value:new T.Vector3()},weave:{value:fibres()},zBuffer:{value:out.depthTexture},persp:{value:new T.Vector2()},detailed:{value:1},treadL:{value:xyz(0,1000)},treadR:{value:xyz(0,1000)},drizzle:{value:0},wetMap:{value:null},wetOn:{value:0},nightMix:{value:0},lampPos:{value:new T.Vector3()},lampTint:{value:new T.Vector3()},held:{value:0},harbor:{value:0},roof:{value:0},playerEye:{value:new T.Vector3()},cut:{value:0},iris:{value:0},entering:{value:0},occlusion:{value:null},shadowVP:{value:null},tm:{value:0},res:{value:new T.Vector2()},eye:{value:new T.Vector3()},brush:{value:0},haze:{value:null},zen:{value:null},hor:{value:null},ocean:{value:null},sun:{value:null},dir:{value:null},day:{value:0},lake:{value:-1},flip:{value:0},fogD:{value:0},ref:{value:rt.texture},tex:{value:out.texture}};
  post=new T.Scene();flatCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  paint=shader(`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,`
  varying vec2 uv0;uniform sampler2D zBuffer;uniform vec3 starScreen;uniform vec2 persp;uniform float detailed;
@@ -183,6 +183,7 @@ function environment(){
  }`,{side:T.BackSide,depthWrite:false}));
  sky.renderOrder=-4;scene.add(sky);
  sea=new T.Mesh(new T.PlaneGeometry(540,540),shader(worldV,`
+ uniform vec4 wake;
  varying vec3 wp;
  void main(){
  vec2 uv=gl_FragCoord.xy/res;
@@ -201,6 +202,17 @@ function environment(){
   vec2 flow=p*vec2(1.21,2.83);
   float wave=.62*noise(flow+vec2(tm*.18,-tm*.47))+.38*noise(flow*vec2(1.9,2.17)+tm*.61);
   float k2=.35*k+.65*(wave-.5);
+  float foam=0.;
+  if(harbor>.5 && dist<40.){
+   vec2 off=vec2(wp.x,-wp.z)-wake.xy;
+   float back=-dot(off,wake.zw);
+   float side=abs(dot(off,vec2(wake.w,-wake.z)));
+   float crest=side-.52-.25*back;
+   float wakeMask=smoothstep(-1.2,1.2,back)*(1.-smoothstep(2.,9.,back))*exp(-abs(crest)*2.4);
+   float ridges=sin(crest*21.+1.6*wave-.9*tm);
+   k2+=wakeMask*ridges*.28;
+   foam=wakeMask*(.11+.16*ridges)*(.5+.64*wave);
+  }
   vec2 ruv=vec2(uv.x,1.-uv.y)+vec2(.008*k,k2*.067)*min(1.,16./dist);
   vec3 base=texture2D(ref,clamp(ruv,.001,.999)).rgb;
   vec3 gleam=vec3(0.);
@@ -210,6 +222,7 @@ function environment(){
   }
   float glint=smoothstep(.44,.72,wave);
   water=mix(ocean*.68,base,.59+.31*smoothstep(2.,16.,dist));
+  water+=foam*vec3(.63,.77,.88);
   water+=gleam*vec3(1.,.89,.76)*(.24+glint)+.071*k;
   water+=star*sun*(.04+glint*.29)*smoothstep(5.,28.,dist);
   if(harbor>.5&&wp.x>3.&&wp.x<13.35&&-wp.z>46.&&-wp.z<83.){

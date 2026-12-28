@@ -149,7 +149,7 @@ function slopeSkyline(){
 
 
 // Small working launches, with separate ribs and a caulked curved hull.
-function motorLaunch(x,z,scale){
+function motorLaunch(x,z,scale,underway=false){
  let pine='#905136',navy='#263540',paint=z%3?'#155054':'#883933',copper='#b28858',ivory='#dfd1ad';
  let m=separate(()=>{
   function hull(t,s,h){
@@ -202,6 +202,7 @@ function motorLaunch(x,z,scale){
   box(0,1.476,.068,.247,.11,.13,'#d4cbac')
  });
  m.scale.setScalar(scale*.907);m.userData.dynamic=true;
+ if(underway)return m;
  updates.push(t=>{
   let swell=t*.932+x*1.38;
   m.visible=hypot(player.x-x,player.z-z)<64;

@@ -30,7 +30,7 @@ function northPort(){
  }
  for(let z=100;z<150;z+=8.5)for(let x of [-2.49,18.94])streetLamp(x,z);
  
- for(let [x,z] of [[6,64],[11,76],[2,100],[12,123],[5,135],[15,111],[3,116]])boat(x,z,1.41);
+ for(let [x,z] of [[4.61,64],[11.76,71],[2,100],[12,123],[5,135],[15,111],[3,116]])boat(x,z,1.41);
  for(let z of [102,122,133]){
   let x=z===122?1:15;
   let m=separate(()=>{
